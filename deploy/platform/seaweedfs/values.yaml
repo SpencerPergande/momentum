@@ -1,0 +1,56 @@
+# SeaweedFS (S3-compatible object store): shared base values.
+# Chart: seaweedfs/seaweedfs (https://seaweedfs.github.io/seaweedfs/helm), version pinned in hack/dev-platform.sh.
+#
+# Why SeaweedFS and not MinIO: see deploy/README.md "Object store".
+#
+# We run the chart's all-in-one mode: one pod running master + volume + filer +
+# S3 gateway. The separate master/volume/filer StatefulSets are disabled.
+image:
+  tag: "4.54"
+
+master:
+  enabled: false
+volume:
+  enabled: false
+filer:
+  enabled: false
+s3:
+  # The standalone S3 Deployment stays off; the S3 gateway runs inside allInOne.
+  enabled: false
+  enableAuth: true
+  # Secret with key `seaweedfs_s3_config` (S3 identities JSON). Created by
+  # hack/dev-platform.sh from secret-dev.yaml in dev; by SOPS/Flux in prod.
+  existingConfigSecret: object-store-credentials
+
+allInOne:
+  enabled: true
+  replicas: 1
+  updateStrategy:
+    type: Recreate
+  # Single-node clusters: drop the default required pod anti-affinity.
+  affinity: ""
+  s3:
+    enabled: true
+    enableAuth: true
+    existingConfigSecret: object-store-credentials
+    createBuckets:
+      - name: voice-audio
+        anonymousRead: false
+      - name: pg-backups
+        anonymousRead: false
+  data:
+    type: persistentVolumeClaim
+    size: 5Gi
+  podSecurityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    enabled: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]

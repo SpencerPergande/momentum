@@ -1,0 +1,15 @@
+# NATS: dev (OrbStack) overrides. Single server, 2Gi JetStream file store on local-path.
+config:
+  jetstream:
+    fileStore:
+      pvc:
+        storageClassName: local-path
+
+container:
+  merge:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        memory: 256Mi

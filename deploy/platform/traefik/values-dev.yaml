@@ -1,0 +1,12 @@
+# Traefik: dev (OrbStack) overrides.
+# OrbStack serves LoadBalancer ports on localhost and on *.k8s.orb.local, so
+# http://momentum.k8s.orb.local/ reaches this Traefik on port 80.
+deployment:
+  replicas: 1
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

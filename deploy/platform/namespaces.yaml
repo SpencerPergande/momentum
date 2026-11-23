@@ -1,0 +1,39 @@
+# Namespaces shared by dev (OrbStack) and prod (RKE2).
+#
+#   momentum  application services (web, identity, ...). Pod Security "restricted".
+#   data      stateful backing services: Postgres (CloudNativePG), NATS, object store.
+#   platform  operators and cluster plumbing: CloudNativePG operator, Traefik (dev only;
+#             RKE2 ships its own Traefik in kube-system).
+#
+# Pod Security Admission: app pods must meet "restricted". Third-party charts in
+# data/platform are enforced at "baseline" and warned/audited at "restricted", so we
+# see drift without blocking upstream charts we do not control.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: momentum
+  labels:
+    app.kubernetes.io/part-of: momentum
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data
+  labels:
+    app.kubernetes.io/part-of: momentum
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform
+  labels:
+    app.kubernetes.io/part-of: momentum
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

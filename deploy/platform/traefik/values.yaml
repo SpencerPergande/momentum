@@ -1,0 +1,51 @@
+# Traefik: shared base values (dev and, later, any non-RKE2 cluster).
+# Chart: traefik/traefik (https://traefik.github.io/charts), version pinned in hack/dev-platform.sh.
+#
+# Our manifests only use plain networking.k8s.io/v1 Ingress objects (no Traefik CRDs),
+# so they port unchanged to RKE2's bundled Traefik.
+image:
+  tag: v3.7.19
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik
+
+providers:
+  kubernetesIngress:
+    enabled: true
+    # Write the LoadBalancer address into Ingress status so `kubectl get ingress` shows it.
+    publishedService:
+      enabled: true
+  kubernetesCRD:
+    enabled: true
+  kubernetesGateway:
+    enabled: false
+
+# No Gateway API objects: we use Ingress.
+gateway:
+  enabled: false
+gatewayClass:
+  enabled: false
+
+ingressRoute:
+  dashboard:
+    enabled: false
+
+log:
+  format: json
+  level: INFO
+
+accessLog:
+  enabled: true
+  format: json
+
+ports:
+  web:
+    exposedPort: 80
+  websecure:
+    exposedPort: 443
+
+service:
+  spec:
+    type: LoadBalancer
