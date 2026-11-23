@@ -1,0 +1,22 @@
+# Routes everything under / on the app host to web. RPC services add their own
+# Ingress on the same host with one Prefix path per Connect service, e.g.
+# `/momentum.identity.v1.IdentityService`; the longest matching prefix wins, so
+# they take precedence over this catch-all.
+# The host is a placeholder; each overlay patches it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: APP_HOST
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

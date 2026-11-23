@@ -1,0 +1,27 @@
+# The web service: serves the React app (an embedded placeholder for now).
+#
+# Pattern for the next service (e.g. identity):
+#   1. Copy this directory to deploy/base/<svc>/ and replace "web" with "<svc>"
+#      (resource names, labels below, container name, image `momentum/<svc>`).
+#   2. In ingress.yaml route the Connect service path instead of "/", one
+#      entry per proto service, e.g.
+#        path: /momentum.identity.v1.IdentityService   pathType: Prefix
+#      (Ingress "Prefix" matches whole path elements, so use the full service
+#      name, not a bare "/momentum.identity.v1." string prefix.)
+#   3. Add `- ../../base/<svc>` to each overlay's resources, plus a host patch
+#      for its Ingress (see deploy/overlays/dev/kustomization.yaml).
+#   4. Add a k8s_resource/ko build for it in the Tiltfile.
+# See deploy/README.md "Adding a service".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/name: web
+      app.kubernetes.io/component: frontend
+      app.kubernetes.io/part-of: momentum
