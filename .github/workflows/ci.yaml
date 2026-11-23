@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: CI only reads the repository.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older, still-running CI. Runs on main
+# are never cancelled, so every merged commit gets a full result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  go:
+    name: Go (lint, test, itest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          # Caches the module download cache and build cache, keyed on go.sum.
+          cache: true
+          cache-dependency-path: go.sum
+
+      - name: Lint (gofmt, go vet, staticcheck)
+        run: make lint
+
+      - name: Unit tests
+        run: make test
+
+      - name: Integration tests
+        run: make itest
+
+  proto:
+    name: Protobuf (buf lint, buf breaking)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # buf breaking compares against main, so we need its history.
+          fetch-depth: 0
+
+      - name: Check for proto/
+        id: detect
+        run: |
+          if [ -d proto ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No proto/ directory yet; skipping buf."
+          fi
+          # Breaking-change checks need a baseline: skip them until main has protos.
+          if git ls-tree -d --name-only origin/main -- proto | grep -q .; then
+            echo "main_has_proto=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main_has_proto=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
+        if: steps.detect.outputs.present == 'true'
+        with:
+          setup_only: true
+
+      - name: buf lint
+        if: steps.detect.outputs.present == 'true'
+        run: buf lint
+
+      - name: buf breaking
+        if: steps.detect.outputs.present == 'true' && steps.detect.outputs.main_has_proto == 'true'
+        run: |
+          # `.git#branch=main` needs a local main branch; a PR checkout only has origin/main.
+          if [ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]; then
+            git branch --force main origin/main
+          fi
+          buf breaking --against '.git#branch=main'
+
+  manifests:
+    name: Kubernetes manifests (kustomize, kubeconform)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+          cache-dependency-path: go.sum
+
+      - name: kubectl version
+        run: kubectl version --client
+
+      - name: Render every overlay and validate with kubeconform
+        run: hack/render-manifests.sh --validate
