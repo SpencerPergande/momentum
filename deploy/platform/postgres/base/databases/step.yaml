@@ -1,0 +1,30 @@
+# Database and login role for the step service. The role password lives in the
+# Secret step-pg-role (type kubernetes.io/basic-auth, namespace data): created by
+# hack/dev-secrets.sh in dev, SOPS-encrypted in prod. It is not in this file.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: step
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: step
+  ensure: present
+  login: true
+  passwordSecret:
+    name: step-pg-role
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: step
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: step
+  owner: step
+  ensure: present
+  databaseReclaimPolicy: retain
