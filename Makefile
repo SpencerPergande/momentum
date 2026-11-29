@@ -88,3 +88,4 @@ dev-platform-down: ## DESTRUCTIVE: removes the momentum namespace and ALL Postgr
 .PHONY: dev-render
 dev-render: ## Render every Kustomize overlay (what CI checks)
 	hack/render-manifests.sh
+	hack/check-prod-overlay.sh
