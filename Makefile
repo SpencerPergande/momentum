@@ -99,3 +99,31 @@ e2e-install: ## Install the Playwright suite and its browsers (Chromium and WebK
 .PHONY: e2e
 e2e: ## Run the end-to-end suite against $E2E_BASE_URL (default http://momentum.localhost)
 	cd tests/e2e && npx playwright test $(E2E_ARGS)
+
+# --- Web app (web/). See web/README.md. --------------------------------------
+# Needs Node 22+. make check stays Go-only; CI runs make web-check in a Node job.
+
+WEB_DEPS := web/node_modules/.package-lock.json
+
+$(WEB_DEPS): web/package.json web/package-lock.json
+	npm ci --prefix web --no-audit --no-fund
+	@touch $@
+
+.PHONY: web-install
+web-install: $(WEB_DEPS) ## Install the web app's pinned dependencies (npm ci)
+
+.PHONY: web-dev
+web-dev: $(WEB_DEPS) ## Vite dev server on :5173, proxying /momentum.* RPCs to http://momentum.localhost
+	npm run --prefix web dev
+
+.PHONY: web-build
+web-build: $(WEB_DEPS) ## Build the web app into services/web/internal/static/dist (embedded by go build)
+	npm run --prefix web build
+
+.PHONY: web-test
+web-test: $(WEB_DEPS) ## Web component tests (Vitest)
+	npm run --prefix web test
+
+.PHONY: web-check
+web-check: $(WEB_DEPS) ## Web lint, typecheck and tests (what a CI Node job runs)
+	npm run --prefix web check

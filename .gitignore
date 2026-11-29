@@ -23,3 +23,7 @@ tilt_modules/
 
 # Claude Code agent worktrees
 /.claude/worktrees/
+
+# Web build output, embedded by services/web (only .gitkeep is committed)
+/services/web/internal/static/dist/*
+!/services/web/internal/static/dist/.gitkeep

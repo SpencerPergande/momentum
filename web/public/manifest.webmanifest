@@ -1,0 +1,12 @@
+{
+  "name": "Momentum",
+  "short_name": "Momentum",
+  "description": "Some things are good for us but hard to start. Momentum keeps us moving in the right direction.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F4F1",
+  "theme_color": "#0B7A64",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
