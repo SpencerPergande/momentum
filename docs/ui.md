@@ -74,3 +74,13 @@ Messages appear in a `status` region at the bottom of the map. Each one has a `b
 | Save changes | "Changes saved." |
 | Remove this step | "Step removed." |
 | Take a planned rest day | "Rest day saved. `<Name>` momentum held." |
+
+## Details settled after the first test pass
+
+- Today's date: the app takes "today" from the server, never from the browser. It is the `local_date` of the last square in `RhythmScore.squares`. TakeStep and TakeRestDay send that date, so that the dev clock works.
+- Streak text: "1-day streak", "7-day streak", always with a hyphen and "day" in the singular.
+- Tomorrow's small step: the two `radio` names start with "Keep today's step" and with "Bigger step" (after Easy) or "Smaller step" (after Okay or Hard). The name then gives the amount, for example "Bigger step: 4 surfaces". Done saves the choice with UpdateTempo, which changes `steady_amount`.
+- The momentum bump replaces the content of the same step sheet `dialog`. The dialog keeps its name.
+- Another step closes Today's steps and opens the step sheet "Another step".
+- The Strong counter starts at the tempo's strong amount. Less and More change it by 1 unit, and it never goes below 1 unit.
+- Squares before a rhythm's first day read "No step".
