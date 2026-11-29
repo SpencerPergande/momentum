@@ -26,7 +26,9 @@ Tiltfile                    the dev loop
 
 Needs OrbStack with Kubernetes enabled (kube context `orbstack`), plus `kubectl`,
 `helm`, `tilt`, `ko` and Go. Every script and the Tiltfile refuse to run against
-any other context.
+any other context. `hack/dev-platform.sh` can be overridden on purpose with
+`MOMENTUM_ALLOW_OTHER_CONTEXT=1 MOMENTUM_KUBE_CONTEXT=<context>`; the Tiltfile has
+no override.
 
 ```sh
 make dev-up          # = tilt up: installs the platform, builds web with ko, deploys, watches
@@ -211,6 +213,14 @@ Example: `identity`, a Connect RPC service.
 
 Third-party actions are pinned to full commit SHAs, permissions are `contents: read`,
 and a new push to a PR cancels its previous run.
+
+## Prod hardening TODO
+
+- `data` and `platform` namespaces enforce only the `baseline` Pod Security level
+  (`momentum` enforces `restricted`).
+- No NetworkPolicies yet; every pod can reach every other pod.
+- The committed SeaweedFS dev secret (`seaweedfs/secret-dev.yaml`) must never be
+  reused for prod; prod credentials come from SOPS-encrypted Secrets.
 
 ## Known gaps
 
