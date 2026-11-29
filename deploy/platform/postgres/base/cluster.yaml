@@ -2,7 +2,8 @@
 #
 # One Cluster for all services; each service gets its own database and role
 # (added in phase 2, see deploy/README.md "Per-service databases").
-# Dev sizing: 1 instance, 5Gi local-path volume. Prod patches instances/storage.
+# Environment-specific settings (instances, storageClass) live in the overlays;
+# this base uses the cluster's default StorageClass and a single instance.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -21,7 +22,6 @@ spec:
 
   storage:
     size: 5Gi
-    storageClass: local-path
 
   resources:
     requests:

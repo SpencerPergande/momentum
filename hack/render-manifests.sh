@@ -20,7 +20,7 @@ mkdir -p "$out"
 
 # Every overlay, plus the Kustomize-managed platform pieces.
 targets=()
-for d in "$ROOT"/deploy/overlays/*/ "$ROOT"/deploy/platform/*/; do
+for d in "$ROOT"/deploy/overlays/*/ "$ROOT"/deploy/platform/*/ "$ROOT"/deploy/platform/*/overlays/*/; do
   [[ -f "$d/kustomization.yaml" ]] && targets+=("${d%/}")
 done
 if [[ ${#targets[@]} -eq 0 ]]; then
