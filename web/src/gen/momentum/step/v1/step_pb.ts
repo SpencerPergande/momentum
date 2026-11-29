@@ -39,7 +39,11 @@ export type Step = Message<"momentum.step.v1.Step"> & {
   userId: string;
 
   /**
-   * UUID of the rhythm it was taken in.
+   * UUID of the rhythm the reader sees the step in. For its owner: the
+   * rhythm it was taken in; if that personal rhythm was removed, the shared
+   * rhythm it still counts in (a step left with no rhythm is deleted with
+   * the rhythm). For any other reader: always the shared rhythm they are
+   * both in. A person's personal rhythm IDs are never shown to others.
    *
    * @generated from field: string rhythm_id = 3;
    */
@@ -90,8 +94,8 @@ export type Step = Message<"momentum.step.v1.Step"> & {
   picks: string[];
 
   /**
-   * The voice note on this step, if any. Shown to other members only if
-   * their membership shares voice notes.
+   * The voice note on this step, if any. Other members get only its text,
+   * and only if the owner's membership shares voice notes.
    *
    * @generated from field: momentum.step.v1.StepVoiceNote voice_note = 10;
    */
@@ -99,7 +103,8 @@ export type Step = Message<"momentum.step.v1.Step"> & {
 
   /**
    * How the step grades in each rhythm it counts in. A linked step has two
-   * or more; a reader sees only the rhythms they are a member of.
+   * or more. The owner sees all of them; any other reader sees only the
+   * count for the shared rhythm they are both in.
    *
    * @generated from field: repeated momentum.step.v1.StepCount counts = 11;
    */
@@ -116,7 +121,9 @@ export const StepSchema: GenMessage<Step> = /*@__PURE__*/
 /**
  * StepVoiceNote is the part of a voice note that a step shows on its card.
  * The voice service owns the note; the step service keeps this copy from
- * VoiceNoteTranscribed.
+ * VoiceNoteTranscribed. step attaches the text only when the event's
+ * user_id equals the step's user_id, so a step can never show someone
+ * else's note; a note ID that never matches stays without text.
  *
  * @generated from message momentum.step.v1.StepVoiceNote
  */
@@ -136,8 +143,9 @@ export type StepVoiceNote = Message<"momentum.step.v1.StepVoiceNote"> & {
   transcript: string;
 
   /**
-   * Whether the audio was kept, so the card can offer play. Play fetches a
-   * URL from VoiceService.GetVoiceNote (owner only).
+   * Whether the audio was kept, so the card can offer play. Set only for
+   * the owner: play fetches a URL from VoiceService.GetVoiceNote, which is
+   * owner-only. Audio is never shared.
    *
    * @generated from field: bool audio_kept = 3;
    */
@@ -180,9 +188,12 @@ export type StepCount = Message<"momentum.step.v1.StepCount"> & {
   keepsRhythm: boolean;
 
   /**
-   * Today's gain so far in that rhythm, unrounded, as the momentum formula
-   * defines it: 2 * m(c) * v(a), with a = day_amount. The app shows it
-   * rounded and never below +1.
+   * The day's gain so far in that rhythm, unrounded: 2 * m(c) * v(a), with
+   * a = day_amount. step computes it with the shared Go package
+   * pkg/momentumcalc (the one formula, also used by momentum's day close),
+   * deriving the chain c from its own steps and rest days, so it never
+   * waits for momentum's day close. The app shows it rounded and never
+   * below +1.
    *
    * @generated from field: double momentum_gain = 4;
    */
@@ -249,7 +260,11 @@ export const RestDaySchema: GenMessage<RestDay> = /*@__PURE__*/
   messageDesc(file_momentum_step_v1_step, 3);
 
 /**
- * StepSize is how far a step went, under a rhythm's tempo.
+ * StepSize is how far a step went, under a rhythm's tempo. With a unit:
+ * Light is any amount above 0 and below tempo.steady_amount, Steady is from
+ * steady_amount up to below strong_amount, Strong is from strong_amount up.
+ * tempo.light_amount is only the typical Light amount, not a bound. Without
+ * a unit the person picks the size.
  *
  * @generated from enum momentum.step.v1.StepSize
  */
@@ -260,7 +275,7 @@ export enum StepSize {
   UNSPECIFIED = 0,
 
   /**
-   * Light: below Steady.
+   * Light: below the small step.
    *
    * @generated from enum value: STEP_SIZE_LIGHT = 1;
    */

@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/rhythm/v1/events.proto.
  */
 export const file_momentum_rhythm_v1_events: GenFile = /*@__PURE__*/
-  fileDesc("Ch9tb21lbnR1bS9yaHl0aG0vdjEvZXZlbnRzLnByb3RvEhJtb21lbnR1bS5yaHl0aG0udjEivgIKDVJoeXRobUNyZWF0ZWQSEAoIZXZlbnRfaWQYASABKAkSLwoLb2NjdXJyZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJoeXRobV9pZBgDIAEoCRIMCgRuYW1lGAQgASgJEgwKBGljb24YBSABKAkSLAoEa2luZBgGIAEoDjIeLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG1LaW5kEhIKCmNyZWF0ZWRfYnkYByABKAkSKAoFdGVtcG8YCCABKAsyGS5tb21lbnR1bS5yaHl0aG0udjEuVGVtcG8SLAoHc2hhcmluZxgJIAEoCzIbLm1vbWVudHVtLnJoeXRobS52MS5TaGFyaW5nEiEKGWxpbmtlZF9wZXJzb25hbF9yaHl0aG1faWQYCiABKAkivgEKDFRlbXBvQ2hhbmdlZBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEhIKCmNoYW5nZWRfYnkYBCABKAkSDAoEbmFtZRgFIAEoCRIMCgRpY29uGAYgASgJEigKBXRlbXBvGAcgASgLMhkubW9tZW50dW0ucmh5dGhtLnYxLlRlbXBvIpMBCg1SaHl0aG1SZW1vdmVkEhAKCGV2ZW50X2lkGAEgASgJEi8KC29jY3VycmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglyaHl0aG1faWQYAyABKAkSDwoHdXNlcl9pZBgEIAEoCRIbChN1bmxpbmtlZF9yaHl0aG1faWRzGAUgAygJIvQBCgxNZW1iZXJKb2luZWQSEAoIZXZlbnRfaWQYASABKAkSLwoLb2NjdXJyZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJoeXRobV9pZBgDIAEoCRIPCgd1c2VyX2lkGAQgASgJEiwKBHJvbGUYBSABKA4yHi5tb21lbnR1bS5yaHl0aG0udjEuTWVtYmVyUm9sZRIsCgdzaGFyaW5nGAYgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmcSIQoZbGlua2VkX3BlcnNvbmFsX3JoeXRobV9pZBgHIAEoCSKtAQoKTWVtYmVyTGVmdBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEg8KB3VzZXJfaWQYBCABKAkSEwoLd2FzX3N0YXJ0ZXIYBSABKAgSIwobdW5saW5rZWRfcGVyc29uYWxfcmh5dGhtX2lkGAYgASgJIoUBCgtUZW1wb09wZW5lZBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEiAKGHByZXZpb3VzX3N0YXJ0ZXJfdXNlcl9pZBgEIAEoCSKhAQoOVGVtcG9UYWtlbk92ZXISEAoIZXZlbnRfaWQYASABKAkSLwoLb2NjdXJyZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJoeXRobV9pZBgDIAEoCRIXCg9zdGFydGVyX3VzZXJfaWQYBCABKAkSIAoYcHJldmlvdXNfc3RhcnRlcl91c2VyX2lkGAUgASgJItYBCgtSaHl0aG1FbmRlZBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEiMKCGVuZGVkX29uGAQgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIzCgZyZWFzb24YBSABKA4yIy5tb21lbnR1bS5yaHl0aG0udjEuUmh5dGhtRW5kUmVhc29uEhcKD21lbWJlcl91c2VyX2lkcxgGIAMoCSp8Cg9SaHl0aG1FbmRSZWFzb24SIQodUkhZVEhNX0VORF9SRUFTT05fVU5TUEVDSUZJRUQQABIeChpSSFlUSE1fRU5EX1JFQVNPTl9FTkRfREFURRABEiYKIlJIWVRITV9FTkRfUkVBU09OX0xBU1RfTUVNQkVSX0xFRlQQAkLXAQoWY29tLm1vbWVudHVtLnJoeXRobS52MUILRXZlbnRzUHJvdG9QAVpGZ2l0aHViLmNvbS9TcGVuY2VyUGVyZ2FuZGUvbW9tZW50dW0vZ2VuL2dvL21vbWVudHVtL3JoeXRobS92MTtyaHl0aG12MaICA01SWKoCEk1vbWVudHVtLlJoeXRobS5WMcoCEk1vbWVudHVtXFJoeXRobVxWMeICHk1vbWVudHVtXFJoeXRobVxWMVxHUEJNZXRhZGF0YeoCFE1vbWVudHVtOjpSaHl0aG06OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_google_type_date, file_momentum_rhythm_v1_rhythm, file_momentum_rhythm_v1_tempo]);
+  fileDesc("Ch9tb21lbnR1bS9yaHl0aG0vdjEvZXZlbnRzLnByb3RvEhJtb21lbnR1bS5yaHl0aG0udjEivgIKDVJoeXRobUNyZWF0ZWQSEAoIZXZlbnRfaWQYASABKAkSLwoLb2NjdXJyZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJoeXRobV9pZBgDIAEoCRIMCgRuYW1lGAQgASgJEgwKBGljb24YBSABKAkSLAoEa2luZBgGIAEoDjIeLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG1LaW5kEhIKCmNyZWF0ZWRfYnkYByABKAkSKAoFdGVtcG8YCCABKAsyGS5tb21lbnR1bS5yaHl0aG0udjEuVGVtcG8SLAoHc2hhcmluZxgJIAEoCzIbLm1vbWVudHVtLnJoeXRobS52MS5TaGFyaW5nEiEKGWxpbmtlZF9wZXJzb25hbF9yaHl0aG1faWQYCiABKAkivgEKDFRlbXBvQ2hhbmdlZBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEhIKCmNoYW5nZWRfYnkYBCABKAkSDAoEbmFtZRgFIAEoCRIMCgRpY29uGAYgASgJEigKBXRlbXBvGAcgASgLMhkubW9tZW50dW0ucmh5dGhtLnYxLlRlbXBvIpMBCg1SaHl0aG1SZW1vdmVkEhAKCGV2ZW50X2lkGAEgASgJEi8KC29jY3VycmVkX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglyaHl0aG1faWQYAyABKAkSDwoHdXNlcl9pZBgEIAEoCRIbChN1bmxpbmtlZF9yaHl0aG1faWRzGAUgAygJIvQBCgxNZW1iZXJKb2luZWQSEAoIZXZlbnRfaWQYASABKAkSLwoLb2NjdXJyZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJoeXRobV9pZBgDIAEoCRIPCgd1c2VyX2lkGAQgASgJEiwKBHJvbGUYBSABKA4yHi5tb21lbnR1bS5yaHl0aG0udjEuTWVtYmVyUm9sZRIsCgdzaGFyaW5nGAYgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmcSIQoZbGlua2VkX3BlcnNvbmFsX3JoeXRobV9pZBgHIAEoCSKtAQoKTWVtYmVyTGVmdBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEg8KB3VzZXJfaWQYBCABKAkSEwoLd2FzX3N0YXJ0ZXIYBSABKAgSIwobdW5saW5rZWRfcGVyc29uYWxfcmh5dGhtX2lkGAYgASgJItYBCgtSaHl0aG1FbmRlZBIQCghldmVudF9pZBgBIAEoCRIvCgtvY2N1cnJlZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoJcmh5dGhtX2lkGAMgASgJEiMKCGVuZGVkX29uGAQgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIzCgZyZWFzb24YBSABKA4yIy5tb21lbnR1bS5yaHl0aG0udjEuUmh5dGhtRW5kUmVhc29uEhcKD21lbWJlcl91c2VyX2lkcxgGIAMoCSqkAQoPUmh5dGhtRW5kUmVhc29uEiEKHVJIWVRITV9FTkRfUkVBU09OX1VOU1BFQ0lGSUVEEAASHgoaUkhZVEhNX0VORF9SRUFTT05fRU5EX0RBVEUQARImCiJSSFlUSE1fRU5EX1JFQVNPTl9MQVNUX01FTUJFUl9MRUZUEAISJgoiUkhZVEhNX0VORF9SRUFTT05fRU5ERURfQllfU1RBUlRFUhADQtcBChZjb20ubW9tZW50dW0ucmh5dGhtLnYxQgtFdmVudHNQcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_google_type_date, file_momentum_rhythm_v1_rhythm, file_momentum_rhythm_v1_tempo]);
 
 /**
  * RhythmCreated is published when a rhythm is built.
@@ -226,10 +226,11 @@ export const RhythmRemovedSchema: GenMessage<RhythmRemoved> = /*@__PURE__*/
   messageDesc(file_momentum_rhythm_v1_events, 2);
 
 /**
- * MemberJoined is published when a person joins a shared rhythm.
+ * MemberJoined is published when a person joins a shared rhythm, and also
+ * for the starter right after RhythmCreated, so every membership arrives
+ * the same way.
  * Consumers: step (membership, link, sharing filter), momentum (member rows,
- * group momentum), cheer (who may cheer whom), notify (tells the other
- * members).
+ * group momentum), cheer (who may cheer whom).
  *
  * @generated from message momentum.rhythm.v1.MemberJoined
  */
@@ -263,7 +264,8 @@ export type MemberJoined = Message<"momentum.rhythm.v1.MemberJoined"> & {
   userId: string;
 
   /**
-   * Their role. Always MEMBER_ROLE_MEMBER for a join.
+   * MEMBER_ROLE_STARTER for the starter when the rhythm is created,
+   * MEMBER_ROLE_MEMBER for a join through an invite.
    *
    * @generated from field: momentum.rhythm.v1.MemberRole role = 5;
    */
@@ -292,8 +294,10 @@ export const MemberJoinedSchema: GenMessage<MemberJoined> = /*@__PURE__*/
   messageDesc(file_momentum_rhythm_v1_events, 3);
 
 /**
- * MemberLeft is published when a member leaves a shared rhythm. If the
- * member was the starter, TempoOpened follows; if they were the last
+ * MemberLeft is published when a member leaves a shared rhythm, through
+ * LeaveRhythm or because their account was deleted (UserDeleted runs the
+ * same leave logic). If they were the starter, the tempo opens (was_starter;
+ * the web app reads the open tempo from GetRhythm). If they were the last
  * member, RhythmEnded follows.
  * Consumers: step (stop taking their steps there, drop the link), momentum
  * (current members, group momentum), cheer (stop cheers), notify (drop their
@@ -354,106 +358,13 @@ export const MemberLeftSchema: GenMessage<MemberLeft> = /*@__PURE__*/
   messageDesc(file_momentum_rhythm_v1_events, 4);
 
 /**
- * TempoOpened is published when the starter leaves a shared rhythm that
- * still has members. Nobody owns the tempo until someone takes it over.
- * Consumers: notify (tells the remaining members "Alex left the rhythm.
- * Anyone in it can take over the tempo").
- *
- * @generated from message momentum.rhythm.v1.TempoOpened
- */
-export type TempoOpened = Message<"momentum.rhythm.v1.TempoOpened"> & {
-  /**
-   * UUID of this event.
-   *
-   * @generated from field: string event_id = 1;
-   */
-  eventId: string;
-
-  /**
-   * When the starter left.
-   *
-   * @generated from field: google.protobuf.Timestamp occurred_at = 2;
-   */
-  occurredAt?: Timestamp | undefined;
-
-  /**
-   * UUID of the shared rhythm.
-   *
-   * @generated from field: string rhythm_id = 3;
-   */
-  rhythmId: string;
-
-  /**
-   * UUID of the starter who left.
-   *
-   * @generated from field: string previous_starter_user_id = 4;
-   */
-  previousStarterUserId: string;
-};
-
-/**
- * Describes the message momentum.rhythm.v1.TempoOpened.
- * Use `create(TempoOpenedSchema)` to create a new message.
- */
-export const TempoOpenedSchema: GenMessage<TempoOpened> = /*@__PURE__*/
-  messageDesc(file_momentum_rhythm_v1_events, 5);
-
-/**
- * TempoTakenOver is published when a member takes over an open tempo.
- * Consumers: notify (tells the members "<Name> took over the tempo").
- *
- * @generated from message momentum.rhythm.v1.TempoTakenOver
- */
-export type TempoTakenOver = Message<"momentum.rhythm.v1.TempoTakenOver"> & {
-  /**
-   * UUID of this event.
-   *
-   * @generated from field: string event_id = 1;
-   */
-  eventId: string;
-
-  /**
-   * When the member took over.
-   *
-   * @generated from field: google.protobuf.Timestamp occurred_at = 2;
-   */
-  occurredAt?: Timestamp | undefined;
-
-  /**
-   * UUID of the shared rhythm.
-   *
-   * @generated from field: string rhythm_id = 3;
-   */
-  rhythmId: string;
-
-  /**
-   * UUID of the new starter.
-   *
-   * @generated from field: string starter_user_id = 4;
-   */
-  starterUserId: string;
-
-  /**
-   * UUID of the starter who had left.
-   *
-   * @generated from field: string previous_starter_user_id = 5;
-   */
-  previousStarterUserId: string;
-};
-
-/**
- * Describes the message momentum.rhythm.v1.TempoTakenOver.
- * Use `create(TempoTakenOverSchema)` to create a new message.
- */
-export const TempoTakenOverSchema: GenMessage<TempoTakenOver> = /*@__PURE__*/
-  messageDesc(file_momentum_rhythm_v1_events, 6);
-
-/**
- * RhythmEnded is published when a shared rhythm closes: on the morning
- * after its end date, or when its last member leaves. It takes no more
- * steps.
- * Consumers: step (refuse new steps), momentum (build the recap), notify
- * (tells each member their recap is ready).
+ * RhythmEnded is published when a shared rhythm closes: when its last day
+ * (tempo.ends_on, set by the starter or by EndRhythm) has closed for every
+ * member, that is, after the last current member's local midnight; or at
+ * once when its last member leaves (by LeaveRhythm or account deletion). It
+ * takes no more steps.
+ * Consumers: step (refuse new steps), momentum (build the recap), cheer
+ * (stop cheers), notify (tells each member their recap is ready).
  *
  * @generated from message momentum.rhythm.v1.RhythmEnded
  */
@@ -506,7 +417,7 @@ export type RhythmEnded = Message<"momentum.rhythm.v1.RhythmEnded"> & {
  * Use `create(RhythmEndedSchema)` to create a new message.
  */
 export const RhythmEndedSchema: GenMessage<RhythmEnded> = /*@__PURE__*/
-  messageDesc(file_momentum_rhythm_v1_events, 7);
+  messageDesc(file_momentum_rhythm_v1_events, 5);
 
 /**
  * RhythmEndReason says why a shared rhythm ended.
@@ -532,6 +443,13 @@ export enum RhythmEndReason {
    * @generated from enum value: RHYTHM_END_REASON_LAST_MEMBER_LEFT = 2;
    */
   LAST_MEMBER_LEFT = 2,
+
+  /**
+   * A Keep going rhythm whose starter ended it with EndRhythm.
+   *
+   * @generated from enum value: RHYTHM_END_REASON_ENDED_BY_STARTER = 3;
+   */
+  ENDED_BY_STARTER = 3,
 }
 
 /**

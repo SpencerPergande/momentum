@@ -597,9 +597,7 @@ type CreateInviteRequest struct {
 	// Client-made key that makes retries safe.
 	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// UUID of the shared rhythm.
-	RhythmId string `protobuf:"bytes,2,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
-	// People to list as invited, from Start the next one's suggested crew.
-	InviteUserIds []string `protobuf:"bytes,3,rep,name=invite_user_ids,json=inviteUserIds,proto3" json:"invite_user_ids,omitempty"`
+	RhythmId      string `protobuf:"bytes,2,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -646,13 +644,6 @@ func (x *CreateInviteRequest) GetRhythmId() string {
 		return x.RhythmId
 	}
 	return ""
-}
-
-func (x *CreateInviteRequest) GetInviteUserIds() []string {
-	if x != nil {
-		return x.InviteUserIds
-	}
-	return nil
 }
 
 type CreateInviteResponse struct {
@@ -747,14 +738,16 @@ func (x *ResolveInviteRequest) GetCode() string {
 
 type ResolveInviteResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// What the invite leads to, also for a turned-off invite. An unknown code
-	// returns NOT_FOUND.
+	// What the invite leads to, also for a turned-off or ended invite. An
+	// unknown code returns NOT_FOUND.
 	Preview *InvitePreview `protobuf:"bytes,1,opt,name=preview,proto3" json:"preview,omitempty"`
 	// True when the caller is signed in and already a current member: the app
 	// goes straight to the rhythm's page. False when logged out.
 	AlreadyMember bool `protobuf:"varint,2,opt,name=already_member,json=alreadyMember,proto3" json:"already_member,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// UUID of the rhythm, set only when already_member is true.
+	MemberRhythmId string `protobuf:"bytes,3,opt,name=member_rhythm_id,json=memberRhythmId,proto3" json:"member_rhythm_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ResolveInviteResponse) Reset() {
@@ -799,6 +792,13 @@ func (x *ResolveInviteResponse) GetAlreadyMember() bool {
 		return x.AlreadyMember
 	}
 	return false
+}
+
+func (x *ResolveInviteResponse) GetMemberRhythmId() string {
+	if x != nil {
+		return x.MemberRhythmId
+	}
+	return ""
 }
 
 type DisableInviteRequest struct {
@@ -1207,11 +1207,111 @@ func (x *TakeOverTempoResponse) GetRhythm() *Rhythm {
 	return nil
 }
 
+type EndRhythmRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Client-made key that makes retries safe.
+	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// UUID of the Keep going shared rhythm.
+	RhythmId      string `protobuf:"bytes,2,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EndRhythmRequest) Reset() {
+	*x = EndRhythmRequest{}
+	mi := &file_momentum_rhythm_v1_rhythm_service_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndRhythmRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndRhythmRequest) ProtoMessage() {}
+
+func (x *EndRhythmRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_rhythm_v1_rhythm_service_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndRhythmRequest.ProtoReflect.Descriptor instead.
+func (*EndRhythmRequest) Descriptor() ([]byte, []int) {
+	return file_momentum_rhythm_v1_rhythm_service_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *EndRhythmRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *EndRhythmRequest) GetRhythmId() string {
+	if x != nil {
+		return x.RhythmId
+	}
+	return ""
+}
+
+type EndRhythmResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The rhythm, with ends_on set to the group's current day. Its state
+	// turns ENDED, and RhythmEnded is published, once that day closes.
+	Rhythm        *Rhythm `protobuf:"bytes,1,opt,name=rhythm,proto3" json:"rhythm,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EndRhythmResponse) Reset() {
+	*x = EndRhythmResponse{}
+	mi := &file_momentum_rhythm_v1_rhythm_service_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EndRhythmResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EndRhythmResponse) ProtoMessage() {}
+
+func (x *EndRhythmResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_rhythm_v1_rhythm_service_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EndRhythmResponse.ProtoReflect.Descriptor instead.
+func (*EndRhythmResponse) Descriptor() ([]byte, []int) {
+	return file_momentum_rhythm_v1_rhythm_service_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *EndRhythmResponse) GetRhythm() *Rhythm {
+	if x != nil {
+		return x.Rhythm
+	}
+	return nil
+}
+
 var File_momentum_rhythm_v1_rhythm_service_proto protoreflect.FileDescriptor
 
 const file_momentum_rhythm_v1_rhythm_service_proto_rawDesc = "" +
 	"\n" +
-	"'momentum/rhythm/v1/rhythm_service.proto\x12\x12momentum.rhythm.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fmomentum/rhythm/v1/invite.proto\x1a\x1fmomentum/rhythm/v1/rhythm.proto\x1a\x1emomentum/rhythm/v1/tempo.proto\"\xab\x04\n" +
+	"'momentum/rhythm/v1/rhythm_service.proto\x12\x12momentum.rhythm.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fmomentum/rhythm/v1/invite.proto\x1a\x1fmomentum/rhythm/v1/rhythm.proto\x1a\x1emomentum/rhythm/v1/tempo.proto\"\x9d\x05\n" +
 	"\x13CreateRhythmRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12\x1d\n" +
@@ -1221,8 +1321,9 @@ const file_momentum_rhythm_v1_rhythm_service_proto_rawDesc = "" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04kind\x127\n" +
 	"\x05tempo\x18\x05 \x01(\v2\x19.momentum.rhythm.v1.TempoB\x06\xbaH\x03\xc8\x01\x01R\x05tempo\x12B\n" +
 	"\x17link_personal_rhythm_id\x18\x06 \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\x14linkPersonalRhythmId\x125\n" +
-	"\asharing\x18\a \x01(\v2\x1b.momentum.rhythm.v1.SharingR\asharing:\xb8\x01\xbaH\xb4\x01\x1a\xb1\x01\n" +
-	" create_rhythm.shared_only_fields\x12?link_personal_rhythm_id and sharing are only for shared rhythms\x1aLthis.kind == 2 || (this.link_personal_rhythm_id == '' && !has(this.sharing))\"J\n" +
+	"\asharing\x18\a \x01(\v2\x1b.momentum.rhythm.v1.SharingR\asharing:\xaa\x02\xbaH\xa6\x02\x1a\xb1\x01\n" +
+	" create_rhythm.shared_only_fields\x12?link_personal_rhythm_id and sharing are only for shared rhythms\x1aLthis.kind == 2 || (this.link_personal_rhythm_id == '' && !has(this.sharing))\x1ap\n" +
+	"\x1ecreate_rhythm.shared_keep_rule\x12!a shared rhythm needs a keep rule\x1a+this.kind != 2 || this.tempo.keep_rule != 0\"J\n" +
 	"\x14CreateRhythmResponse\x122\n" +
 	"\x06rhythm\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.RhythmR\x06rhythm\"9\n" +
 	"\x10GetRhythmRequest\x12%\n" +
@@ -1250,19 +1351,19 @@ const file_momentum_rhythm_v1_rhythm_service_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
 	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\"\x16\n" +
-	"\x14RemoveRhythmResponse\"\xa0\x01\n" +
+	"\x14RemoveRhythmResponse\"e\n" +
 	"\x13CreateInviteRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
-	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x129\n" +
-	"\x0finvite_user_ids\x18\x03 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10\x14\x18\x01\"\x05r\x03\xb0\x01\x01R\rinviteUserIds\"J\n" +
+	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\"J\n" +
 	"\x14CreateInviteResponse\x122\n" +
 	"\x06invite\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.InviteR\x06invite\"G\n" +
 	"\x14ResolveInviteRequest\x12/\n" +
-	"\x04code\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x06\x18@2\x10^[A-Za-z0-9_-]+$R\x04code\"{\n" +
+	"\x04code\x18\x01 \x01(\tB\x1b\xbaH\x18r\x16\x10\x06\x18@2\x10^[A-Za-z0-9_-]+$R\x04code\"\xa5\x01\n" +
 	"\x15ResolveInviteResponse\x12;\n" +
 	"\apreview\x18\x01 \x01(\v2!.momentum.rhythm.v1.InvitePreviewR\apreview\x12%\n" +
-	"\x0ealready_member\x18\x02 \x01(\bR\ralreadyMember\"p\n" +
+	"\x0ealready_member\x18\x02 \x01(\bR\ralreadyMember\x12(\n" +
+	"\x10member_rhythm_id\x18\x03 \x01(\tR\x0ememberRhythmId\"p\n" +
 	"\x14DisableInviteRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12/\n" +
@@ -1288,7 +1389,13 @@ const file_momentum_rhythm_v1_rhythm_service_proto_rawDesc = "" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
 	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\"K\n" +
 	"\x15TakeOverTempoResponse\x122\n" +
-	"\x06rhythm\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.RhythmR\x06rhythm2\xd0\b\n" +
+	"\x06rhythm\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.RhythmR\x06rhythm\"b\n" +
+	"\x10EndRhythmRequest\x12'\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
+	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\"G\n" +
+	"\x11EndRhythmResponse\x122\n" +
+	"\x06rhythm\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.RhythmR\x06rhythm2\xaa\t\n" +
 	"\rRhythmService\x12a\n" +
 	"\fCreateRhythm\x12'.momentum.rhythm.v1.CreateRhythmRequest\x1a(.momentum.rhythm.v1.CreateRhythmResponse\x12]\n" +
 	"\tGetRhythm\x12$.momentum.rhythm.v1.GetRhythmRequest\x1a%.momentum.rhythm.v1.GetRhythmResponse\"\x03\x90\x02\x01\x12c\n" +
@@ -1301,7 +1408,8 @@ const file_momentum_rhythm_v1_rhythm_service_proto_rawDesc = "" +
 	"\n" +
 	"JoinRhythm\x12%.momentum.rhythm.v1.JoinRhythmRequest\x1a&.momentum.rhythm.v1.JoinRhythmResponse\x12^\n" +
 	"\vLeaveRhythm\x12&.momentum.rhythm.v1.LeaveRhythmRequest\x1a'.momentum.rhythm.v1.LeaveRhythmResponse\x12d\n" +
-	"\rTakeOverTempo\x12(.momentum.rhythm.v1.TakeOverTempoRequest\x1a).momentum.rhythm.v1.TakeOverTempoResponseB\xde\x01\n" +
+	"\rTakeOverTempo\x12(.momentum.rhythm.v1.TakeOverTempoRequest\x1a).momentum.rhythm.v1.TakeOverTempoResponse\x12X\n" +
+	"\tEndRhythm\x12$.momentum.rhythm.v1.EndRhythmRequest\x1a%.momentum.rhythm.v1.EndRhythmResponseB\xde\x01\n" +
 	"\x16com.momentum.rhythm.v1B\x12RhythmServiceProtoP\x01ZFgithub.com/SpencerPergande/momentum/gen/go/momentum/rhythm/v1;rhythmv1\xa2\x02\x03MRX\xaa\x02\x12Momentum.Rhythm.V1\xca\x02\x12Momentum\\Rhythm\\V1\xe2\x02\x1eMomentum\\Rhythm\\V1\\GPBMetadata\xea\x02\x14Momentum::Rhythm::V1b\x06proto3"
 
 var (
@@ -1316,7 +1424,7 @@ func file_momentum_rhythm_v1_rhythm_service_proto_rawDescGZIP() []byte {
 	return file_momentum_rhythm_v1_rhythm_service_proto_rawDescData
 }
 
-var file_momentum_rhythm_v1_rhythm_service_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_momentum_rhythm_v1_rhythm_service_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_momentum_rhythm_v1_rhythm_service_proto_goTypes = []any{
 	(*CreateRhythmRequest)(nil),   // 0: momentum.rhythm.v1.CreateRhythmRequest
 	(*CreateRhythmResponse)(nil),  // 1: momentum.rhythm.v1.CreateRhythmResponse
@@ -1340,56 +1448,61 @@ var file_momentum_rhythm_v1_rhythm_service_proto_goTypes = []any{
 	(*LeaveRhythmResponse)(nil),   // 19: momentum.rhythm.v1.LeaveRhythmResponse
 	(*TakeOverTempoRequest)(nil),  // 20: momentum.rhythm.v1.TakeOverTempoRequest
 	(*TakeOverTempoResponse)(nil), // 21: momentum.rhythm.v1.TakeOverTempoResponse
-	(RhythmKind)(0),               // 22: momentum.rhythm.v1.RhythmKind
-	(*Tempo)(nil),                 // 23: momentum.rhythm.v1.Tempo
-	(*Sharing)(nil),               // 24: momentum.rhythm.v1.Sharing
-	(*Rhythm)(nil),                // 25: momentum.rhythm.v1.Rhythm
-	(*Invite)(nil),                // 26: momentum.rhythm.v1.Invite
-	(*InvitePreview)(nil),         // 27: momentum.rhythm.v1.InvitePreview
+	(*EndRhythmRequest)(nil),      // 22: momentum.rhythm.v1.EndRhythmRequest
+	(*EndRhythmResponse)(nil),     // 23: momentum.rhythm.v1.EndRhythmResponse
+	(RhythmKind)(0),               // 24: momentum.rhythm.v1.RhythmKind
+	(*Tempo)(nil),                 // 25: momentum.rhythm.v1.Tempo
+	(*Sharing)(nil),               // 26: momentum.rhythm.v1.Sharing
+	(*Rhythm)(nil),                // 27: momentum.rhythm.v1.Rhythm
+	(*Invite)(nil),                // 28: momentum.rhythm.v1.Invite
+	(*InvitePreview)(nil),         // 29: momentum.rhythm.v1.InvitePreview
 }
 var file_momentum_rhythm_v1_rhythm_service_proto_depIdxs = []int32{
-	22, // 0: momentum.rhythm.v1.CreateRhythmRequest.kind:type_name -> momentum.rhythm.v1.RhythmKind
-	23, // 1: momentum.rhythm.v1.CreateRhythmRequest.tempo:type_name -> momentum.rhythm.v1.Tempo
-	24, // 2: momentum.rhythm.v1.CreateRhythmRequest.sharing:type_name -> momentum.rhythm.v1.Sharing
-	25, // 3: momentum.rhythm.v1.CreateRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	25, // 4: momentum.rhythm.v1.GetRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	26, // 5: momentum.rhythm.v1.GetRhythmResponse.invite:type_name -> momentum.rhythm.v1.Invite
-	25, // 6: momentum.rhythm.v1.ListRhythmsResponse.rhythms:type_name -> momentum.rhythm.v1.Rhythm
-	23, // 7: momentum.rhythm.v1.UpdateTempoRequest.tempo:type_name -> momentum.rhythm.v1.Tempo
-	25, // 8: momentum.rhythm.v1.UpdateTempoResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	26, // 9: momentum.rhythm.v1.CreateInviteResponse.invite:type_name -> momentum.rhythm.v1.Invite
-	27, // 10: momentum.rhythm.v1.ResolveInviteResponse.preview:type_name -> momentum.rhythm.v1.InvitePreview
-	26, // 11: momentum.rhythm.v1.DisableInviteResponse.invite:type_name -> momentum.rhythm.v1.Invite
-	24, // 12: momentum.rhythm.v1.JoinRhythmRequest.sharing:type_name -> momentum.rhythm.v1.Sharing
-	25, // 13: momentum.rhythm.v1.JoinRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	25, // 14: momentum.rhythm.v1.TakeOverTempoResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	0,  // 15: momentum.rhythm.v1.RhythmService.CreateRhythm:input_type -> momentum.rhythm.v1.CreateRhythmRequest
-	2,  // 16: momentum.rhythm.v1.RhythmService.GetRhythm:input_type -> momentum.rhythm.v1.GetRhythmRequest
-	4,  // 17: momentum.rhythm.v1.RhythmService.ListRhythms:input_type -> momentum.rhythm.v1.ListRhythmsRequest
-	6,  // 18: momentum.rhythm.v1.RhythmService.UpdateTempo:input_type -> momentum.rhythm.v1.UpdateTempoRequest
-	8,  // 19: momentum.rhythm.v1.RhythmService.RemoveRhythm:input_type -> momentum.rhythm.v1.RemoveRhythmRequest
-	10, // 20: momentum.rhythm.v1.RhythmService.CreateInvite:input_type -> momentum.rhythm.v1.CreateInviteRequest
-	12, // 21: momentum.rhythm.v1.RhythmService.ResolveInvite:input_type -> momentum.rhythm.v1.ResolveInviteRequest
-	14, // 22: momentum.rhythm.v1.RhythmService.DisableInvite:input_type -> momentum.rhythm.v1.DisableInviteRequest
-	16, // 23: momentum.rhythm.v1.RhythmService.JoinRhythm:input_type -> momentum.rhythm.v1.JoinRhythmRequest
-	18, // 24: momentum.rhythm.v1.RhythmService.LeaveRhythm:input_type -> momentum.rhythm.v1.LeaveRhythmRequest
-	20, // 25: momentum.rhythm.v1.RhythmService.TakeOverTempo:input_type -> momentum.rhythm.v1.TakeOverTempoRequest
-	1,  // 26: momentum.rhythm.v1.RhythmService.CreateRhythm:output_type -> momentum.rhythm.v1.CreateRhythmResponse
-	3,  // 27: momentum.rhythm.v1.RhythmService.GetRhythm:output_type -> momentum.rhythm.v1.GetRhythmResponse
-	5,  // 28: momentum.rhythm.v1.RhythmService.ListRhythms:output_type -> momentum.rhythm.v1.ListRhythmsResponse
-	7,  // 29: momentum.rhythm.v1.RhythmService.UpdateTempo:output_type -> momentum.rhythm.v1.UpdateTempoResponse
-	9,  // 30: momentum.rhythm.v1.RhythmService.RemoveRhythm:output_type -> momentum.rhythm.v1.RemoveRhythmResponse
-	11, // 31: momentum.rhythm.v1.RhythmService.CreateInvite:output_type -> momentum.rhythm.v1.CreateInviteResponse
-	13, // 32: momentum.rhythm.v1.RhythmService.ResolveInvite:output_type -> momentum.rhythm.v1.ResolveInviteResponse
-	15, // 33: momentum.rhythm.v1.RhythmService.DisableInvite:output_type -> momentum.rhythm.v1.DisableInviteResponse
-	17, // 34: momentum.rhythm.v1.RhythmService.JoinRhythm:output_type -> momentum.rhythm.v1.JoinRhythmResponse
-	19, // 35: momentum.rhythm.v1.RhythmService.LeaveRhythm:output_type -> momentum.rhythm.v1.LeaveRhythmResponse
-	21, // 36: momentum.rhythm.v1.RhythmService.TakeOverTempo:output_type -> momentum.rhythm.v1.TakeOverTempoResponse
-	26, // [26:37] is the sub-list for method output_type
-	15, // [15:26] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	24, // 0: momentum.rhythm.v1.CreateRhythmRequest.kind:type_name -> momentum.rhythm.v1.RhythmKind
+	25, // 1: momentum.rhythm.v1.CreateRhythmRequest.tempo:type_name -> momentum.rhythm.v1.Tempo
+	26, // 2: momentum.rhythm.v1.CreateRhythmRequest.sharing:type_name -> momentum.rhythm.v1.Sharing
+	27, // 3: momentum.rhythm.v1.CreateRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	27, // 4: momentum.rhythm.v1.GetRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	28, // 5: momentum.rhythm.v1.GetRhythmResponse.invite:type_name -> momentum.rhythm.v1.Invite
+	27, // 6: momentum.rhythm.v1.ListRhythmsResponse.rhythms:type_name -> momentum.rhythm.v1.Rhythm
+	25, // 7: momentum.rhythm.v1.UpdateTempoRequest.tempo:type_name -> momentum.rhythm.v1.Tempo
+	27, // 8: momentum.rhythm.v1.UpdateTempoResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	28, // 9: momentum.rhythm.v1.CreateInviteResponse.invite:type_name -> momentum.rhythm.v1.Invite
+	29, // 10: momentum.rhythm.v1.ResolveInviteResponse.preview:type_name -> momentum.rhythm.v1.InvitePreview
+	28, // 11: momentum.rhythm.v1.DisableInviteResponse.invite:type_name -> momentum.rhythm.v1.Invite
+	26, // 12: momentum.rhythm.v1.JoinRhythmRequest.sharing:type_name -> momentum.rhythm.v1.Sharing
+	27, // 13: momentum.rhythm.v1.JoinRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	27, // 14: momentum.rhythm.v1.TakeOverTempoResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	27, // 15: momentum.rhythm.v1.EndRhythmResponse.rhythm:type_name -> momentum.rhythm.v1.Rhythm
+	0,  // 16: momentum.rhythm.v1.RhythmService.CreateRhythm:input_type -> momentum.rhythm.v1.CreateRhythmRequest
+	2,  // 17: momentum.rhythm.v1.RhythmService.GetRhythm:input_type -> momentum.rhythm.v1.GetRhythmRequest
+	4,  // 18: momentum.rhythm.v1.RhythmService.ListRhythms:input_type -> momentum.rhythm.v1.ListRhythmsRequest
+	6,  // 19: momentum.rhythm.v1.RhythmService.UpdateTempo:input_type -> momentum.rhythm.v1.UpdateTempoRequest
+	8,  // 20: momentum.rhythm.v1.RhythmService.RemoveRhythm:input_type -> momentum.rhythm.v1.RemoveRhythmRequest
+	10, // 21: momentum.rhythm.v1.RhythmService.CreateInvite:input_type -> momentum.rhythm.v1.CreateInviteRequest
+	12, // 22: momentum.rhythm.v1.RhythmService.ResolveInvite:input_type -> momentum.rhythm.v1.ResolveInviteRequest
+	14, // 23: momentum.rhythm.v1.RhythmService.DisableInvite:input_type -> momentum.rhythm.v1.DisableInviteRequest
+	16, // 24: momentum.rhythm.v1.RhythmService.JoinRhythm:input_type -> momentum.rhythm.v1.JoinRhythmRequest
+	18, // 25: momentum.rhythm.v1.RhythmService.LeaveRhythm:input_type -> momentum.rhythm.v1.LeaveRhythmRequest
+	20, // 26: momentum.rhythm.v1.RhythmService.TakeOverTempo:input_type -> momentum.rhythm.v1.TakeOverTempoRequest
+	22, // 27: momentum.rhythm.v1.RhythmService.EndRhythm:input_type -> momentum.rhythm.v1.EndRhythmRequest
+	1,  // 28: momentum.rhythm.v1.RhythmService.CreateRhythm:output_type -> momentum.rhythm.v1.CreateRhythmResponse
+	3,  // 29: momentum.rhythm.v1.RhythmService.GetRhythm:output_type -> momentum.rhythm.v1.GetRhythmResponse
+	5,  // 30: momentum.rhythm.v1.RhythmService.ListRhythms:output_type -> momentum.rhythm.v1.ListRhythmsResponse
+	7,  // 31: momentum.rhythm.v1.RhythmService.UpdateTempo:output_type -> momentum.rhythm.v1.UpdateTempoResponse
+	9,  // 32: momentum.rhythm.v1.RhythmService.RemoveRhythm:output_type -> momentum.rhythm.v1.RemoveRhythmResponse
+	11, // 33: momentum.rhythm.v1.RhythmService.CreateInvite:output_type -> momentum.rhythm.v1.CreateInviteResponse
+	13, // 34: momentum.rhythm.v1.RhythmService.ResolveInvite:output_type -> momentum.rhythm.v1.ResolveInviteResponse
+	15, // 35: momentum.rhythm.v1.RhythmService.DisableInvite:output_type -> momentum.rhythm.v1.DisableInviteResponse
+	17, // 36: momentum.rhythm.v1.RhythmService.JoinRhythm:output_type -> momentum.rhythm.v1.JoinRhythmResponse
+	19, // 37: momentum.rhythm.v1.RhythmService.LeaveRhythm:output_type -> momentum.rhythm.v1.LeaveRhythmResponse
+	21, // 38: momentum.rhythm.v1.RhythmService.TakeOverTempo:output_type -> momentum.rhythm.v1.TakeOverTempoResponse
+	23, // 39: momentum.rhythm.v1.RhythmService.EndRhythm:output_type -> momentum.rhythm.v1.EndRhythmResponse
+	28, // [28:40] is the sub-list for method output_type
+	16, // [16:28] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_momentum_rhythm_v1_rhythm_service_proto_init() }
@@ -1406,7 +1519,7 @@ func file_momentum_rhythm_v1_rhythm_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_rhythm_v1_rhythm_service_proto_rawDesc), len(file_momentum_rhythm_v1_rhythm_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

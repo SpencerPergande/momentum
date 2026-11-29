@@ -259,12 +259,16 @@ type Rhythm struct {
 	TempoOwner *TempoOwner `protobuf:"bytes,8,opt,name=tempo_owner,json=tempoOwner,proto3" json:"tempo_owner,omitempty"`
 	// Whether the rhythm still takes steps.
 	State RhythmState `protobuf:"varint,9,opt,name=state,proto3,enum=momentum.rhythm.v1.RhythmState" json:"state,omitempty"`
-	// Last local day of a rhythm that has ended. Unset while active.
+	// Last local day of a rhythm that has ended. Unset while active. For an
+	// end date (or EndRhythm) this is tempo.ends_on; for the last member
+	// leaving it is that member's local day. Each member's steps count on
+	// their own local day, so this date is each member's own last day.
 	EndedOn *date.Date `protobuf:"bytes,10,opt,name=ended_on,json=endedOn,proto3" json:"ended_on,omitempty"`
 	// Members of a shared rhythm, current and former, starter first. A
-	// personal rhythm lists only its owner.
+	// personal rhythm lists only its owner. Other members' links are never
+	// included: a person's personal rhythms are visible only to them.
 	Members []*Member `protobuf:"bytes,11,rep,name=members,proto3" json:"members,omitempty"`
-	// The caller's link. For a personal rhythm: the shared rhythms it is
+	// The caller's own links. For a personal rhythm: the shared rhythms it is
 	// linked to. For a shared rhythm: the caller's personal rhythm linked to
 	// it, if any. One step taken in either counts in both.
 	LinkedRhythmIds []string `protobuf:"bytes,12,rep,name=linked_rhythm_ids,json=linkedRhythmIds,proto3" json:"linked_rhythm_ids,omitempty"`
@@ -503,7 +507,8 @@ type Sharing struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Share the picks on each step. On by default.
 	SharePicks bool `protobuf:"varint,1,opt,name=share_picks,json=sharePicks,proto3" json:"share_picks,omitempty"`
-	// Share voice notes' text (and audio, if kept). Off by default.
+	// Share the text of voice notes. Off by default. Audio is never shared:
+	// only the owner can play it back (VoiceService.GetVoiceNote).
 	ShareVoice    bool `protobuf:"varint,2,opt,name=share_voice,json=shareVoice,proto3" json:"share_voice,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

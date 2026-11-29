@@ -11,10 +11,14 @@ import "momentum/rhythm/v1/tempo.proto";
 // ownership (spec workflows 2, 7, 8, 9 and 10).
 service RhythmService {
   // CreateRhythm builds a personal or shared rhythm with its tempo. A shared
-  // rhythm makes the caller its starter.
+  // rhythm makes the caller its starter, and publishes MemberJoined for the
+  // starter right after RhythmCreated. A caller already in 50 active
+  // rhythms gets RESOURCE_EXHAUSTED.
   rpc CreateRhythm(CreateRhythmRequest) returns (CreateRhythmResponse);
 
-  // GetRhythm returns one rhythm the caller is or was a member of.
+  // GetRhythm returns one rhythm the caller is or was a member of. A former
+  // member of a shared rhythm can read it (for the recap), but gets no
+  // invite and no sharing choices of others.
   rpc GetRhythm(GetRhythmRequest) returns (GetRhythmResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
@@ -26,8 +30,10 @@ service RhythmService {
   }
 
   // UpdateTempo changes a rhythm's name, icon and tempo. Anyone may change
-  // their personal rhythm; only the starter may change a shared one. New
-  // steps use the new tempo from this moment; past steps keep their sizes.
+  // their personal rhythm; only the starter may change a shared one, and
+  // nobody while its tempo is open (FAILED_PRECONDITION). A shared tempo
+  // needs a keep rule (checked here on the server). New steps use the new
+  // tempo from this moment; past steps keep their sizes.
   rpc UpdateTempo(UpdateTempoRequest) returns (UpdateTempoResponse);
 
   // RemoveRhythm deletes one of the caller's personal rhythms, with its
@@ -40,7 +46,10 @@ service RhythmService {
   rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
 
   // ResolveInvite returns what an invite link leads to. Callable without a
-  // session, so a logged-out visitor sees the invite before signing in.
+  // session, so a logged-out visitor sees the invite before signing in. It
+  // returns only the public InvitePreview. It is rate limited per client IP
+  // (10 a minute, 100 a day), and unknown codes take as long as known ones,
+  // so codes cannot be found by guessing.
   rpc ResolveInvite(ResolveInviteRequest) returns (ResolveInviteResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
@@ -50,7 +59,10 @@ service RhythmService {
 
   // JoinRhythm adds the caller to a shared rhythm through an active invite,
   // optionally linking one of their personal rhythms with the same unit.
-  // Joining a rhythm the caller is already in returns it unchanged.
+  // Joining a rhythm the caller is already in returns it unchanged. A
+  // rhythm with 5 current members, or a caller already in 50 active
+  // rhythms, returns RESOURCE_EXHAUSTED (proposed limits, see open
+  // questions in docs/contracts.md).
   rpc JoinRhythm(JoinRhythmRequest) returns (JoinRhythmResponse);
 
   // LeaveRhythm removes the caller from a shared rhythm. If the caller is
@@ -62,6 +74,15 @@ service RhythmService {
   // tempo is open. When two members tap at once, exactly one wins; the other
   // gets FAILED_PRECONDITION.
   rpc TakeOverTempo(TakeOverTempoRequest) returns (TakeOverTempoResponse);
+
+  // EndRhythm ends a Keep going shared rhythm (no ends_on). Only the
+  // current starter (the tempo holder) can call it, so nobody can while the
+  // tempo is open. It sets tempo.ends_on to the group's current day
+  // (publishing TempoChanged), so the rhythm ends the normal way when that
+  // day closes at the last member's local midnight: RhythmEnded (reason
+  // ENDED_BY_STARTER), then the recap and Start the next one. A dated
+  // rhythm ends on its date and returns FAILED_PRECONDITION here.
+  rpc EndRhythm(EndRhythmRequest) returns (EndRhythmResponse);
 }
 
 message CreateRhythmRequest {
@@ -69,6 +90,11 @@ message CreateRhythmRequest {
     id: "create_rhythm.shared_only_fields"
     message: "link_personal_rhythm_id and sharing are only for shared rhythms"
     expression: "this.kind == 2 || (this.link_personal_rhythm_id == '' && !has(this.sharing))"
+  };
+  option (buf.validate.message).cel = {
+    id: "create_rhythm.shared_keep_rule"
+    message: "a shared rhythm needs a keep rule"
+    expression: "this.kind != 2 || this.tempo.keep_rule != 0"
   };
 
   // Client-made key that makes retries safe.
@@ -174,14 +200,6 @@ message CreateInviteRequest {
   string request_id = 1 [(buf.validate.field).string.uuid = true];
   // UUID of the shared rhythm.
   string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
-  // People to list as invited, from Start the next one's suggested crew.
-  repeated string invite_user_ids = 3 [(buf.validate.field).repeated = {
-    max_items: 20
-    unique: true
-    items: {
-      string: {uuid: true}
-    }
-  }];
 }
 
 message CreateInviteResponse {
@@ -199,12 +217,14 @@ message ResolveInviteRequest {
 }
 
 message ResolveInviteResponse {
-  // What the invite leads to, also for a turned-off invite. An unknown code
-  // returns NOT_FOUND.
+  // What the invite leads to, also for a turned-off or ended invite. An
+  // unknown code returns NOT_FOUND.
   InvitePreview preview = 1;
   // True when the caller is signed in and already a current member: the app
   // goes straight to the rhythm's page. False when logged out.
   bool already_member = 2;
+  // UUID of the rhythm, set only when already_member is true.
+  string member_rhythm_id = 3;
 }
 
 message DisableInviteRequest {
@@ -265,5 +285,18 @@ message TakeOverTempoRequest {
 
 message TakeOverTempoResponse {
   // The rhythm with the caller as starter.
+  Rhythm rhythm = 1;
+}
+
+message EndRhythmRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the Keep going shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message EndRhythmResponse {
+  // The rhythm, with ends_on set to the group's current day. Its state
+  // turns ENDED, and RhythmEnded is published, once that day closes.
   Rhythm rhythm = 1;
 }

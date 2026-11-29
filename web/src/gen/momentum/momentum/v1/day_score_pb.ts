@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/momentum/v1/day_score.proto.
  */
 export const file_momentum_momentum_v1_day_score: GenFile = /*@__PURE__*/
-  fileDesc("CiRtb21lbnR1bS9tb21lbnR1bS92MS9kYXlfc2NvcmUucHJvdG8SFG1vbWVudHVtLm1vbWVudHVtLnYxIq0CCgtSaHl0aG1TY29yZRIRCglyaHl0aG1faWQYASABKAkSEAoIbW9tZW50dW0YAiABKAESEgoKdG9kYXlfZ2FpbhgDIAEoARINCgVjaGFpbhgEIAEoBRIOCgZzdHJlYWsYBSABKAUSEAoIZGF5c19vZmYYBiABKAUSEwoLc3RlcHNfdG9kYXkYByABKAUSNgoSbGFyZ2VzdF9zaXplX3RvZGF5GAggASgOMhoubW9tZW50dW0uc3RlcC52MS5TdGVwU2l6ZRIWCg5yZXN0X2RheV90b2RheRgJIAEoCBIgChhyZXN0X2RheXNfbGVmdF90aGlzX3dlZWsYCiABKAUSLQoHc3F1YXJlcxgLIAMoCzIcLm1vbWVudHVtLm1vbWVudHVtLnYxLlNxdWFyZSJfCgZTcXVhcmUSJQoKbG9jYWxfZGF0ZRgBIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSLgoEa2luZBgCIAEoDjIgLm1vbWVudHVtLm1vbWVudHVtLnYxLlNxdWFyZUtpbmQilwEKC1N0ZXBQcmV2aWV3EhUKDW1vbWVudHVtX2Jhc2UYASABKAESGAoQY2hhaW5fd2l0aF90b2RheRgCIAEoBRIZChFkYXlfYW1vdW50X3NvX2ZhchgDIAEoARISCgpsaWdodF9nYWluGAQgASgBEhMKC3N0ZWFkeV9nYWluGAUgASgBEhMKC3N0cm9uZ19nYWluGAYgASgBIrEBCgpHcm91cFRvZGF5EhEKCXJoeXRobV9pZBgBIAEoCRIWCg5ncm91cF9tb21lbnR1bRgCIAEoARIUCgxncm91cF9zdHJlYWsYAyABKAUSGAoQa2VwdF90b2RheV9jb3VudBgEIAEoBRIUCgxtZW1iZXJfY291bnQYBSABKAUSMgoHbWVtYmVycxgGIAMoCzIhLm1vbWVudHVtLm1vbWVudHVtLnYxLk1lbWJlclRvZGF5Iv4BCgtNZW1iZXJUb2RheRIPCgd1c2VyX2lkGAEgASgJEhAKCG1vbWVudHVtGAIgASgBEg4KBnN0cmVhaxgDIAEoBRITCgtzdGVwc190b2RheRgEIAEoBRI2ChJsYXJnZXN0X3NpemVfdG9kYXkYBSABKA4yGi5tb21lbnR1bS5zdGVwLnYxLlN0ZXBTaXplEhQKDGFtb3VudF90b2RheRgGIAEoARISCgprZXB0X3RvZGF5GAcgASgIEhYKDnJlc3RfZGF5X3RvZGF5GAggASgIEi0KB3NxdWFyZXMYCSADKAsyHC5tb21lbnR1bS5tb21lbnR1bS52MS5TcXVhcmUqnQEKClNxdWFyZUtpbmQSGwoXU1FVQVJFX0tJTkRfVU5TUEVDSUZJRUQQABIVChFTUVVBUkVfS0lORF9FTVBUWRABEhUKEVNRVUFSRV9LSU5EX0xJR0hUEAISFgoSU1FVQVJFX0tJTkRfU1RFQURZEAMSFgoSU1FVQVJFX0tJTkRfU1RST05HEAQSFAoQU1FVQVJFX0tJTkRfUkVTVBAFQucBChhjb20ubW9tZW50dW0ubW9tZW50dW0udjFCDURheVNjb3JlUHJvdG9QAVpKZ2l0aHViLmNvbS9TcGVuY2VyUGVyZ2FuZGUvbW9tZW50dW0vZ2VuL2dvL21vbWVudHVtL21vbWVudHVtL3YxO21vbWVudHVtdjGiAgNNTViqAhRNb21lbnR1bS5Nb21lbnR1bS5WMcoCFE1vbWVudHVtXE1vbWVudHVtXFYx4gIgTW9tZW50dW1cTW9tZW50dW1cVjFcR1BCTWV0YWRhdGHqAhZNb21lbnR1bTo6TW9tZW50dW06OlYxYgZwcm90bzM", [file_google_type_date, file_momentum_step_v1_step]);
+  fileDesc("CiRtb21lbnR1bS9tb21lbnR1bS92MS9kYXlfc2NvcmUucHJvdG8SFG1vbWVudHVtLm1vbWVudHVtLnYxIq0CCgtSaHl0aG1TY29yZRIRCglyaHl0aG1faWQYASABKAkSEAoIbW9tZW50dW0YAiABKAESEgoKdG9kYXlfZ2FpbhgDIAEoARINCgVjaGFpbhgEIAEoBRIOCgZzdHJlYWsYBSABKAUSEAoIZGF5c19vZmYYBiABKAUSEwoLc3RlcHNfdG9kYXkYByABKAUSNgoSbGFyZ2VzdF9zaXplX3RvZGF5GAggASgOMhoubW9tZW50dW0uc3RlcC52MS5TdGVwU2l6ZRIWCg5yZXN0X2RheV90b2RheRgJIAEoCBIgChhyZXN0X2RheXNfbGVmdF90aGlzX3dlZWsYCiABKAUSLQoHc3F1YXJlcxgLIAMoCzIcLm1vbWVudHVtLm1vbWVudHVtLnYxLlNxdWFyZSJfCgZTcXVhcmUSJQoKbG9jYWxfZGF0ZRgBIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSLgoEa2luZBgCIAEoDjIgLm1vbWVudHVtLm1vbWVudHVtLnYxLlNxdWFyZUtpbmQilwEKC1N0ZXBQcmV2aWV3EhUKDW1vbWVudHVtX2Jhc2UYASABKAESGAoQY2hhaW5fd2l0aF90b2RheRgCIAEoBRIZChFkYXlfYW1vdW50X3NvX2ZhchgDIAEoARISCgpsaWdodF9nYWluGAQgASgBEhMKC3N0ZWFkeV9nYWluGAUgASgBEhMKC3N0cm9uZ19nYWluGAYgASgBIvEBCgpHcm91cFRvZGF5EhEKCXJoeXRobV9pZBgBIAEoCRIWCg5ncm91cF9tb21lbnR1bRgCIAEoARIUCgxncm91cF9zdHJlYWsYAyABKAUSGAoQa2VwdF90b2RheV9jb3VudBgEIAEoBRIUCgxtZW1iZXJfY291bnQYBSABKAUSMgoHbWVtYmVycxgGIAMoCzIhLm1vbWVudHVtLm1vbWVudHVtLnYxLk1lbWJlclRvZGF5EiQKCWdyb3VwX2RheRgHIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSGAoQZ3JvdXBfZGF5X2Nsb3NlZBgIIAEoCCL+AQoLTWVtYmVyVG9kYXkSDwoHdXNlcl9pZBgBIAEoCRIQCghtb21lbnR1bRgCIAEoARIOCgZzdHJlYWsYAyABKAUSEwoLc3RlcHNfdG9kYXkYBCABKAUSNgoSbGFyZ2VzdF9zaXplX3RvZGF5GAUgASgOMhoubW9tZW50dW0uc3RlcC52MS5TdGVwU2l6ZRIUCgxhbW91bnRfdG9kYXkYBiABKAESEgoKa2VwdF90b2RheRgHIAEoCBIWCg5yZXN0X2RheV90b2RheRgIIAEoCBItCgdzcXVhcmVzGAkgAygLMhwubW9tZW50dW0ubW9tZW50dW0udjEuU3F1YXJlKp0BCgpTcXVhcmVLaW5kEhsKF1NRVUFSRV9LSU5EX1VOU1BFQ0lGSUVEEAASFQoRU1FVQVJFX0tJTkRfRU1QVFkQARIVChFTUVVBUkVfS0lORF9MSUdIVBACEhYKElNRVUFSRV9LSU5EX1NURUFEWRADEhYKElNRVUFSRV9LSU5EX1NUUk9ORxAEEhQKEFNRVUFSRV9LSU5EX1JFU1QQBULnAQoYY29tLm1vbWVudHVtLm1vbWVudHVtLnYxQg1EYXlTY29yZVByb3RvUAFaSmdpdGh1Yi5jb20vU3BlbmNlclBlcmdhbmRlL21vbWVudHVtL2dlbi9nby9tb21lbnR1bS9tb21lbnR1bS92MTttb21lbnR1bXYxogIDTU1YqgIUTW9tZW50dW0uTW9tZW50dW0uVjHKAhRNb21lbnR1bVxNb21lbnR1bVxWMeICIE1vbWVudHVtXE1vbWVudHVtXFYxXEdQQk1ldGFkYXRh6gIWTW9tZW50dW06Ok1vbWVudHVtOjpWMWIGcHJvdG8z", [file_google_type_date, file_momentum_step_v1_step]);
 
 /**
  * RhythmScore is one person's standing in one rhythm today: what a tile on
@@ -101,8 +101,8 @@ export type RhythmScore = Message<"momentum.momentum.v1.RhythmScore"> & {
   restDayToday: boolean;
 
   /**
-   * Rest days still allowed this week (weeks start on Monday). 0 hides
-   * "Take a planned rest day instead".
+   * Rest days still allowed this ISO week (Monday to Sunday, in the
+   * person's local days). 0 hides "Take a planned rest day instead".
    *
    * @generated from field: int32 rest_days_left_this_week = 10;
    */
@@ -110,7 +110,8 @@ export type RhythmScore = Message<"momentum.momentum.v1.RhythmScore"> & {
 
   /**
    * The last 35 local days, oldest first, ending today. The week view shows
-   * the last 7.
+   * this ISO week: the squares from Monday to today, and the client draws
+   * the rest of the week as days still to come.
    *
    * @generated from field: repeated momentum.momentum.v1.Square squares = 11;
    */
@@ -214,6 +215,12 @@ export const StepPreviewSchema: GenMessage<StepPreview> = /*@__PURE__*/
  * GroupToday is a shared rhythm's state today: the group cards and the
  * Today list on its page, and the full-width tile on the map.
  *
+ * The group day (decided 2026-11-28): each member's step counts on that
+ * member's own local day. The group day for a date D is every member's own
+ * day D; it closes when the last current member's local midnight after D
+ * passes. Until then, a member whose own D has ended but who missed it
+ * counts as not kept, and members still in D can still keep it.
+ *
  * @generated from message momentum.momentum.v1.GroupToday
  */
 export type GroupToday = Message<"momentum.momentum.v1.GroupToday"> & {
@@ -232,15 +239,17 @@ export type GroupToday = Message<"momentum.momentum.v1.GroupToday"> & {
   groupMomentum: number;
 
   /**
-   * Days in a row on which every current member kept the rhythm ("Everyone
-   * kept it 23 days in a row").
+   * Closed group days in a row on which every current member kept the
+   * rhythm ("Everyone kept it 23 days in a row"). The open group day is
+   * added once every member has kept it.
    *
    * @generated from field: int32 group_streak = 3;
    */
   groupStreak: number;
 
   /**
-   * Current members who kept the rhythm today ("3 of 5 kept the rhythm today").
+   * Current members who kept the rhythm on group_day ("3 of 5 kept the
+   * rhythm today").
    *
    * @generated from field: int32 kept_today_count = 4;
    */
@@ -259,6 +268,23 @@ export type GroupToday = Message<"momentum.momentum.v1.GroupToday"> & {
    * @generated from field: repeated momentum.momentum.v1.MemberToday members = 6;
    */
   members: MemberToday[];
+
+  /**
+   * The group day these counts refer to: the earliest current local date
+   * among current members, so it stays open until the last member's
+   * midnight passes.
+   *
+   * @generated from field: google.type.Date group_day = 7;
+   */
+  groupDay?: Date | undefined;
+
+  /**
+   * True once every current member's own group_day has ended. Until then
+   * kept_today_count can still rise.
+   *
+   * @generated from field: bool group_day_closed = 8;
+   */
+  groupDayClosed: boolean;
 };
 
 /**
@@ -269,8 +295,10 @@ export const GroupTodaySchema: GenMessage<GroupToday> = /*@__PURE__*/
   messageDesc(file_momentum_momentum_v1_day_score, 3);
 
 /**
- * MemberToday is one member's row in a shared rhythm. Squares, sizes,
- * amounts, momentum and streak in the rhythm are always shared.
+ * MemberToday is one member's row in a shared rhythm, for the group day.
+ * "Today" here is the member's own local day with the group day's date.
+ * Squares, sizes, amounts, momentum and streak in the rhythm are always
+ * shared.
  *
  * @generated from message momentum.momentum.v1.MemberToday
  */

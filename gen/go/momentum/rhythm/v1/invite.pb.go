@@ -7,6 +7,7 @@
 package rhythmv1
 
 import (
+	date "google.golang.org/genproto/googleapis/type/date"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -80,10 +81,14 @@ func (InviteStatus) EnumDescriptor() ([]byte, []int) {
 }
 
 // Invite is a link that lets people join a shared rhythm. Its code lives in
-// the invite URL. The starter can turn it off.
+// the invite URL. The starter can turn it off. Only current members see
+// this message (GetRhythm, CreateInvite, DisableInvite); visitors see
+// InvitePreview.
 type Invite struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Short random code in the URL, for example "k7Qm2xPa".
+	// Short random code in the URL, for example "k7Qm2xPa". At least 8
+	// characters from a 64-symbol alphabet (48 bits), so codes cannot be
+	// guessed within ResolveInvite's rate limit.
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// UUID of the shared rhythm it joins.
 	RhythmId string `protobuf:"bytes,2,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
@@ -92,13 +97,9 @@ type Invite struct {
 	// When it was made.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Whether it can still be used.
-	Status InviteStatus `protobuf:"varint,5,opt,name=status,proto3,enum=momentum.rhythm.v1.InviteStatus" json:"status,omitempty"`
-	// UUIDs of people invited by name who have not joined yet. Filled by
-	// Start the next one, which suggests the previous crew; empty for a link
-	// that was only shared.
-	PendingUserIds []string `protobuf:"bytes,6,rep,name=pending_user_ids,json=pendingUserIds,proto3" json:"pending_user_ids,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	Status        InviteStatus `protobuf:"varint,5,opt,name=status,proto3,enum=momentum.rhythm.v1.InviteStatus" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Invite) Reset() {
@@ -166,26 +167,19 @@ func (x *Invite) GetStatus() InviteStatus {
 	return InviteStatus_INVITE_STATUS_UNSPECIFIED
 }
 
-func (x *Invite) GetPendingUserIds() []string {
-	if x != nil {
-		return x.PendingUserIds
-	}
-	return nil
-}
-
-// InvitePreview is what a visitor sees before joining, logged in or not: who
-// invited them, the rhythm's name, its rule, its step sizes, who is in, the
-// days left, and what they will share.
+// InvitePreview is what anyone holding an invite link sees, logged in or
+// not. It carries no IDs, no former members, no sharing choices and no
+// picks. For an invite that is turned off or whose rhythm ended, only
+// status and starter_name are set.
 type InvitePreview struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The invite.
-	Invite *Invite `protobuf:"bytes,1,opt,name=invite,proto3" json:"invite,omitempty"`
-	// The member who made the invite, for "Sam invited you" and the
-	// turned-off message.
-	Inviter *Member `protobuf:"bytes,2,opt,name=inviter,proto3" json:"inviter,omitempty"`
-	// The shared rhythm, with its tempo and current members. Members' sharing
-	// choices are left out.
-	Rhythm        *Rhythm `protobuf:"bytes,3,opt,name=rhythm,proto3" json:"rhythm,omitempty"`
+	// Whether the invite can be used.
+	Status InviteStatus `protobuf:"varint,1,opt,name=status,proto3,enum=momentum.rhythm.v1.InviteStatus" json:"status,omitempty"`
+	// Display name of the current starter, for "Sam invited you" and "Ask
+	// Sam for a new link". Empty while the tempo is open.
+	StarterName string `protobuf:"bytes,2,opt,name=starter_name,json=starterName,proto3" json:"starter_name,omitempty"`
+	// What the rhythm is. Set only when status is ACTIVE.
+	Rhythm        *InviteRhythm `protobuf:"bytes,3,opt,name=rhythm,proto3" json:"rhythm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -220,32 +214,246 @@ func (*InvitePreview) Descriptor() ([]byte, []int) {
 	return file_momentum_rhythm_v1_invite_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *InvitePreview) GetInvite() *Invite {
+func (x *InvitePreview) GetStatus() InviteStatus {
 	if x != nil {
-		return x.Invite
+		return x.Status
 	}
-	return nil
+	return InviteStatus_INVITE_STATUS_UNSPECIFIED
 }
 
-func (x *InvitePreview) GetInviter() *Member {
+func (x *InvitePreview) GetStarterName() string {
 	if x != nil {
-		return x.Inviter
+		return x.StarterName
 	}
-	return nil
+	return ""
 }
 
-func (x *InvitePreview) GetRhythm() *Rhythm {
+func (x *InvitePreview) GetRhythm() *InviteRhythm {
 	if x != nil {
 		return x.Rhythm
 	}
 	return nil
 }
 
+// InviteRhythm is the public part of a shared rhythm shown on the invite and
+// join screens.
+type InviteRhythm struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name, for example "Miles to New Year".
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Icon key.
+	Icon string `protobuf:"bytes,2,opt,name=icon,proto3" json:"icon,omitempty"`
+	// Unit, or empty for a rhythm without one. The join screen uses it to
+	// offer "Link to your Running rhythm" for a personal rhythm with the same
+	// unit.
+	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
+	// The small step in words.
+	SmallStepText string `protobuf:"bytes,4,opt,name=small_step_text,json=smallStepText,proto3" json:"small_step_text,omitempty"`
+	// Typical Light amount, in the unit. 0 without a unit.
+	LightAmount float64 `protobuf:"fixed64,5,opt,name=light_amount,json=lightAmount,proto3" json:"light_amount,omitempty"`
+	// Steady amount (the small step), in the unit. 0 without a unit.
+	SteadyAmount float64 `protobuf:"fixed64,6,opt,name=steady_amount,json=steadyAmount,proto3" json:"steady_amount,omitempty"`
+	// Strong amount, in the unit. 0 without a unit.
+	StrongAmount float64 `protobuf:"fixed64,7,opt,name=strong_amount,json=strongAmount,proto3" json:"strong_amount,omitempty"`
+	// Which steps keep the rhythm, for the one-sentence rule.
+	KeepRule KeepRule `protobuf:"varint,8,opt,name=keep_rule,json=keepRule,proto3,enum=momentum.rhythm.v1.KeepRule" json:"keep_rule,omitempty"`
+	// Last local day, or unset for Keep going.
+	EndsOn *date.Date `protobuf:"bytes,9,opt,name=ends_on,json=endsOn,proto3" json:"ends_on,omitempty"`
+	// Days left including the group's current day (the earliest current
+	// local date among members) through ends_on. 0 for Keep going.
+	DaysLeft int32 `protobuf:"varint,10,opt,name=days_left,json=daysLeft,proto3" json:"days_left,omitempty"`
+	// Whether picks are shared by default, for "what you will share". Squares
+	// and step sizes are always shared; voice text is off by default.
+	SharePicksDefault bool `protobuf:"varint,11,opt,name=share_picks_default,json=sharePicksDefault,proto3" json:"share_picks_default,omitempty"`
+	// Current members, starter first: display names and photos only.
+	Members       []*InviteMember `protobuf:"bytes,12,rep,name=members,proto3" json:"members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InviteRhythm) Reset() {
+	*x = InviteRhythm{}
+	mi := &file_momentum_rhythm_v1_invite_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InviteRhythm) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InviteRhythm) ProtoMessage() {}
+
+func (x *InviteRhythm) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_rhythm_v1_invite_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InviteRhythm.ProtoReflect.Descriptor instead.
+func (*InviteRhythm) Descriptor() ([]byte, []int) {
+	return file_momentum_rhythm_v1_invite_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *InviteRhythm) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *InviteRhythm) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
+func (x *InviteRhythm) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+func (x *InviteRhythm) GetSmallStepText() string {
+	if x != nil {
+		return x.SmallStepText
+	}
+	return ""
+}
+
+func (x *InviteRhythm) GetLightAmount() float64 {
+	if x != nil {
+		return x.LightAmount
+	}
+	return 0
+}
+
+func (x *InviteRhythm) GetSteadyAmount() float64 {
+	if x != nil {
+		return x.SteadyAmount
+	}
+	return 0
+}
+
+func (x *InviteRhythm) GetStrongAmount() float64 {
+	if x != nil {
+		return x.StrongAmount
+	}
+	return 0
+}
+
+func (x *InviteRhythm) GetKeepRule() KeepRule {
+	if x != nil {
+		return x.KeepRule
+	}
+	return KeepRule_KEEP_RULE_UNSPECIFIED
+}
+
+func (x *InviteRhythm) GetEndsOn() *date.Date {
+	if x != nil {
+		return x.EndsOn
+	}
+	return nil
+}
+
+func (x *InviteRhythm) GetDaysLeft() int32 {
+	if x != nil {
+		return x.DaysLeft
+	}
+	return 0
+}
+
+func (x *InviteRhythm) GetSharePicksDefault() bool {
+	if x != nil {
+		return x.SharePicksDefault
+	}
+	return false
+}
+
+func (x *InviteRhythm) GetMembers() []*InviteMember {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
+// InviteMember is a current member as a visitor sees them.
+type InviteMember struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Display name.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Photo URL, or empty.
+	AvatarUrl string `protobuf:"bytes,2,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	// True for the starter.
+	IsStarter     bool `protobuf:"varint,3,opt,name=is_starter,json=isStarter,proto3" json:"is_starter,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InviteMember) Reset() {
+	*x = InviteMember{}
+	mi := &file_momentum_rhythm_v1_invite_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InviteMember) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InviteMember) ProtoMessage() {}
+
+func (x *InviteMember) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_rhythm_v1_invite_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InviteMember.ProtoReflect.Descriptor instead.
+func (*InviteMember) Descriptor() ([]byte, []int) {
+	return file_momentum_rhythm_v1_invite_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *InviteMember) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *InviteMember) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *InviteMember) GetIsStarter() bool {
+	if x != nil {
+		return x.IsStarter
+	}
+	return false
+}
+
 var File_momentum_rhythm_v1_invite_proto protoreflect.FileDescriptor
 
 const file_momentum_rhythm_v1_invite_proto_rawDesc = "" +
 	"\n" +
-	"\x1fmomentum/rhythm/v1/invite.proto\x12\x12momentum.rhythm.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1fmomentum/rhythm/v1/rhythm.proto\"\xf7\x01\n" +
+	"\x1fmomentum/rhythm/v1/invite.proto\x12\x12momentum.rhythm.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\x1a\x1emomentum/rhythm/v1/tempo.proto\"\xcd\x01\n" +
 	"\x06Invite\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1b\n" +
 	"\trhythm_id\x18\x02 \x01(\tR\brhythmId\x12\x1d\n" +
@@ -253,12 +461,31 @@ const file_momentum_rhythm_v1_invite_proto_rawDesc = "" +
 	"created_by\x18\x03 \x01(\tR\tcreatedBy\x129\n" +
 	"\n" +
 	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x128\n" +
-	"\x06status\x18\x05 \x01(\x0e2 .momentum.rhythm.v1.InviteStatusR\x06status\x12(\n" +
-	"\x10pending_user_ids\x18\x06 \x03(\tR\x0ependingUserIds\"\xad\x01\n" +
-	"\rInvitePreview\x122\n" +
-	"\x06invite\x18\x01 \x01(\v2\x1a.momentum.rhythm.v1.InviteR\x06invite\x124\n" +
-	"\ainviter\x18\x02 \x01(\v2\x1a.momentum.rhythm.v1.MemberR\ainviter\x122\n" +
-	"\x06rhythm\x18\x03 \x01(\v2\x1a.momentum.rhythm.v1.RhythmR\x06rhythm*\x85\x01\n" +
+	"\x06status\x18\x05 \x01(\x0e2 .momentum.rhythm.v1.InviteStatusR\x06status\"\xa6\x01\n" +
+	"\rInvitePreview\x128\n" +
+	"\x06status\x18\x01 \x01(\x0e2 .momentum.rhythm.v1.InviteStatusR\x06status\x12!\n" +
+	"\fstarter_name\x18\x02 \x01(\tR\vstarterName\x128\n" +
+	"\x06rhythm\x18\x03 \x01(\v2 .momentum.rhythm.v1.InviteRhythmR\x06rhythm\"\xcf\x03\n" +
+	"\fInviteRhythm\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04icon\x18\x02 \x01(\tR\x04icon\x12\x12\n" +
+	"\x04unit\x18\x03 \x01(\tR\x04unit\x12&\n" +
+	"\x0fsmall_step_text\x18\x04 \x01(\tR\rsmallStepText\x12!\n" +
+	"\flight_amount\x18\x05 \x01(\x01R\vlightAmount\x12#\n" +
+	"\rsteady_amount\x18\x06 \x01(\x01R\fsteadyAmount\x12#\n" +
+	"\rstrong_amount\x18\a \x01(\x01R\fstrongAmount\x129\n" +
+	"\tkeep_rule\x18\b \x01(\x0e2\x1c.momentum.rhythm.v1.KeepRuleR\bkeepRule\x12*\n" +
+	"\aends_on\x18\t \x01(\v2\x11.google.type.DateR\x06endsOn\x12\x1b\n" +
+	"\tdays_left\x18\n" +
+	" \x01(\x05R\bdaysLeft\x12.\n" +
+	"\x13share_picks_default\x18\v \x01(\bR\x11sharePicksDefault\x12:\n" +
+	"\amembers\x18\f \x03(\v2 .momentum.rhythm.v1.InviteMemberR\amembers\"`\n" +
+	"\fInviteMember\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"avatar_url\x18\x02 \x01(\tR\tavatarUrl\x12\x1d\n" +
+	"\n" +
+	"is_starter\x18\x03 \x01(\bR\tisStarter*\x85\x01\n" +
 	"\fInviteStatus\x12\x1d\n" +
 	"\x19INVITE_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14INVITE_STATUS_ACTIVE\x10\x01\x12\x1c\n" +
@@ -279,26 +506,30 @@ func file_momentum_rhythm_v1_invite_proto_rawDescGZIP() []byte {
 }
 
 var file_momentum_rhythm_v1_invite_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_momentum_rhythm_v1_invite_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_momentum_rhythm_v1_invite_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_momentum_rhythm_v1_invite_proto_goTypes = []any{
 	(InviteStatus)(0),             // 0: momentum.rhythm.v1.InviteStatus
 	(*Invite)(nil),                // 1: momentum.rhythm.v1.Invite
 	(*InvitePreview)(nil),         // 2: momentum.rhythm.v1.InvitePreview
-	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
-	(*Member)(nil),                // 4: momentum.rhythm.v1.Member
-	(*Rhythm)(nil),                // 5: momentum.rhythm.v1.Rhythm
+	(*InviteRhythm)(nil),          // 3: momentum.rhythm.v1.InviteRhythm
+	(*InviteMember)(nil),          // 4: momentum.rhythm.v1.InviteMember
+	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(KeepRule)(0),                 // 6: momentum.rhythm.v1.KeepRule
+	(*date.Date)(nil),             // 7: google.type.Date
 }
 var file_momentum_rhythm_v1_invite_proto_depIdxs = []int32{
-	3, // 0: momentum.rhythm.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
+	5, // 0: momentum.rhythm.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
 	0, // 1: momentum.rhythm.v1.Invite.status:type_name -> momentum.rhythm.v1.InviteStatus
-	1, // 2: momentum.rhythm.v1.InvitePreview.invite:type_name -> momentum.rhythm.v1.Invite
-	4, // 3: momentum.rhythm.v1.InvitePreview.inviter:type_name -> momentum.rhythm.v1.Member
-	5, // 4: momentum.rhythm.v1.InvitePreview.rhythm:type_name -> momentum.rhythm.v1.Rhythm
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	0, // 2: momentum.rhythm.v1.InvitePreview.status:type_name -> momentum.rhythm.v1.InviteStatus
+	3, // 3: momentum.rhythm.v1.InvitePreview.rhythm:type_name -> momentum.rhythm.v1.InviteRhythm
+	6, // 4: momentum.rhythm.v1.InviteRhythm.keep_rule:type_name -> momentum.rhythm.v1.KeepRule
+	7, // 5: momentum.rhythm.v1.InviteRhythm.ends_on:type_name -> google.type.Date
+	4, // 6: momentum.rhythm.v1.InviteRhythm.members:type_name -> momentum.rhythm.v1.InviteMember
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_momentum_rhythm_v1_invite_proto_init() }
@@ -306,14 +537,14 @@ func file_momentum_rhythm_v1_invite_proto_init() {
 	if File_momentum_rhythm_v1_invite_proto != nil {
 		return
 	}
-	file_momentum_rhythm_v1_rhythm_proto_init()
+	file_momentum_rhythm_v1_tempo_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_rhythm_v1_invite_proto_rawDesc), len(file_momentum_rhythm_v1_invite_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

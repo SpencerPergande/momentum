@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/rhythm/v1/tempo.proto.
  */
 export const file_momentum_rhythm_v1_tempo: GenFile = /*@__PURE__*/
-  fileDesc("Ch5tb21lbnR1bS9yaHl0aG0vdjEvdGVtcG8ucHJvdG8SEm1vbWVudHVtLnJoeXRobS52MSKQBgoFVGVtcG8SFQoEdW5pdBgBIAEoCUIHukgEcgIYFBIiCg9zbWFsbF9zdGVwX3RleHQYAiABKAlCCbpIBnIEEAEYUBIUCgxsaWdodF9hbW91bnQYAyABKAESFQoNc3RlYWR5X2Ftb3VudBgEIAEoARIVCg1zdHJvbmdfYW1vdW50GAUgASgBEjcKCXJlc3RfZGF5cxgGIAEoCzIcLm1vbWVudHVtLnJoeXRobS52MS5SZXN0RGF5c0IGukgDyAEBEjkKCWtlZXBfcnVsZRgHIAEoDjIcLm1vbWVudHVtLnJoeXRobS52MS5LZWVwUnVsZUIIukgFggECEAESIgoHZW5kc19vbhgIIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSIQoFcGlja3MYCSADKAlCErpID5IBDBAFGAEiBnIEEAEYGBIbChNzaGFyZV9waWNrc19kZWZhdWx0GAogASgIOq8DukirAxr1AQoUdGVtcG8uc2l6ZXNfaW5jcmVhc2USWXdpdGggYSB1bml0LCBsaWdodCwgc3RlYWR5IGFuZCBzdHJvbmcgbXVzdCBiZSBhYm92ZSAwIGFuZCBlYWNoIGxhcmdlciB0aGFuIHRoZSBvbmUgYmVmb3JlGoEBdGhpcy51bml0ID09ICcnIHx8ICh0aGlzLmxpZ2h0X2Ftb3VudCA+IDAuMCAmJiB0aGlzLmxpZ2h0X2Ftb3VudCA8IHRoaXMuc3RlYWR5X2Ftb3VudCAmJiB0aGlzLnN0ZWFkeV9hbW91bnQgPCB0aGlzLnN0cm9uZ19hbW91bnQpGrABCh10ZW1wby5ub19hbW91bnRzX3dpdGhvdXRfdW5pdBImYSByaHl0aG0gd2l0aG91dCBhIHVuaXQgaGFzIG5vIGFtb3VudHMaZ3RoaXMudW5pdCAhPSAnJyB8fCAodGhpcy5saWdodF9hbW91bnQgPT0gMC4wICYmIHRoaXMuc3RlYWR5X2Ftb3VudCA9PSAwLjAgJiYgdGhpcy5zdHJvbmdfYW1vdW50ID09IDAuMCkijQQKCFJlc3REYXlzEjkKBG1vZGUYASABKA4yHy5tb21lbnR1bS5yaHl0aG0udjEuUmVzdERheU1vZGVCCrpIB4IBBBABIAASEAoIcGVyX3dlZWsYAiABKAUSPQoId2Vla2RheXMYAyADKA4yFi5nb29nbGUudHlwZS5EYXlPZldlZWtCE7pIEJIBDRAGGAEiB4IBBBABIAA69AK6SPACGrcBCiJyZXN0X2RheXMucGVyX3dlZWtfb25seV93aGVuX3VwX3RvEj9wZXJfd2VlayBpcyAxIG9yIDIgd2hlbiBtb2RlIGlzIFVQX1RPX1BFUl9XRUVLLCBhbmQgMCBvdGhlcndpc2UaUHRoaXMubW9kZSA9PSAyID8gKHRoaXMucGVyX3dlZWsgPj0gMSAmJiB0aGlzLnBlcl93ZWVrIDw9IDIpIDogdGhpcy5wZXJfd2VlayA9PSAwGrMBCiZyZXN0X2RheXMud2Vla2RheXNfb25seV93aGVuX3NjaGVkdWxlZBJDd2Vla2RheXMgYXJlIHNldCBvbmx5IHdoZW4gbW9kZSBpcyBTQ0hFRFVMRUQsIGFuZCB0aGVuIGF0IGxlYXN0IG9uZRpEdGhpcy5tb2RlID09IDMgPyBzaXplKHRoaXMud2Vla2RheXMpID49IDEgOiBzaXplKHRoaXMud2Vla2RheXMpID09IDAqgwEKC1Jlc3REYXlNb2RlEh0KGVJFU1RfREFZX01PREVfVU5TUEVDSUZJRUQQABIWChJSRVNUX0RBWV9NT0RFX05PTkUQARIgChxSRVNUX0RBWV9NT0RFX1VQX1RPX1BFUl9XRUVLEAISGwoXUkVTVF9EQVlfTU9ERV9TQ0hFRFVMRUQQAypbCghLZWVwUnVsZRIZChVLRUVQX1JVTEVfVU5TUEVDSUZJRUQQABIWChJLRUVQX1JVTEVfQU5ZX1NURVAQARIcChhLRUVQX1JVTEVfU1RFQURZX09SX01PUkUQAkLWAQoWY29tLm1vbWVudHVtLnJoeXRobS52MUIKVGVtcG9Qcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_type_date, file_google_type_dayofweek]);
+  fileDesc("Ch5tb21lbnR1bS9yaHl0aG0vdjEvdGVtcG8ucHJvdG8SEm1vbWVudHVtLnJoeXRobS52MSKtCQoFVGVtcG8SFQoEdW5pdBgBIAEoCUIHukgEcgIYFBIiCg9zbWFsbF9zdGVwX3RleHQYAiABKAlCCbpIBnIEEAEYUBIvCgxsaWdodF9hbW91bnQYAyABKAFCGbpIFhIUQAEZAAAAAABq+EApAAAAAAAAAAASMAoNc3RlYWR5X2Ftb3VudBgEIAEoAUIZukgWEhRAARkAAAAAAGr4QCkAAAAAAAAAABIwCg1zdHJvbmdfYW1vdW50GAUgASgBQhm6SBYSFEABGQAAAAAAavhAKQAAAAAAAAAAEjcKCXJlc3RfZGF5cxgGIAEoCzIcLm1vbWVudHVtLnJoeXRobS52MS5SZXN0RGF5c0IGukgDyAEBEjkKCWtlZXBfcnVsZRgHIAEoDjIcLm1vbWVudHVtLnJoeXRobS52MS5LZWVwUnVsZUIIukgFggECEAES7QIKB2VuZHNfb24YCCABKAsyES5nb29nbGUudHlwZS5EYXRlQsgCukjEAroBwAIKCmRhdGUudmFsaWQSM211c3QgYmUgYSByZWFsIGNhbGVuZGFyIGRhdGUgZnJvbSB5ZWFyIDIwMDAgdG8gOTk5ORr8AXRoaXMueWVhciA+PSAyMDAwICYmIHRoaXMueWVhciA8PSA5OTk5ICYmIHRoaXMubW9udGggPj0gMSAmJiB0aGlzLm1vbnRoIDw9IDEyICYmIHRoaXMuZGF5ID49IDEgJiYgdGhpcy5kYXkgPD0gWzMxLCAoKHRoaXMueWVhciAlIDQgPT0gMCAmJiB0aGlzLnllYXIgJSAxMDAgIT0gMCkgfHwgdGhpcy55ZWFyICUgNDAwID09IDApID8gMjkgOiAyOCwgMzEsIDMwLCAzMSwgMzAsIDMxLCAzMSwgMzAsIDMxLCAzMCwgMzFdW3RoaXMubW9udGggLSAxXRIhCgVwaWNrcxgJIAMoCUISukgPkgEMEAUYASIGcgQQARgYEhsKE3NoYXJlX3BpY2tzX2RlZmF1bHQYCiABKAg6rwO6SKsDGvUBChR0ZW1wby5zaXplc19pbmNyZWFzZRJZd2l0aCBhIHVuaXQsIGxpZ2h0LCBzdGVhZHkgYW5kIHN0cm9uZyBtdXN0IGJlIGFib3ZlIDAgYW5kIGVhY2ggbGFyZ2VyIHRoYW4gdGhlIG9uZSBiZWZvcmUagQF0aGlzLnVuaXQgPT0gJycgfHwgKHRoaXMubGlnaHRfYW1vdW50ID4gMC4wICYmIHRoaXMubGlnaHRfYW1vdW50IDwgdGhpcy5zdGVhZHlfYW1vdW50ICYmIHRoaXMuc3RlYWR5X2Ftb3VudCA8IHRoaXMuc3Ryb25nX2Ftb3VudCkasAEKHXRlbXBvLm5vX2Ftb3VudHNfd2l0aG91dF91bml0EiZhIHJoeXRobSB3aXRob3V0IGEgdW5pdCBoYXMgbm8gYW1vdW50cxpndGhpcy51bml0ICE9ICcnIHx8ICh0aGlzLmxpZ2h0X2Ftb3VudCA9PSAwLjAgJiYgdGhpcy5zdGVhZHlfYW1vdW50ID09IDAuMCAmJiB0aGlzLnN0cm9uZ19hbW91bnQgPT0gMC4wKSKNBAoIUmVzdERheXMSOQoEbW9kZRgBIAEoDjIfLm1vbWVudHVtLnJoeXRobS52MS5SZXN0RGF5TW9kZUIKukgHggEEEAEgABIQCghwZXJfd2VlaxgCIAEoBRI9Cgh3ZWVrZGF5cxgDIAMoDjIWLmdvb2dsZS50eXBlLkRheU9mV2Vla0ITukgQkgENEAYYASIHggEEEAEgADr0ArpI8AIatwEKInJlc3RfZGF5cy5wZXJfd2Vla19vbmx5X3doZW5fdXBfdG8SP3Blcl93ZWVrIGlzIDEgb3IgMiB3aGVuIG1vZGUgaXMgVVBfVE9fUEVSX1dFRUssIGFuZCAwIG90aGVyd2lzZRpQdGhpcy5tb2RlID09IDIgPyAodGhpcy5wZXJfd2VlayA+PSAxICYmIHRoaXMucGVyX3dlZWsgPD0gMikgOiB0aGlzLnBlcl93ZWVrID09IDAaswEKJnJlc3RfZGF5cy53ZWVrZGF5c19vbmx5X3doZW5fc2NoZWR1bGVkEkN3ZWVrZGF5cyBhcmUgc2V0IG9ubHkgd2hlbiBtb2RlIGlzIFNDSEVEVUxFRCwgYW5kIHRoZW4gYXQgbGVhc3Qgb25lGkR0aGlzLm1vZGUgPT0gMyA/IHNpemUodGhpcy53ZWVrZGF5cykgPj0gMSA6IHNpemUodGhpcy53ZWVrZGF5cykgPT0gMCqDAQoLUmVzdERheU1vZGUSHQoZUkVTVF9EQVlfTU9ERV9VTlNQRUNJRklFRBAAEhYKElJFU1RfREFZX01PREVfTk9ORRABEiAKHFJFU1RfREFZX01PREVfVVBfVE9fUEVSX1dFRUsQAhIbChdSRVNUX0RBWV9NT0RFX1NDSEVEVUxFRBADKlsKCEtlZXBSdWxlEhkKFUtFRVBfUlVMRV9VTlNQRUNJRklFRBAAEhYKEktFRVBfUlVMRV9BTllfU1RFUBABEhwKGEtFRVBfUlVMRV9TVEVBRFlfT1JfTU9SRRACQtYBChZjb20ubW9tZW50dW0ucmh5dGhtLnYxQgpUZW1wb1Byb3RvUAFaRmdpdGh1Yi5jb20vU3BlbmNlclBlcmdhbmRlL21vbWVudHVtL2dlbi9nby9tb21lbnR1bS9yaHl0aG0vdjE7cmh5dGhtdjGiAgNNUliqAhJNb21lbnR1bS5SaHl0aG0uVjHKAhJNb21lbnR1bVxSaHl0aG1cVjHiAh5Nb21lbnR1bVxSaHl0aG1cVjFcR1BCTWV0YWRhdGHqAhRNb21lbnR1bTo6Umh5dGhtOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_type_date, file_google_type_dayofweek]);
 
 /**
  * Tempo is a rhythm's settings: its step sizes, rest days, keep rule, end
@@ -38,28 +38,35 @@ export type Tempo = Message<"momentum.rhythm.v1.Tempo"> & {
    * The small step in words: the least amount that keeps the rhythm going,
    * for example "Clear one surface".
    *
+   * Grading, for a rhythm with a unit: an amount below steady_amount is
+   * Light, from steady_amount up to below strong_amount is Steady, and from
+   * strong_amount up is Strong. The same rule is in StepSize.
+   *
    * @generated from field: string small_step_text = 2;
    */
   smallStepText: string;
 
   /**
-   * Lowest amount that grades as Light, in the unit. 0 without a unit.
+   * The typical Light amount, in the unit, for example 0.5 miles. The sheet
+   * uses it when the person picks Light, and the preview gain uses it. It
+   * does not set a lower bound: any amount above 0 and below steady_amount
+   * is Light. 0 without a unit.
    *
    * @generated from field: double light_amount = 3;
    */
   lightAmount: number;
 
   /**
-   * Amount that grades as Steady, in the unit. It equals the small step and
-   * is the "s" of the momentum formula. 0 without a unit.
+   * The amount from which a step is Steady, in the unit. It equals the small
+   * step and is the "s" of the momentum formula. 0 without a unit.
    *
    * @generated from field: double steady_amount = 4;
    */
   steadyAmount: number;
 
   /**
-   * Amount from which a step grades as Strong ("3+"), in the unit. 0
-   * without a unit.
+   * The amount from which a step is Strong ("3+"), in the unit. 0 without a
+   * unit.
    *
    * @generated from field: double strong_amount = 5;
    */
@@ -73,8 +80,10 @@ export type Tempo = Message<"momentum.rhythm.v1.Tempo"> & {
   restDays?: RestDays | undefined;
 
   /**
-   * What a step must reach to keep a shared rhythm for the group. Ignored
-   * for personal rhythms.
+   * What a step must reach to keep a shared rhythm for the group. Required
+   * for shared rhythms (CreateRhythm checks it; UpdateTempo checks it on the
+   * server, since the request does not carry the kind). Ignored for
+   * personal rhythms.
    *
    * @generated from field: momentum.rhythm.v1.KeepRule keep_rule = 7;
    */
@@ -82,7 +91,11 @@ export type Tempo = Message<"momentum.rhythm.v1.Tempo"> & {
 
   /**
    * Last local day of a shared rhythm. Unset means Keep going. Personal
-   * rhythms do not end in V0, so it is always unset for them.
+   * rhythms do not end in V0, so it is always unset for them. When set it
+   * must be today or later; the server checks this against the caller's
+   * local date, because the rule needs the caller's time zone. The rhythm
+   * ends once this day has closed for every member (the last member's local
+   * midnight).
    *
    * @generated from field: google.type.Date ends_on = 8;
    */

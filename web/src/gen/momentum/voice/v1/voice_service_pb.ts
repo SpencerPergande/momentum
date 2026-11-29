@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/voice/v1/voice_service.proto.
  */
 export const file_momentum_voice_v1_voice_service: GenFile = /*@__PURE__*/
-  fileDesc("CiVtb21lbnR1bS92b2ljZS92MS92b2ljZV9zZXJ2aWNlLnByb3RvEhFtb21lbnR1bS52b2ljZS52MSJpChVTdGFydFZvaWNlTm90ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESMgoMY29udGVudF90eXBlGAIgASgJQhy6SBlyF1IKYXVkaW8vd2VibVIJYXVkaW8vbXA0IpUBChZTdGFydFZvaWNlTm90ZVJlc3BvbnNlEjAKCnZvaWNlX25vdGUYASABKAsyHC5tb21lbnR1bS52b2ljZS52MS5Wb2ljZU5vdGUSEgoKdXBsb2FkX3VybBgCIAEoCRI1ChF1cGxvYWRfZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAimgEKGENvbXBsZXRlVm9pY2VOb3RlUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIfCg12b2ljZV9ub3RlX2lkGAIgASgJQgi6SAVyA7ABARIrCgpkdXJhdGlvbl9zGAMgASgBQhe6SBQSEhkAAAAAAABeQCEAAAAAAAAAABISCgprZWVwX2F1ZGlvGAQgASgIIk0KGUNvbXBsZXRlVm9pY2VOb3RlUmVzcG9uc2USMAoKdm9pY2Vfbm90ZRgBIAEoCzIcLm1vbWVudHVtLnZvaWNlLnYxLlZvaWNlTm90ZSI2ChNHZXRWb2ljZU5vdGVSZXF1ZXN0Eh8KDXZvaWNlX25vdGVfaWQYASABKAlCCLpIBXIDsAEBIkgKFEdldFZvaWNlTm90ZVJlc3BvbnNlEjAKCnZvaWNlX25vdGUYASABKAsyHC5tb21lbnR1bS52b2ljZS52MS5Wb2ljZU5vdGUiVwoWRGVsZXRlVm9pY2VOb3RlUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIfCg12b2ljZV9ub3RlX2lkGAIgASgJQgi6SAVyA7ABASIZChdEZWxldGVWb2ljZU5vdGVSZXNwb25zZTK1AwoMVm9pY2VTZXJ2aWNlEmUKDlN0YXJ0Vm9pY2VOb3RlEigubW9tZW50dW0udm9pY2UudjEuU3RhcnRWb2ljZU5vdGVSZXF1ZXN0GikubW9tZW50dW0udm9pY2UudjEuU3RhcnRWb2ljZU5vdGVSZXNwb25zZRJuChFDb21wbGV0ZVZvaWNlTm90ZRIrLm1vbWVudHVtLnZvaWNlLnYxLkNvbXBsZXRlVm9pY2VOb3RlUmVxdWVzdBosLm1vbWVudHVtLnZvaWNlLnYxLkNvbXBsZXRlVm9pY2VOb3RlUmVzcG9uc2USZAoMR2V0Vm9pY2VOb3RlEiYubW9tZW50dW0udm9pY2UudjEuR2V0Vm9pY2VOb3RlUmVxdWVzdBonLm1vbWVudHVtLnZvaWNlLnYxLkdldFZvaWNlTm90ZVJlc3BvbnNlIgOQAgESaAoPRGVsZXRlVm9pY2VOb3RlEikubW9tZW50dW0udm9pY2UudjEuRGVsZXRlVm9pY2VOb3RlUmVxdWVzdBoqLm1vbWVudHVtLnZvaWNlLnYxLkRlbGV0ZVZvaWNlTm90ZVJlc3BvbnNlQtYBChVjb20ubW9tZW50dW0udm9pY2UudjFCEVZvaWNlU2VydmljZVByb3RvUAFaRGdpdGh1Yi5jb20vU3BlbmNlclBlcmdhbmRlL21vbWVudHVtL2dlbi9nby9tb21lbnR1bS92b2ljZS92MTt2b2ljZXYxogIDTVZYqgIRTW9tZW50dW0uVm9pY2UuVjHKAhFNb21lbnR1bVxWb2ljZVxWMeICHU1vbWVudHVtXFZvaWNlXFYxXEdQQk1ldGFkYXRh6gITTW9tZW50dW06OlZvaWNlOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp, file_momentum_voice_v1_voice_note]);
+  fileDesc("CiVtb21lbnR1bS92b2ljZS92MS92b2ljZV9zZXJ2aWNlLnByb3RvEhFtb21lbnR1bS52b2ljZS52MSJpChVTdGFydFZvaWNlTm90ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESMgoMY29udGVudF90eXBlGAIgASgJQhy6SBlyF1IKYXVkaW8vd2VibVIJYXVkaW8vbXA0ItACChZTdGFydFZvaWNlTm90ZVJlc3BvbnNlEjAKCnZvaWNlX25vdGUYASABKAsyHC5tb21lbnR1bS52b2ljZS52MS5Wb2ljZU5vdGUSEgoKdXBsb2FkX3VybBgCIAEoCRI1ChF1cGxvYWRfZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASUgoNdXBsb2FkX2ZpZWxkcxgEIAMoCzI7Lm1vbWVudHVtLnZvaWNlLnYxLlN0YXJ0Vm9pY2VOb3RlUmVzcG9uc2UuVXBsb2FkRmllbGRzRW50cnkSGAoQbWF4X3VwbG9hZF9ieXRlcxgFIAEoAxIWCg5tYXhfZHVyYXRpb25fcxgGIAEoBRozChFVcGxvYWRGaWVsZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpoBChhDb21wbGV0ZVZvaWNlTm90ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESHwoNdm9pY2Vfbm90ZV9pZBgCIAEoCUIIukgFcgOwAQESKwoKZHVyYXRpb25fcxgDIAEoAUIXukgUEhIZAAAAAAAAXkAhAAAAAAAAAAASEgoKa2VlcF9hdWRpbxgEIAEoCCJNChlDb21wbGV0ZVZvaWNlTm90ZVJlc3BvbnNlEjAKCnZvaWNlX25vdGUYASABKAsyHC5tb21lbnR1bS52b2ljZS52MS5Wb2ljZU5vdGUiNgoTR2V0Vm9pY2VOb3RlUmVxdWVzdBIfCg12b2ljZV9ub3RlX2lkGAEgASgJQgi6SAVyA7ABASJIChRHZXRWb2ljZU5vdGVSZXNwb25zZRIwCgp2b2ljZV9ub3RlGAEgASgLMhwubW9tZW50dW0udm9pY2UudjEuVm9pY2VOb3RlIlcKFkRlbGV0ZVZvaWNlTm90ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESHwoNdm9pY2Vfbm90ZV9pZBgCIAEoCUIIukgFcgOwAQEiGQoXRGVsZXRlVm9pY2VOb3RlUmVzcG9uc2UytQMKDFZvaWNlU2VydmljZRJlCg5TdGFydFZvaWNlTm90ZRIoLm1vbWVudHVtLnZvaWNlLnYxLlN0YXJ0Vm9pY2VOb3RlUmVxdWVzdBopLm1vbWVudHVtLnZvaWNlLnYxLlN0YXJ0Vm9pY2VOb3RlUmVzcG9uc2USbgoRQ29tcGxldGVWb2ljZU5vdGUSKy5tb21lbnR1bS52b2ljZS52MS5Db21wbGV0ZVZvaWNlTm90ZVJlcXVlc3QaLC5tb21lbnR1bS52b2ljZS52MS5Db21wbGV0ZVZvaWNlTm90ZVJlc3BvbnNlEmQKDEdldFZvaWNlTm90ZRImLm1vbWVudHVtLnZvaWNlLnYxLkdldFZvaWNlTm90ZVJlcXVlc3QaJy5tb21lbnR1bS52b2ljZS52MS5HZXRWb2ljZU5vdGVSZXNwb25zZSIDkAIBEmgKD0RlbGV0ZVZvaWNlTm90ZRIpLm1vbWVudHVtLnZvaWNlLnYxLkRlbGV0ZVZvaWNlTm90ZVJlcXVlc3QaKi5tb21lbnR1bS52b2ljZS52MS5EZWxldGVWb2ljZU5vdGVSZXNwb25zZULWAQoVY29tLm1vbWVudHVtLnZvaWNlLnYxQhFWb2ljZVNlcnZpY2VQcm90b1ABWkRnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vdm9pY2UvdjE7dm9pY2V2MaICA01WWKoCEU1vbWVudHVtLlZvaWNlLlYxygIRTW9tZW50dW1cVm9pY2VcVjHiAh1Nb21lbnR1bVxWb2ljZVxWMVxHUEJNZXRhZGF0YeoCE01vbWVudHVtOjpWb2ljZTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp, file_momentum_voice_v1_voice_note]);
 
 /**
  * @generated from message momentum.voice.v1.StartVoiceNoteRequest
@@ -44,6 +44,12 @@ export const StartVoiceNoteRequestSchema: GenMessage<StartVoiceNoteRequest> = /*
   messageDesc(file_momentum_voice_v1_voice_service, 0);
 
 /**
+ * The upload is an S3 presigned POST. Its policy fixes the object key, the
+ * request's content type, and a content-length range of 1 byte to 4 MB
+ * (2 minutes of Opus is about 0.5 MB; of AAC in MP4 about 2 MB), and it
+ * expires after 5 minutes. The worker refuses audio longer than 125
+ * seconds (status FAILED), whatever CompleteVoiceNote says.
+ *
  * @generated from message momentum.voice.v1.StartVoiceNoteResponse
  */
 export type StartVoiceNoteResponse = Message<"momentum.voice.v1.StartVoiceNoteResponse"> & {
@@ -55,18 +61,40 @@ export type StartVoiceNoteResponse = Message<"momentum.voice.v1.StartVoiceNoteRe
   voiceNote?: VoiceNote | undefined;
 
   /**
-   * URL to PUT the audio to, with the request's content type.
+   * URL to POST the multipart form to.
    *
    * @generated from field: string upload_url = 2;
    */
   uploadUrl: string;
 
   /**
-   * When upload_url stops working.
+   * When the upload policy expires (5 minutes).
    *
    * @generated from field: google.protobuf.Timestamp upload_expires_at = 3;
    */
   uploadExpiresAt?: Timestamp | undefined;
+
+  /**
+   * Form fields to send before the file field, exactly as given: key,
+   * Content-Type, policy and signature fields.
+   *
+   * @generated from field: map<string, string> upload_fields = 4;
+   */
+  uploadFields: { [key: string]: string };
+
+  /**
+   * Largest upload the policy accepts, in bytes (4194304).
+   *
+   * @generated from field: int64 max_upload_bytes = 5;
+   */
+  maxUploadBytes: bigint;
+
+  /**
+   * Longest recording the app should allow, in seconds (120).
+   *
+   * @generated from field: int32 max_duration_s = 6;
+   */
+  maxDurationS: number;
 };
 
 /**
@@ -221,7 +249,7 @@ export const DeleteVoiceNoteResponseSchema: GenMessage<DeleteVoiceNoteResponse> 
  */
 export const VoiceService: GenService<{
   /**
-   * StartVoiceNote creates a note and returns a 5-minute upload URL for
+   * StartVoiceNote creates a note and returns a 5-minute presigned POST for
    * its audio.
    *
    * @generated from rpc momentum.voice.v1.VoiceService.StartVoiceNote
@@ -243,7 +271,9 @@ export const VoiceService: GenService<{
   },
   /**
    * GetVoiceNote returns one of the caller's notes. The sheet polls it until
-   * status is READY, usually 2 to 4 seconds for a 15-second note.
+   * status is READY, usually 2 to 4 seconds for a 15-second note. Owner
+   * only: other members never get a note's audio, and get its text only
+   * through StepService.ListSteps when the owner shares voice notes.
    *
    * @generated from rpc momentum.voice.v1.VoiceService.GetVoiceNote
    */

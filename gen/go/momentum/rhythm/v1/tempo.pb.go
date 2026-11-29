@@ -146,21 +146,30 @@ type Tempo struct {
 	// The small step in words: the least amount that keeps the rhythm going,
 	// for example "Clear one surface".
 	SmallStepText string `protobuf:"bytes,2,opt,name=small_step_text,json=smallStepText,proto3" json:"small_step_text,omitempty"`
-	// Lowest amount that grades as Light, in the unit. 0 without a unit.
+	// The typical Light amount, in the unit, for example 0.5 miles. The sheet
+	// uses it when the person picks Light, and the preview gain uses it. It
+	// does not set a lower bound: any amount above 0 and below steady_amount
+	// is Light. 0 without a unit.
 	LightAmount float64 `protobuf:"fixed64,3,opt,name=light_amount,json=lightAmount,proto3" json:"light_amount,omitempty"`
-	// Amount that grades as Steady, in the unit. It equals the small step and
-	// is the "s" of the momentum formula. 0 without a unit.
+	// The amount from which a step is Steady, in the unit. It equals the small
+	// step and is the "s" of the momentum formula. 0 without a unit.
 	SteadyAmount float64 `protobuf:"fixed64,4,opt,name=steady_amount,json=steadyAmount,proto3" json:"steady_amount,omitempty"`
-	// Amount from which a step grades as Strong ("3+"), in the unit. 0
-	// without a unit.
+	// The amount from which a step is Strong ("3+"), in the unit. 0 without a
+	// unit.
 	StrongAmount float64 `protobuf:"fixed64,5,opt,name=strong_amount,json=strongAmount,proto3" json:"strong_amount,omitempty"`
 	// Rest days the rhythm allows.
 	RestDays *RestDays `protobuf:"bytes,6,opt,name=rest_days,json=restDays,proto3" json:"rest_days,omitempty"`
-	// What a step must reach to keep a shared rhythm for the group. Ignored
-	// for personal rhythms.
+	// What a step must reach to keep a shared rhythm for the group. Required
+	// for shared rhythms (CreateRhythm checks it; UpdateTempo checks it on the
+	// server, since the request does not carry the kind). Ignored for
+	// personal rhythms.
 	KeepRule KeepRule `protobuf:"varint,7,opt,name=keep_rule,json=keepRule,proto3,enum=momentum.rhythm.v1.KeepRule" json:"keep_rule,omitempty"`
 	// Last local day of a shared rhythm. Unset means Keep going. Personal
-	// rhythms do not end in V0, so it is always unset for them.
+	// rhythms do not end in V0, so it is always unset for them. When set it
+	// must be today or later; the server checks this against the caller's
+	// local date, because the rule needs the caller's time zone. The rhythm
+	// ends once this day has closed for every member (the last member's local
+	// midnight).
 	EndsOn *date.Date `protobuf:"bytes,8,opt,name=ends_on,json=endsOn,proto3" json:"ends_on,omitempty"`
 	// The five quick picks offered on the step sheet, in order.
 	Picks []string `protobuf:"bytes,9,rep,name=picks,proto3" json:"picks,omitempty"`
@@ -341,16 +350,19 @@ var File_momentum_rhythm_v1_tempo_proto protoreflect.FileDescriptor
 
 const file_momentum_rhythm_v1_tempo_proto_rawDesc = "" +
 	"\n" +
-	"\x1emomentum/rhythm/v1/tempo.proto\x12\x12momentum.rhythm.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1bgoogle/type/dayofweek.proto\"\x84\a\n" +
+	"\x1emomentum/rhythm/v1/tempo.proto\x12\x12momentum.rhythm.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1bgoogle/type/dayofweek.proto\"\xa1\n" +
+	"\n" +
 	"\x05Tempo\x12\x1b\n" +
 	"\x04unit\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18\x14R\x04unit\x121\n" +
-	"\x0fsmall_step_text\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18PR\rsmallStepText\x12!\n" +
-	"\flight_amount\x18\x03 \x01(\x01R\vlightAmount\x12#\n" +
-	"\rsteady_amount\x18\x04 \x01(\x01R\fsteadyAmount\x12#\n" +
-	"\rstrong_amount\x18\x05 \x01(\x01R\fstrongAmount\x12A\n" +
+	"\x0fsmall_step_text\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18PR\rsmallStepText\x12<\n" +
+	"\flight_amount\x18\x03 \x01(\x01B\x19\xbaH\x16\x12\x14@\x01\x19\x00\x00\x00\x00\x00j\xf8@)\x00\x00\x00\x00\x00\x00\x00\x00R\vlightAmount\x12>\n" +
+	"\rsteady_amount\x18\x04 \x01(\x01B\x19\xbaH\x16\x12\x14@\x01\x19\x00\x00\x00\x00\x00j\xf8@)\x00\x00\x00\x00\x00\x00\x00\x00R\fsteadyAmount\x12>\n" +
+	"\rstrong_amount\x18\x05 \x01(\x01B\x19\xbaH\x16\x12\x14@\x01\x19\x00\x00\x00\x00\x00j\xf8@)\x00\x00\x00\x00\x00\x00\x00\x00R\fstrongAmount\x12A\n" +
 	"\trest_days\x18\x06 \x01(\v2\x1c.momentum.rhythm.v1.RestDaysB\x06\xbaH\x03\xc8\x01\x01R\brestDays\x12C\n" +
-	"\tkeep_rule\x18\a \x01(\x0e2\x1c.momentum.rhythm.v1.KeepRuleB\b\xbaH\x05\x82\x01\x02\x10\x01R\bkeepRule\x12*\n" +
-	"\aends_on\x18\b \x01(\v2\x11.google.type.DateR\x06endsOn\x12(\n" +
+	"\tkeep_rule\x18\a \x01(\x0e2\x1c.momentum.rhythm.v1.KeepRuleB\b\xbaH\x05\x82\x01\x02\x10\x01R\bkeepRule\x12\xf5\x02\n" +
+	"\aends_on\x18\b \x01(\v2\x11.google.type.DateB\xc8\x02\xbaH\xc4\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]R\x06endsOn\x12(\n" +
 	"\x05picks\x18\t \x03(\tB\x12\xbaH\x0f\x92\x01\f\x10\x05\x18\x01\"\x06r\x04\x10\x01\x18\x18R\x05picks\x12.\n" +
 	"\x13share_picks_default\x18\n" +
 	" \x01(\bR\x11sharePicksDefault:\xaf\x03\xbaH\xab\x03\x1a\xf5\x01\n" +

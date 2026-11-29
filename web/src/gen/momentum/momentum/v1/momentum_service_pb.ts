@@ -219,7 +219,10 @@ export const MomentumService: GenService<{
   /**
    * GetMomentumMap returns the home screen's scores: the overall score and
    * one tile per rhythm the caller is in. Names, icons and order come from
-   * RhythmService.ListRhythms.
+   * RhythmService.ListRhythms. Not paged: the map shows every rhythm at
+   * once, and a person is in at most 50 active rhythms (rhythm refuses
+   * CreateRhythm and JoinRhythm beyond that), so the response stays under
+   * about 100 KB. Ended rhythms are left out after their recap is read.
    *
    * @generated from rpc momentum.momentum.v1.MomentumService.GetMomentumMap
    */

@@ -76,10 +76,11 @@ message RhythmRemoved {
   repeated string unlinked_rhythm_ids = 5;
 }
 
-// MemberJoined is published when a person joins a shared rhythm.
+// MemberJoined is published when a person joins a shared rhythm, and also
+// for the starter right after RhythmCreated, so every membership arrives
+// the same way.
 // Consumers: step (membership, link, sharing filter), momentum (member rows,
-// group momentum), cheer (who may cheer whom), notify (tells the other
-// members).
+// group momentum), cheer (who may cheer whom).
 message MemberJoined {
   // UUID of this event.
   string event_id = 1;
@@ -89,7 +90,8 @@ message MemberJoined {
   string rhythm_id = 3;
   // UUID of the new member.
   string user_id = 4;
-  // Their role. Always MEMBER_ROLE_MEMBER for a join.
+  // MEMBER_ROLE_STARTER for the starter when the rhythm is created,
+  // MEMBER_ROLE_MEMBER for a join through an invite.
   MemberRole role = 5;
   // What they share with the group.
   Sharing sharing = 6;
@@ -97,8 +99,10 @@ message MemberJoined {
   string linked_personal_rhythm_id = 7;
 }
 
-// MemberLeft is published when a member leaves a shared rhythm. If the
-// member was the starter, TempoOpened follows; if they were the last
+// MemberLeft is published when a member leaves a shared rhythm, through
+// LeaveRhythm or because their account was deleted (UserDeleted runs the
+// same leave logic). If they were the starter, the tempo opens (was_starter;
+// the web app reads the open tempo from GetRhythm). If they were the last
 // member, RhythmEnded follows.
 // Consumers: step (stop taking their steps there, drop the link), momentum
 // (current members, group momentum), cheer (stop cheers), notify (drop their
@@ -119,41 +123,13 @@ message MemberLeft {
   string unlinked_personal_rhythm_id = 6;
 }
 
-// TempoOpened is published when the starter leaves a shared rhythm that
-// still has members. Nobody owns the tempo until someone takes it over.
-// Consumers: notify (tells the remaining members "Alex left the rhythm.
-// Anyone in it can take over the tempo").
-message TempoOpened {
-  // UUID of this event.
-  string event_id = 1;
-  // When the starter left.
-  google.protobuf.Timestamp occurred_at = 2;
-  // UUID of the shared rhythm.
-  string rhythm_id = 3;
-  // UUID of the starter who left.
-  string previous_starter_user_id = 4;
-}
-
-// TempoTakenOver is published when a member takes over an open tempo.
-// Consumers: notify (tells the members "<Name> took over the tempo").
-message TempoTakenOver {
-  // UUID of this event.
-  string event_id = 1;
-  // When the member took over.
-  google.protobuf.Timestamp occurred_at = 2;
-  // UUID of the shared rhythm.
-  string rhythm_id = 3;
-  // UUID of the new starter.
-  string starter_user_id = 4;
-  // UUID of the starter who had left.
-  string previous_starter_user_id = 5;
-}
-
-// RhythmEnded is published when a shared rhythm closes: on the morning
-// after its end date, or when its last member leaves. It takes no more
-// steps.
-// Consumers: step (refuse new steps), momentum (build the recap), notify
-// (tells each member their recap is ready).
+// RhythmEnded is published when a shared rhythm closes: when its last day
+// (tempo.ends_on, set by the starter or by EndRhythm) has closed for every
+// member, that is, after the last current member's local midnight; or at
+// once when its last member leaves (by LeaveRhythm or account deletion). It
+// takes no more steps.
+// Consumers: step (refuse new steps), momentum (build the recap), cheer
+// (stop cheers), notify (tells each member their recap is ready).
 message RhythmEnded {
   // UUID of this event.
   string event_id = 1;
@@ -176,4 +152,6 @@ enum RhythmEndReason {
   RHYTHM_END_REASON_END_DATE = 1;
   // Its last member left.
   RHYTHM_END_REASON_LAST_MEMBER_LEFT = 2;
+  // A Keep going rhythm whose starter ended it with EndRhythm.
+  RHYTHM_END_REASON_ENDED_BY_STARTER = 3;
 }

@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/rhythm/v1/rhythm_service.proto.
  */
 export const file_momentum_rhythm_v1_rhythm_service: GenFile = /*@__PURE__*/
-  fileDesc("Cidtb21lbnR1bS9yaHl0aG0vdjEvcmh5dGhtX3NlcnZpY2UucHJvdG8SEm1vbWVudHVtLnJoeXRobS52MSLoAwoTQ3JlYXRlUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIXCgRuYW1lGAIgASgJQgm6SAZyBBABGCgSFwoEaWNvbhgDIAEoCUIJukgGcgQQARggEjgKBGtpbmQYBCABKA4yHi5tb21lbnR1bS5yaHl0aG0udjEuUmh5dGhtS2luZEIKukgHggEEEAEgABIwCgV0ZW1wbxgFIAEoCzIZLm1vbWVudHVtLnJoeXRobS52MS5UZW1wb0IGukgDyAEBEiwKF2xpbmtfcGVyc29uYWxfcmh5dGhtX2lkGAYgASgJQgu6SAjYAQFyA7ABARIsCgdzaGFyaW5nGAcgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmc6uAG6SLQBGrEBCiBjcmVhdGVfcmh5dGhtLnNoYXJlZF9vbmx5X2ZpZWxkcxI/bGlua19wZXJzb25hbF9yaHl0aG1faWQgYW5kIHNoYXJpbmcgYXJlIG9ubHkgZm9yIHNoYXJlZCByaHl0aG1zGkx0aGlzLmtpbmQgPT0gMiB8fCAodGhpcy5saW5rX3BlcnNvbmFsX3JoeXRobV9pZCA9PSAnJyAmJiAhaGFzKHRoaXMuc2hhcmluZykpIkIKFENyZWF0ZVJoeXRobVJlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0iLwoQR2V0Umh5dGhtUmVxdWVzdBIbCglyaHl0aG1faWQYASABKAlCCLpIBXIDsAEBImsKEUdldFJoeXRobVJlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0SKgoGaW52aXRlGAIgASgLMhoubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZSJQChJMaXN0Umh5dGhtc1JlcXVlc3QSHAoJcGFnZV9zaXplGAEgASgFQgm6SAYaBBhkKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAQiWwoTTGlzdFJoeXRobXNSZXNwb25zZRIrCgdyaHl0aG1zGAEgAygLMhoubW9tZW50dW0ucmh5dGhtLnYxLlJoeXRobRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiswEKElVwZGF0ZVRlbXBvUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIbCglyaHl0aG1faWQYAiABKAlCCLpIBXIDsAEBEhcKBG5hbWUYAyABKAlCCbpIBnIEEAEYKBIXCgRpY29uGAQgASgJQgm6SAZyBBABGCASMAoFdGVtcG8YBSABKAsyGS5tb21lbnR1bS5yaHl0aG0udjEuVGVtcG9CBrpIA8gBASJBChNVcGRhdGVUZW1wb1Jlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0iUAoTUmVtb3ZlUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIbCglyaHl0aG1faWQYAiABKAlCCLpIBXIDsAEBIhYKFFJlbW92ZVJoeXRobVJlc3BvbnNlInwKE0NyZWF0ZUludml0ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESGwoJcmh5dGhtX2lkGAIgASgJQgi6SAVyA7ABARIqCg9pbnZpdGVfdXNlcl9pZHMYAyADKAlCEbpIDpIBCxAUGAEiBXIDsAEBIkIKFENyZWF0ZUludml0ZVJlc3BvbnNlEioKBmludml0ZRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5JbnZpdGUiQQoUUmVzb2x2ZUludml0ZVJlcXVlc3QSKQoEY29kZRgBIAEoCUIbukgYchYQBhhAMhBeW0EtWmEtejAtOV8tXSskImMKFVJlc29sdmVJbnZpdGVSZXNwb25zZRIyCgdwcmV2aWV3GAEgASgLMiEubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZVByZXZpZXcSFgoOYWxyZWFkeV9tZW1iZXIYAiABKAgiXwoURGlzYWJsZUludml0ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESKQoEY29kZRgCIAEoCUIbukgYchYQBhhAMhBeW0EtWmEtejAtOV8tXSskIkMKFURpc2FibGVJbnZpdGVSZXNwb25zZRIqCgZpbnZpdGUYASABKAsyGi5tb21lbnR1bS5yaHl0aG0udjEuSW52aXRlIscBChFKb2luUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIwCgtpbnZpdGVfY29kZRgCIAEoCUIbukgYchYQBhhAMhBeW0EtWmEtejAtOV8tXSskEiwKF2xpbmtfcGVyc29uYWxfcmh5dGhtX2lkGAMgASgJQgu6SAjYAQFyA7ABARI0CgdzaGFyaW5nGAQgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmdCBrpIA8gBASJAChJKb2luUmh5dGhtUmVzcG9uc2USKgoGcmh5dGhtGAEgASgLMhoubW9tZW50dW0ucmh5dGhtLnYxLlJoeXRobSJPChJMZWF2ZVJoeXRobVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESGwoJcmh5dGhtX2lkGAIgASgJQgi6SAVyA7ABASIVChNMZWF2ZVJoeXRobVJlc3BvbnNlIlEKFFRha2VPdmVyVGVtcG9SZXF1ZXN0EhwKCnJlcXVlc3RfaWQYASABKAlCCLpIBXIDsAEBEhsKCXJoeXRobV9pZBgCIAEoCUIIukgFcgOwAQEiQwoVVGFrZU92ZXJUZW1wb1Jlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0y0AgKDVJoeXRobVNlcnZpY2USYQoMQ3JlYXRlUmh5dGhtEicubW9tZW50dW0ucmh5dGhtLnYxLkNyZWF0ZVJoeXRobVJlcXVlc3QaKC5tb21lbnR1bS5yaHl0aG0udjEuQ3JlYXRlUmh5dGhtUmVzcG9uc2USXQoJR2V0Umh5dGhtEiQubW9tZW50dW0ucmh5dGhtLnYxLkdldFJoeXRobVJlcXVlc3QaJS5tb21lbnR1bS5yaHl0aG0udjEuR2V0Umh5dGhtUmVzcG9uc2UiA5ACARJjCgtMaXN0Umh5dGhtcxImLm1vbWVudHVtLnJoeXRobS52MS5MaXN0Umh5dGhtc1JlcXVlc3QaJy5tb21lbnR1bS5yaHl0aG0udjEuTGlzdFJoeXRobXNSZXNwb25zZSIDkAIBEl4KC1VwZGF0ZVRlbXBvEiYubW9tZW50dW0ucmh5dGhtLnYxLlVwZGF0ZVRlbXBvUmVxdWVzdBonLm1vbWVudHVtLnJoeXRobS52MS5VcGRhdGVUZW1wb1Jlc3BvbnNlEmEKDFJlbW92ZVJoeXRobRInLm1vbWVudHVtLnJoeXRobS52MS5SZW1vdmVSaHl0aG1SZXF1ZXN0GigubW9tZW50dW0ucmh5dGhtLnYxLlJlbW92ZVJoeXRobVJlc3BvbnNlEmEKDENyZWF0ZUludml0ZRInLm1vbWVudHVtLnJoeXRobS52MS5DcmVhdGVJbnZpdGVSZXF1ZXN0GigubW9tZW50dW0ucmh5dGhtLnYxLkNyZWF0ZUludml0ZVJlc3BvbnNlEmkKDVJlc29sdmVJbnZpdGUSKC5tb21lbnR1bS5yaHl0aG0udjEuUmVzb2x2ZUludml0ZVJlcXVlc3QaKS5tb21lbnR1bS5yaHl0aG0udjEuUmVzb2x2ZUludml0ZVJlc3BvbnNlIgOQAgESZAoNRGlzYWJsZUludml0ZRIoLm1vbWVudHVtLnJoeXRobS52MS5EaXNhYmxlSW52aXRlUmVxdWVzdBopLm1vbWVudHVtLnJoeXRobS52MS5EaXNhYmxlSW52aXRlUmVzcG9uc2USWwoKSm9pblJoeXRobRIlLm1vbWVudHVtLnJoeXRobS52MS5Kb2luUmh5dGhtUmVxdWVzdBomLm1vbWVudHVtLnJoeXRobS52MS5Kb2luUmh5dGhtUmVzcG9uc2USXgoLTGVhdmVSaHl0aG0SJi5tb21lbnR1bS5yaHl0aG0udjEuTGVhdmVSaHl0aG1SZXF1ZXN0GicubW9tZW50dW0ucmh5dGhtLnYxLkxlYXZlUmh5dGhtUmVzcG9uc2USZAoNVGFrZU92ZXJUZW1wbxIoLm1vbWVudHVtLnJoeXRobS52MS5UYWtlT3ZlclRlbXBvUmVxdWVzdBopLm1vbWVudHVtLnJoeXRobS52MS5UYWtlT3ZlclRlbXBvUmVzcG9uc2VC3gEKFmNvbS5tb21lbnR1bS5yaHl0aG0udjFCElJoeXRobVNlcnZpY2VQcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_momentum_rhythm_v1_invite, file_momentum_rhythm_v1_rhythm, file_momentum_rhythm_v1_tempo]);
+  fileDesc("Cidtb21lbnR1bS9yaHl0aG0vdjEvcmh5dGhtX3NlcnZpY2UucHJvdG8SEm1vbWVudHVtLnJoeXRobS52MSLaBAoTQ3JlYXRlUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIXCgRuYW1lGAIgASgJQgm6SAZyBBABGCgSFwoEaWNvbhgDIAEoCUIJukgGcgQQARggEjgKBGtpbmQYBCABKA4yHi5tb21lbnR1bS5yaHl0aG0udjEuUmh5dGhtS2luZEIKukgHggEEEAEgABIwCgV0ZW1wbxgFIAEoCzIZLm1vbWVudHVtLnJoeXRobS52MS5UZW1wb0IGukgDyAEBEiwKF2xpbmtfcGVyc29uYWxfcmh5dGhtX2lkGAYgASgJQgu6SAjYAQFyA7ABARIsCgdzaGFyaW5nGAcgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmc6qgK6SKYCGrEBCiBjcmVhdGVfcmh5dGhtLnNoYXJlZF9vbmx5X2ZpZWxkcxI/bGlua19wZXJzb25hbF9yaHl0aG1faWQgYW5kIHNoYXJpbmcgYXJlIG9ubHkgZm9yIHNoYXJlZCByaHl0aG1zGkx0aGlzLmtpbmQgPT0gMiB8fCAodGhpcy5saW5rX3BlcnNvbmFsX3JoeXRobV9pZCA9PSAnJyAmJiAhaGFzKHRoaXMuc2hhcmluZykpGnAKHmNyZWF0ZV9yaHl0aG0uc2hhcmVkX2tlZXBfcnVsZRIhYSBzaGFyZWQgcmh5dGhtIG5lZWRzIGEga2VlcCBydWxlGit0aGlzLmtpbmQgIT0gMiB8fCB0aGlzLnRlbXBvLmtlZXBfcnVsZSAhPSAwIkIKFENyZWF0ZVJoeXRobVJlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0iLwoQR2V0Umh5dGhtUmVxdWVzdBIbCglyaHl0aG1faWQYASABKAlCCLpIBXIDsAEBImsKEUdldFJoeXRobVJlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0SKgoGaW52aXRlGAIgASgLMhoubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZSJQChJMaXN0Umh5dGhtc1JlcXVlc3QSHAoJcGFnZV9zaXplGAEgASgFQgm6SAYaBBhkKAASHAoKcGFnZV90b2tlbhgCIAEoCUIIukgFcgMYgAQiWwoTTGlzdFJoeXRobXNSZXNwb25zZRIrCgdyaHl0aG1zGAEgAygLMhoubW9tZW50dW0ucmh5dGhtLnYxLlJoeXRobRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiswEKElVwZGF0ZVRlbXBvUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIbCglyaHl0aG1faWQYAiABKAlCCLpIBXIDsAEBEhcKBG5hbWUYAyABKAlCCbpIBnIEEAEYKBIXCgRpY29uGAQgASgJQgm6SAZyBBABGCASMAoFdGVtcG8YBSABKAsyGS5tb21lbnR1bS5yaHl0aG0udjEuVGVtcG9CBrpIA8gBASJBChNVcGRhdGVUZW1wb1Jlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0iUAoTUmVtb3ZlUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIbCglyaHl0aG1faWQYAiABKAlCCLpIBXIDsAEBIhYKFFJlbW92ZVJoeXRobVJlc3BvbnNlIlAKE0NyZWF0ZUludml0ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESGwoJcmh5dGhtX2lkGAIgASgJQgi6SAVyA7ABASJCChRDcmVhdGVJbnZpdGVSZXNwb25zZRIqCgZpbnZpdGUYASABKAsyGi5tb21lbnR1bS5yaHl0aG0udjEuSW52aXRlIkEKFFJlc29sdmVJbnZpdGVSZXF1ZXN0EikKBGNvZGUYASABKAlCG7pIGHIWEAYYQDIQXltBLVphLXowLTlfLV0rJCJ9ChVSZXNvbHZlSW52aXRlUmVzcG9uc2USMgoHcHJldmlldxgBIAEoCzIhLm1vbWVudHVtLnJoeXRobS52MS5JbnZpdGVQcmV2aWV3EhYKDmFscmVhZHlfbWVtYmVyGAIgASgIEhgKEG1lbWJlcl9yaHl0aG1faWQYAyABKAkiXwoURGlzYWJsZUludml0ZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESKQoEY29kZRgCIAEoCUIbukgYchYQBhhAMhBeW0EtWmEtejAtOV8tXSskIkMKFURpc2FibGVJbnZpdGVSZXNwb25zZRIqCgZpbnZpdGUYASABKAsyGi5tb21lbnR1bS5yaHl0aG0udjEuSW52aXRlIscBChFKb2luUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIwCgtpbnZpdGVfY29kZRgCIAEoCUIbukgYchYQBhhAMhBeW0EtWmEtejAtOV8tXSskEiwKF2xpbmtfcGVyc29uYWxfcmh5dGhtX2lkGAMgASgJQgu6SAjYAQFyA7ABARI0CgdzaGFyaW5nGAQgASgLMhsubW9tZW50dW0ucmh5dGhtLnYxLlNoYXJpbmdCBrpIA8gBASJAChJKb2luUmh5dGhtUmVzcG9uc2USKgoGcmh5dGhtGAEgASgLMhoubW9tZW50dW0ucmh5dGhtLnYxLlJoeXRobSJPChJMZWF2ZVJoeXRobVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESGwoJcmh5dGhtX2lkGAIgASgJQgi6SAVyA7ABASIVChNMZWF2ZVJoeXRobVJlc3BvbnNlIlEKFFRha2VPdmVyVGVtcG9SZXF1ZXN0EhwKCnJlcXVlc3RfaWQYASABKAlCCLpIBXIDsAEBEhsKCXJoeXRobV9pZBgCIAEoCUIIukgFcgOwAQEiQwoVVGFrZU92ZXJUZW1wb1Jlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0iTQoQRW5kUmh5dGhtUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIbCglyaHl0aG1faWQYAiABKAlCCLpIBXIDsAEBIj8KEUVuZFJoeXRobVJlc3BvbnNlEioKBnJoeXRobRgBIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0yqgkKDVJoeXRobVNlcnZpY2USYQoMQ3JlYXRlUmh5dGhtEicubW9tZW50dW0ucmh5dGhtLnYxLkNyZWF0ZVJoeXRobVJlcXVlc3QaKC5tb21lbnR1bS5yaHl0aG0udjEuQ3JlYXRlUmh5dGhtUmVzcG9uc2USXQoJR2V0Umh5dGhtEiQubW9tZW50dW0ucmh5dGhtLnYxLkdldFJoeXRobVJlcXVlc3QaJS5tb21lbnR1bS5yaHl0aG0udjEuR2V0Umh5dGhtUmVzcG9uc2UiA5ACARJjCgtMaXN0Umh5dGhtcxImLm1vbWVudHVtLnJoeXRobS52MS5MaXN0Umh5dGhtc1JlcXVlc3QaJy5tb21lbnR1bS5yaHl0aG0udjEuTGlzdFJoeXRobXNSZXNwb25zZSIDkAIBEl4KC1VwZGF0ZVRlbXBvEiYubW9tZW50dW0ucmh5dGhtLnYxLlVwZGF0ZVRlbXBvUmVxdWVzdBonLm1vbWVudHVtLnJoeXRobS52MS5VcGRhdGVUZW1wb1Jlc3BvbnNlEmEKDFJlbW92ZVJoeXRobRInLm1vbWVudHVtLnJoeXRobS52MS5SZW1vdmVSaHl0aG1SZXF1ZXN0GigubW9tZW50dW0ucmh5dGhtLnYxLlJlbW92ZVJoeXRobVJlc3BvbnNlEmEKDENyZWF0ZUludml0ZRInLm1vbWVudHVtLnJoeXRobS52MS5DcmVhdGVJbnZpdGVSZXF1ZXN0GigubW9tZW50dW0ucmh5dGhtLnYxLkNyZWF0ZUludml0ZVJlc3BvbnNlEmkKDVJlc29sdmVJbnZpdGUSKC5tb21lbnR1bS5yaHl0aG0udjEuUmVzb2x2ZUludml0ZVJlcXVlc3QaKS5tb21lbnR1bS5yaHl0aG0udjEuUmVzb2x2ZUludml0ZVJlc3BvbnNlIgOQAgESZAoNRGlzYWJsZUludml0ZRIoLm1vbWVudHVtLnJoeXRobS52MS5EaXNhYmxlSW52aXRlUmVxdWVzdBopLm1vbWVudHVtLnJoeXRobS52MS5EaXNhYmxlSW52aXRlUmVzcG9uc2USWwoKSm9pblJoeXRobRIlLm1vbWVudHVtLnJoeXRobS52MS5Kb2luUmh5dGhtUmVxdWVzdBomLm1vbWVudHVtLnJoeXRobS52MS5Kb2luUmh5dGhtUmVzcG9uc2USXgoLTGVhdmVSaHl0aG0SJi5tb21lbnR1bS5yaHl0aG0udjEuTGVhdmVSaHl0aG1SZXF1ZXN0GicubW9tZW50dW0ucmh5dGhtLnYxLkxlYXZlUmh5dGhtUmVzcG9uc2USZAoNVGFrZU92ZXJUZW1wbxIoLm1vbWVudHVtLnJoeXRobS52MS5UYWtlT3ZlclRlbXBvUmVxdWVzdBopLm1vbWVudHVtLnJoeXRobS52MS5UYWtlT3ZlclRlbXBvUmVzcG9uc2USWAoJRW5kUmh5dGhtEiQubW9tZW50dW0ucmh5dGhtLnYxLkVuZFJoeXRobVJlcXVlc3QaJS5tb21lbnR1bS5yaHl0aG0udjEuRW5kUmh5dGhtUmVzcG9uc2VC3gEKFmNvbS5tb21lbnR1bS5yaHl0aG0udjFCElJoeXRobVNlcnZpY2VQcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_momentum_rhythm_v1_invite, file_momentum_rhythm_v1_rhythm, file_momentum_rhythm_v1_tempo]);
 
 /**
  * @generated from message momentum.rhythm.v1.CreateRhythmRequest
@@ -321,13 +321,6 @@ export type CreateInviteRequest = Message<"momentum.rhythm.v1.CreateInviteReques
    * @generated from field: string rhythm_id = 2;
    */
   rhythmId: string;
-
-  /**
-   * People to list as invited, from Start the next one's suggested crew.
-   *
-   * @generated from field: repeated string invite_user_ids = 3;
-   */
-  inviteUserIds: string[];
 };
 
 /**
@@ -380,8 +373,8 @@ export const ResolveInviteRequestSchema: GenMessage<ResolveInviteRequest> = /*@_
  */
 export type ResolveInviteResponse = Message<"momentum.rhythm.v1.ResolveInviteResponse"> & {
   /**
-   * What the invite leads to, also for a turned-off invite. An unknown code
-   * returns NOT_FOUND.
+   * What the invite leads to, also for a turned-off or ended invite. An
+   * unknown code returns NOT_FOUND.
    *
    * @generated from field: momentum.rhythm.v1.InvitePreview preview = 1;
    */
@@ -394,6 +387,13 @@ export type ResolveInviteResponse = Message<"momentum.rhythm.v1.ResolveInviteRes
    * @generated from field: bool already_member = 2;
    */
   alreadyMember: boolean;
+
+  /**
+   * UUID of the rhythm, set only when already_member is true.
+   *
+   * @generated from field: string member_rhythm_id = 3;
+   */
+  memberRhythmId: string;
 };
 
 /**
@@ -593,6 +593,52 @@ export const TakeOverTempoResponseSchema: GenMessage<TakeOverTempoResponse> = /*
   messageDesc(file_momentum_rhythm_v1_rhythm_service, 21);
 
 /**
+ * @generated from message momentum.rhythm.v1.EndRhythmRequest
+ */
+export type EndRhythmRequest = Message<"momentum.rhythm.v1.EndRhythmRequest"> & {
+  /**
+   * Client-made key that makes retries safe.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * UUID of the Keep going shared rhythm.
+   *
+   * @generated from field: string rhythm_id = 2;
+   */
+  rhythmId: string;
+};
+
+/**
+ * Describes the message momentum.rhythm.v1.EndRhythmRequest.
+ * Use `create(EndRhythmRequestSchema)` to create a new message.
+ */
+export const EndRhythmRequestSchema: GenMessage<EndRhythmRequest> = /*@__PURE__*/
+  messageDesc(file_momentum_rhythm_v1_rhythm_service, 22);
+
+/**
+ * @generated from message momentum.rhythm.v1.EndRhythmResponse
+ */
+export type EndRhythmResponse = Message<"momentum.rhythm.v1.EndRhythmResponse"> & {
+  /**
+   * The rhythm, with ends_on set to the group's current day. Its state
+   * turns ENDED, and RhythmEnded is published, once that day closes.
+   *
+   * @generated from field: momentum.rhythm.v1.Rhythm rhythm = 1;
+   */
+  rhythm?: Rhythm | undefined;
+};
+
+/**
+ * Describes the message momentum.rhythm.v1.EndRhythmResponse.
+ * Use `create(EndRhythmResponseSchema)` to create a new message.
+ */
+export const EndRhythmResponseSchema: GenMessage<EndRhythmResponse> = /*@__PURE__*/
+  messageDesc(file_momentum_rhythm_v1_rhythm_service, 23);
+
+/**
  * RhythmService owns rhythms, tempos, memberships, links, invites and tempo
  * ownership (spec workflows 2, 7, 8, 9 and 10).
  *
@@ -601,7 +647,9 @@ export const TakeOverTempoResponseSchema: GenMessage<TakeOverTempoResponse> = /*
 export const RhythmService: GenService<{
   /**
    * CreateRhythm builds a personal or shared rhythm with its tempo. A shared
-   * rhythm makes the caller its starter.
+   * rhythm makes the caller its starter, and publishes MemberJoined for the
+   * starter right after RhythmCreated. A caller already in 50 active
+   * rhythms gets RESOURCE_EXHAUSTED.
    *
    * @generated from rpc momentum.rhythm.v1.RhythmService.CreateRhythm
    */
@@ -611,7 +659,9 @@ export const RhythmService: GenService<{
     output: typeof CreateRhythmResponseSchema;
   },
   /**
-   * GetRhythm returns one rhythm the caller is or was a member of.
+   * GetRhythm returns one rhythm the caller is or was a member of. A former
+   * member of a shared rhythm can read it (for the recap), but gets no
+   * invite and no sharing choices of others.
    *
    * @generated from rpc momentum.rhythm.v1.RhythmService.GetRhythm
    */
@@ -633,8 +683,10 @@ export const RhythmService: GenService<{
   },
   /**
    * UpdateTempo changes a rhythm's name, icon and tempo. Anyone may change
-   * their personal rhythm; only the starter may change a shared one. New
-   * steps use the new tempo from this moment; past steps keep their sizes.
+   * their personal rhythm; only the starter may change a shared one, and
+   * nobody while its tempo is open (FAILED_PRECONDITION). A shared tempo
+   * needs a keep rule (checked here on the server). New steps use the new
+   * tempo from this moment; past steps keep their sizes.
    *
    * @generated from rpc momentum.rhythm.v1.RhythmService.UpdateTempo
    */
@@ -668,7 +720,10 @@ export const RhythmService: GenService<{
   },
   /**
    * ResolveInvite returns what an invite link leads to. Callable without a
-   * session, so a logged-out visitor sees the invite before signing in.
+   * session, so a logged-out visitor sees the invite before signing in. It
+   * returns only the public InvitePreview. It is rate limited per client IP
+   * (10 a minute, 100 a day), and unknown codes take as long as known ones,
+   * so codes cannot be found by guessing.
    *
    * @generated from rpc momentum.rhythm.v1.RhythmService.ResolveInvite
    */
@@ -690,7 +745,10 @@ export const RhythmService: GenService<{
   /**
    * JoinRhythm adds the caller to a shared rhythm through an active invite,
    * optionally linking one of their personal rhythms with the same unit.
-   * Joining a rhythm the caller is already in returns it unchanged.
+   * Joining a rhythm the caller is already in returns it unchanged. A
+   * rhythm with 5 current members, or a caller already in 50 active
+   * rhythms, returns RESOURCE_EXHAUSTED (proposed limits, see open
+   * questions in docs/contracts.md).
    *
    * @generated from rpc momentum.rhythm.v1.RhythmService.JoinRhythm
    */
@@ -722,6 +780,22 @@ export const RhythmService: GenService<{
     methodKind: "unary";
     input: typeof TakeOverTempoRequestSchema;
     output: typeof TakeOverTempoResponseSchema;
+  },
+  /**
+   * EndRhythm ends a Keep going shared rhythm (no ends_on). Only the
+   * current starter (the tempo holder) can call it, so nobody can while the
+   * tempo is open. It sets tempo.ends_on to the group's current day
+   * (publishing TempoChanged), so the rhythm ends the normal way when that
+   * day closes at the last member's local midnight: RhythmEnded (reason
+   * ENDED_BY_STARTER), then the recap and Start the next one. A dated
+   * rhythm ends on its date and returns FAILED_PRECONDITION here.
+   *
+   * @generated from rpc momentum.rhythm.v1.RhythmService.EndRhythm
+   */
+  endRhythm: {
+    methodKind: "unary";
+    input: typeof EndRhythmRequestSchema;
+    output: typeof EndRhythmResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_momentum_rhythm_v1_rhythm_service, 0);

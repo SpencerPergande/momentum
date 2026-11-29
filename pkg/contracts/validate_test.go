@@ -1,6 +1,7 @@
 package contracts
 
 import (
+	"math"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -77,11 +78,15 @@ func TestValidation(t *testing.T) {
 			LinkPersonalRhythmId: uuidB,
 		}, false},
 		{"shared rhythm from a personal one", &rhythmv1.CreateRhythmRequest{
-			RequestId:            uuidA,
-			Name:                 "Miles to New Year",
-			Icon:                 "running",
-			Kind:                 rhythmv1.RhythmKind_RHYTHM_KIND_SHARED,
-			Tempo:                runningTempo(),
+			RequestId: uuidA,
+			Name:      "Miles to New Year",
+			Icon:      "running",
+			Kind:      rhythmv1.RhythmKind_RHYTHM_KIND_SHARED,
+			Tempo: func() *rhythmv1.Tempo {
+				tp := runningTempo()
+				tp.KeepRule = rhythmv1.KeepRule_KEEP_RULE_ANY_STEP
+				return tp
+			}(),
 			LinkPersonalRhythmId: uuidB,
 		}, true},
 		{"two-tap step", &stepv1.TakeStepRequest{
@@ -107,6 +112,53 @@ func TestValidation(t *testing.T) {
 			Size:        &stepv1.TakeStepRequest_Amount{Amount: 3.1},
 			VoiceNoteId: "not-a-uuid",
 		}, false},
+		{"strong amount above the cap", func() proto.Message {
+			tp := runningTempo()
+			tp.StrongAmount = 100001
+			return tp
+		}(), false},
+		{"infinite strong amount", func() proto.Message {
+			tp := runningTempo()
+			tp.StrongAmount = math.Inf(1)
+			return tp
+		}(), false},
+		{"shared rhythm needs a keep rule", &rhythmv1.CreateRhythmRequest{
+			RequestId: uuidA,
+			Name:      "Miles to New Year",
+			Icon:      "running",
+			Kind:      rhythmv1.RhythmKind_RHYTHM_KIND_SHARED,
+			Tempo:     runningTempo(),
+		}, false},
+		{"step on month 0", &stepv1.TakeStepRequest{
+			RequestId: uuidA,
+			RhythmId:  uuidB,
+			LocalDate: &date.Date{Year: 2026, Month: 0, Day: 0},
+			Size:      &stepv1.TakeStepRequest_Amount{Amount: 1},
+		}, false},
+		{"step on February 29 of a common year", &stepv1.TakeStepRequest{
+			RequestId: uuidA,
+			RhythmId:  uuidB,
+			LocalDate: &date.Date{Year: 2027, Month: 2, Day: 29},
+			Size:      &stepv1.TakeStepRequest_Amount{Amount: 1},
+		}, false},
+		{"step on February 29 of a leap year", &stepv1.TakeStepRequest{
+			RequestId: uuidA,
+			RhythmId:  uuidB,
+			LocalDate: &date.Date{Year: 2028, Month: 2, Day: 29},
+			Size:      &stepv1.TakeStepRequest_Amount{Amount: 1},
+		}, true},
+		{"infinite step amount", &stepv1.TakeStepRequest{
+			RequestId: uuidA,
+			RhythmId:  uuidB,
+			LocalDate: today(),
+			Size:      &stepv1.TakeStepRequest_Amount{Amount: math.Inf(1)},
+		}, false},
+		{"tempo with a bad end date", func() proto.Message {
+			tp := runningTempo()
+			tp.EndsOn = &date.Date{Year: 2026, Month: 13, Day: 1}
+			return tp
+		}(), false},
+		{"tempo with Keep going", runningTempo(), true},
 		{"list steps backwards", &stepv1.ListStepsRequest{
 			RhythmId:  uuidB,
 			StartDate: today(),

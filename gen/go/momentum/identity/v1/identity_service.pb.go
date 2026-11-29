@@ -31,7 +31,9 @@ type SignInWithGoogleRequest struct {
 	// Invite code from the URL, when the visitor arrived through an invite
 	// link. It is not checked here; it is echoed back so the app can route.
 	InviteCode string `protobuf:"bytes,3,opt,name=invite_code,json=inviteCode,proto3" json:"invite_code,omitempty"`
-	// The phone's IANA time zone. Saved only when the account is new.
+	// The phone's IANA time zone. Saved only when the account is new. The
+	// server checks it is a known IANA zone name (time.LoadLocation) and
+	// answers INVALID_ARGUMENT otherwise.
 	Timezone      string `protobuf:"bytes,4,opt,name=timezone,proto3" json:"timezone,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -159,142 +161,6 @@ func (x *SignInWithGoogleResponse) GetInviteCode() string {
 	return ""
 }
 
-type DevSignInRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Client-made key that makes retries safe.
-	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	// Name of the test user, for example "priya". The same name always signs
-	// in as the same user.
-	TestUser string `protobuf:"bytes,2,opt,name=test_user,json=testUser,proto3" json:"test_user,omitempty"`
-	// IANA time zone for a new test user.
-	Timezone string `protobuf:"bytes,3,opt,name=timezone,proto3" json:"timezone,omitempty"`
-	// Invite code to echo back, as in SignInWithGoogleRequest.
-	InviteCode    string `protobuf:"bytes,4,opt,name=invite_code,json=inviteCode,proto3" json:"invite_code,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DevSignInRequest) Reset() {
-	*x = DevSignInRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DevSignInRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DevSignInRequest) ProtoMessage() {}
-
-func (x *DevSignInRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DevSignInRequest.ProtoReflect.Descriptor instead.
-func (*DevSignInRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *DevSignInRequest) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
-func (x *DevSignInRequest) GetTestUser() string {
-	if x != nil {
-		return x.TestUser
-	}
-	return ""
-}
-
-func (x *DevSignInRequest) GetTimezone() string {
-	if x != nil {
-		return x.Timezone
-	}
-	return ""
-}
-
-func (x *DevSignInRequest) GetInviteCode() string {
-	if x != nil {
-		return x.InviteCode
-	}
-	return ""
-}
-
-type DevSignInResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The signed-in test user.
-	User *User `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	// True when this sign-in created the test user.
-	IsNewUser bool `protobuf:"varint,2,opt,name=is_new_user,json=isNewUser,proto3" json:"is_new_user,omitempty"`
-	// The request's invite code, unchanged.
-	InviteCode    string `protobuf:"bytes,3,opt,name=invite_code,json=inviteCode,proto3" json:"invite_code,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DevSignInResponse) Reset() {
-	*x = DevSignInResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DevSignInResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DevSignInResponse) ProtoMessage() {}
-
-func (x *DevSignInResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DevSignInResponse.ProtoReflect.Descriptor instead.
-func (*DevSignInResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *DevSignInResponse) GetUser() *User {
-	if x != nil {
-		return x.User
-	}
-	return nil
-}
-
-func (x *DevSignInResponse) GetIsNewUser() bool {
-	if x != nil {
-		return x.IsNewUser
-	}
-	return false
-}
-
-func (x *DevSignInResponse) GetInviteCode() string {
-	if x != nil {
-		return x.InviteCode
-	}
-	return ""
-}
-
 // The refresh token travels in its cookie, not in the message.
 type RefreshSessionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -304,7 +170,7 @@ type RefreshSessionRequest struct {
 
 func (x *RefreshSessionRequest) Reset() {
 	*x = RefreshSessionRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[4]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -316,7 +182,7 @@ func (x *RefreshSessionRequest) String() string {
 func (*RefreshSessionRequest) ProtoMessage() {}
 
 func (x *RefreshSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[4]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -329,7 +195,7 @@ func (x *RefreshSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshSessionRequest.ProtoReflect.Descriptor instead.
 func (*RefreshSessionRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{4}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{2}
 }
 
 type RefreshSessionResponse struct {
@@ -342,7 +208,7 @@ type RefreshSessionResponse struct {
 
 func (x *RefreshSessionResponse) Reset() {
 	*x = RefreshSessionResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[5]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -354,7 +220,7 @@ func (x *RefreshSessionResponse) String() string {
 func (*RefreshSessionResponse) ProtoMessage() {}
 
 func (x *RefreshSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[5]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -367,7 +233,7 @@ func (x *RefreshSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshSessionResponse.ProtoReflect.Descriptor instead.
 func (*RefreshSessionResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{5}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RefreshSessionResponse) GetUser() *User {
@@ -385,7 +251,7 @@ type GetCurrentUserRequest struct {
 
 func (x *GetCurrentUserRequest) Reset() {
 	*x = GetCurrentUserRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[6]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -397,7 +263,7 @@ func (x *GetCurrentUserRequest) String() string {
 func (*GetCurrentUserRequest) ProtoMessage() {}
 
 func (x *GetCurrentUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[6]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -410,7 +276,7 @@ func (x *GetCurrentUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentUserRequest.ProtoReflect.Descriptor instead.
 func (*GetCurrentUserRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{6}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{4}
 }
 
 type GetCurrentUserResponse struct {
@@ -423,7 +289,7 @@ type GetCurrentUserResponse struct {
 
 func (x *GetCurrentUserResponse) Reset() {
 	*x = GetCurrentUserResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[7]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -435,7 +301,7 @@ func (x *GetCurrentUserResponse) String() string {
 func (*GetCurrentUserResponse) ProtoMessage() {}
 
 func (x *GetCurrentUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[7]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +314,7 @@ func (x *GetCurrentUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentUserResponse.ProtoReflect.Descriptor instead.
 func (*GetCurrentUserResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{7}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetCurrentUserResponse) GetUser() *User {
@@ -464,8 +330,9 @@ type UpdateProfileRequest struct {
 	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// New display name. Unset keeps the current one.
 	Name *string `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
-	// New IANA time zone. Unset keeps the current one. A change applies from
-	// the next local day; days already closed stay as they were.
+	// New IANA time zone. Unset keeps the current one. The server checks it
+	// is a known IANA zone name. A change applies from the next local day;
+	// days already closed stay as they were.
 	Timezone      *string `protobuf:"bytes,3,opt,name=timezone,proto3,oneof" json:"timezone,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -473,7 +340,7 @@ type UpdateProfileRequest struct {
 
 func (x *UpdateProfileRequest) Reset() {
 	*x = UpdateProfileRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[8]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -485,7 +352,7 @@ func (x *UpdateProfileRequest) String() string {
 func (*UpdateProfileRequest) ProtoMessage() {}
 
 func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[8]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -498,7 +365,7 @@ func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{8}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UpdateProfileRequest) GetRequestId() string {
@@ -532,7 +399,7 @@ type UpdateProfileResponse struct {
 
 func (x *UpdateProfileResponse) Reset() {
 	*x = UpdateProfileResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[9]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -544,7 +411,7 @@ func (x *UpdateProfileResponse) String() string {
 func (*UpdateProfileResponse) ProtoMessage() {}
 
 func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[9]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -557,7 +424,7 @@ func (x *UpdateProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProfileResponse.ProtoReflect.Descriptor instead.
 func (*UpdateProfileResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{9}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateProfileResponse) GetUser() *User {
@@ -575,7 +442,7 @@ type SignOutRequest struct {
 
 func (x *SignOutRequest) Reset() {
 	*x = SignOutRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[10]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -587,7 +454,7 @@ func (x *SignOutRequest) String() string {
 func (*SignOutRequest) ProtoMessage() {}
 
 func (x *SignOutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[10]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -600,7 +467,7 @@ func (x *SignOutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignOutRequest.ProtoReflect.Descriptor instead.
 func (*SignOutRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{10}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{8}
 }
 
 type SignOutResponse struct {
@@ -611,7 +478,7 @@ type SignOutResponse struct {
 
 func (x *SignOutResponse) Reset() {
 	*x = SignOutResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[11]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -623,7 +490,7 @@ func (x *SignOutResponse) String() string {
 func (*SignOutResponse) ProtoMessage() {}
 
 func (x *SignOutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[11]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +503,7 @@ func (x *SignOutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignOutResponse.ProtoReflect.Descriptor instead.
 func (*SignOutResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{11}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{9}
 }
 
 type DeleteAccountRequest struct {
@@ -649,7 +516,7 @@ type DeleteAccountRequest struct {
 
 func (x *DeleteAccountRequest) Reset() {
 	*x = DeleteAccountRequest{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[12]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -661,7 +528,7 @@ func (x *DeleteAccountRequest) String() string {
 func (*DeleteAccountRequest) ProtoMessage() {}
 
 func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[12]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -674,7 +541,7 @@ func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAccountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAccountRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{12}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteAccountRequest) GetRequestId() string {
@@ -692,7 +559,7 @@ type DeleteAccountResponse struct {
 
 func (x *DeleteAccountResponse) Reset() {
 	*x = DeleteAccountResponse{}
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[13]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +571,7 @@ func (x *DeleteAccountResponse) String() string {
 func (*DeleteAccountResponse) ProtoMessage() {}
 
 func (x *DeleteAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[13]
+	mi := &file_momentum_identity_v1_identity_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +584,7 @@ func (x *DeleteAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAccountResponse.ProtoReflect.Descriptor instead.
 func (*DeleteAccountResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{13}
+	return file_momentum_identity_v1_identity_service_proto_rawDescGZIP(), []int{11}
 }
 
 var File_momentum_identity_v1_identity_service_proto protoreflect.FileDescriptor
@@ -734,18 +601,6 @@ const file_momentum_identity_v1_identity_service_proto_rawDesc = "" +
 	"inviteCode\x12%\n" +
 	"\btimezone\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\btimezone\"\x8b\x01\n" +
 	"\x18SignInWithGoogleResponse\x12.\n" +
-	"\x04user\x18\x01 \x01(\v2\x1a.momentum.identity.v1.UserR\x04user\x12\x1e\n" +
-	"\vis_new_user\x18\x02 \x01(\bR\tisNewUser\x12\x1f\n" +
-	"\vinvite_code\x18\x03 \x01(\tR\n" +
-	"inviteCode\"\xc2\x01\n" +
-	"\x10DevSignInRequest\x12'\n" +
-	"\n" +
-	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x124\n" +
-	"\ttest_user\x18\x02 \x01(\tB\x17\xbaH\x14r\x12\x10\x01\x18(2\f^[a-z0-9-]+$R\btestUser\x12%\n" +
-	"\btimezone\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\btimezone\x12(\n" +
-	"\vinvite_code\x18\x04 \x01(\tB\a\xbaH\x04r\x02\x18@R\n" +
-	"inviteCode\"\x84\x01\n" +
-	"\x11DevSignInResponse\x12.\n" +
 	"\x04user\x18\x01 \x01(\v2\x1a.momentum.identity.v1.UserR\x04user\x12\x1e\n" +
 	"\vis_new_user\x18\x02 \x01(\bR\tisNewUser\x12\x1f\n" +
 	"\vinvite_code\x18\x03 \x01(\tR\n" +
@@ -770,10 +625,9 @@ const file_momentum_identity_v1_identity_service_proto_rawDesc = "" +
 	"\x14DeleteAccountRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\"\x17\n" +
-	"\x15DeleteAccountResponse2\xed\x05\n" +
+	"\x15DeleteAccountResponse2\x8f\x05\n" +
 	"\x0fIdentityService\x12q\n" +
-	"\x10SignInWithGoogle\x12-.momentum.identity.v1.SignInWithGoogleRequest\x1a..momentum.identity.v1.SignInWithGoogleResponse\x12\\\n" +
-	"\tDevSignIn\x12&.momentum.identity.v1.DevSignInRequest\x1a'.momentum.identity.v1.DevSignInResponse\x12k\n" +
+	"\x10SignInWithGoogle\x12-.momentum.identity.v1.SignInWithGoogleRequest\x1a..momentum.identity.v1.SignInWithGoogleResponse\x12k\n" +
 	"\x0eRefreshSession\x12+.momentum.identity.v1.RefreshSessionRequest\x1a,.momentum.identity.v1.RefreshSessionResponse\x12p\n" +
 	"\x0eGetCurrentUser\x12+.momentum.identity.v1.GetCurrentUserRequest\x1a,.momentum.identity.v1.GetCurrentUserResponse\"\x03\x90\x02\x01\x12h\n" +
 	"\rUpdateProfile\x12*.momentum.identity.v1.UpdateProfileRequest\x1a+.momentum.identity.v1.UpdateProfileResponse\x12V\n" +
@@ -793,49 +647,44 @@ func file_momentum_identity_v1_identity_service_proto_rawDescGZIP() []byte {
 	return file_momentum_identity_v1_identity_service_proto_rawDescData
 }
 
-var file_momentum_identity_v1_identity_service_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_momentum_identity_v1_identity_service_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_momentum_identity_v1_identity_service_proto_goTypes = []any{
 	(*SignInWithGoogleRequest)(nil),  // 0: momentum.identity.v1.SignInWithGoogleRequest
 	(*SignInWithGoogleResponse)(nil), // 1: momentum.identity.v1.SignInWithGoogleResponse
-	(*DevSignInRequest)(nil),         // 2: momentum.identity.v1.DevSignInRequest
-	(*DevSignInResponse)(nil),        // 3: momentum.identity.v1.DevSignInResponse
-	(*RefreshSessionRequest)(nil),    // 4: momentum.identity.v1.RefreshSessionRequest
-	(*RefreshSessionResponse)(nil),   // 5: momentum.identity.v1.RefreshSessionResponse
-	(*GetCurrentUserRequest)(nil),    // 6: momentum.identity.v1.GetCurrentUserRequest
-	(*GetCurrentUserResponse)(nil),   // 7: momentum.identity.v1.GetCurrentUserResponse
-	(*UpdateProfileRequest)(nil),     // 8: momentum.identity.v1.UpdateProfileRequest
-	(*UpdateProfileResponse)(nil),    // 9: momentum.identity.v1.UpdateProfileResponse
-	(*SignOutRequest)(nil),           // 10: momentum.identity.v1.SignOutRequest
-	(*SignOutResponse)(nil),          // 11: momentum.identity.v1.SignOutResponse
-	(*DeleteAccountRequest)(nil),     // 12: momentum.identity.v1.DeleteAccountRequest
-	(*DeleteAccountResponse)(nil),    // 13: momentum.identity.v1.DeleteAccountResponse
-	(*User)(nil),                     // 14: momentum.identity.v1.User
+	(*RefreshSessionRequest)(nil),    // 2: momentum.identity.v1.RefreshSessionRequest
+	(*RefreshSessionResponse)(nil),   // 3: momentum.identity.v1.RefreshSessionResponse
+	(*GetCurrentUserRequest)(nil),    // 4: momentum.identity.v1.GetCurrentUserRequest
+	(*GetCurrentUserResponse)(nil),   // 5: momentum.identity.v1.GetCurrentUserResponse
+	(*UpdateProfileRequest)(nil),     // 6: momentum.identity.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),    // 7: momentum.identity.v1.UpdateProfileResponse
+	(*SignOutRequest)(nil),           // 8: momentum.identity.v1.SignOutRequest
+	(*SignOutResponse)(nil),          // 9: momentum.identity.v1.SignOutResponse
+	(*DeleteAccountRequest)(nil),     // 10: momentum.identity.v1.DeleteAccountRequest
+	(*DeleteAccountResponse)(nil),    // 11: momentum.identity.v1.DeleteAccountResponse
+	(*User)(nil),                     // 12: momentum.identity.v1.User
 }
 var file_momentum_identity_v1_identity_service_proto_depIdxs = []int32{
-	14, // 0: momentum.identity.v1.SignInWithGoogleResponse.user:type_name -> momentum.identity.v1.User
-	14, // 1: momentum.identity.v1.DevSignInResponse.user:type_name -> momentum.identity.v1.User
-	14, // 2: momentum.identity.v1.RefreshSessionResponse.user:type_name -> momentum.identity.v1.User
-	14, // 3: momentum.identity.v1.GetCurrentUserResponse.user:type_name -> momentum.identity.v1.User
-	14, // 4: momentum.identity.v1.UpdateProfileResponse.user:type_name -> momentum.identity.v1.User
-	0,  // 5: momentum.identity.v1.IdentityService.SignInWithGoogle:input_type -> momentum.identity.v1.SignInWithGoogleRequest
-	2,  // 6: momentum.identity.v1.IdentityService.DevSignIn:input_type -> momentum.identity.v1.DevSignInRequest
-	4,  // 7: momentum.identity.v1.IdentityService.RefreshSession:input_type -> momentum.identity.v1.RefreshSessionRequest
-	6,  // 8: momentum.identity.v1.IdentityService.GetCurrentUser:input_type -> momentum.identity.v1.GetCurrentUserRequest
-	8,  // 9: momentum.identity.v1.IdentityService.UpdateProfile:input_type -> momentum.identity.v1.UpdateProfileRequest
-	10, // 10: momentum.identity.v1.IdentityService.SignOut:input_type -> momentum.identity.v1.SignOutRequest
-	12, // 11: momentum.identity.v1.IdentityService.DeleteAccount:input_type -> momentum.identity.v1.DeleteAccountRequest
-	1,  // 12: momentum.identity.v1.IdentityService.SignInWithGoogle:output_type -> momentum.identity.v1.SignInWithGoogleResponse
-	3,  // 13: momentum.identity.v1.IdentityService.DevSignIn:output_type -> momentum.identity.v1.DevSignInResponse
-	5,  // 14: momentum.identity.v1.IdentityService.RefreshSession:output_type -> momentum.identity.v1.RefreshSessionResponse
-	7,  // 15: momentum.identity.v1.IdentityService.GetCurrentUser:output_type -> momentum.identity.v1.GetCurrentUserResponse
-	9,  // 16: momentum.identity.v1.IdentityService.UpdateProfile:output_type -> momentum.identity.v1.UpdateProfileResponse
-	11, // 17: momentum.identity.v1.IdentityService.SignOut:output_type -> momentum.identity.v1.SignOutResponse
-	13, // 18: momentum.identity.v1.IdentityService.DeleteAccount:output_type -> momentum.identity.v1.DeleteAccountResponse
-	12, // [12:19] is the sub-list for method output_type
-	5,  // [5:12] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	12, // 0: momentum.identity.v1.SignInWithGoogleResponse.user:type_name -> momentum.identity.v1.User
+	12, // 1: momentum.identity.v1.RefreshSessionResponse.user:type_name -> momentum.identity.v1.User
+	12, // 2: momentum.identity.v1.GetCurrentUserResponse.user:type_name -> momentum.identity.v1.User
+	12, // 3: momentum.identity.v1.UpdateProfileResponse.user:type_name -> momentum.identity.v1.User
+	0,  // 4: momentum.identity.v1.IdentityService.SignInWithGoogle:input_type -> momentum.identity.v1.SignInWithGoogleRequest
+	2,  // 5: momentum.identity.v1.IdentityService.RefreshSession:input_type -> momentum.identity.v1.RefreshSessionRequest
+	4,  // 6: momentum.identity.v1.IdentityService.GetCurrentUser:input_type -> momentum.identity.v1.GetCurrentUserRequest
+	6,  // 7: momentum.identity.v1.IdentityService.UpdateProfile:input_type -> momentum.identity.v1.UpdateProfileRequest
+	8,  // 8: momentum.identity.v1.IdentityService.SignOut:input_type -> momentum.identity.v1.SignOutRequest
+	10, // 9: momentum.identity.v1.IdentityService.DeleteAccount:input_type -> momentum.identity.v1.DeleteAccountRequest
+	1,  // 10: momentum.identity.v1.IdentityService.SignInWithGoogle:output_type -> momentum.identity.v1.SignInWithGoogleResponse
+	3,  // 11: momentum.identity.v1.IdentityService.RefreshSession:output_type -> momentum.identity.v1.RefreshSessionResponse
+	5,  // 12: momentum.identity.v1.IdentityService.GetCurrentUser:output_type -> momentum.identity.v1.GetCurrentUserResponse
+	7,  // 13: momentum.identity.v1.IdentityService.UpdateProfile:output_type -> momentum.identity.v1.UpdateProfileResponse
+	9,  // 14: momentum.identity.v1.IdentityService.SignOut:output_type -> momentum.identity.v1.SignOutResponse
+	11, // 15: momentum.identity.v1.IdentityService.DeleteAccount:output_type -> momentum.identity.v1.DeleteAccountResponse
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_momentum_identity_v1_identity_service_proto_init() }
@@ -844,14 +693,14 @@ func file_momentum_identity_v1_identity_service_proto_init() {
 		return
 	}
 	file_momentum_identity_v1_user_proto_init()
-	file_momentum_identity_v1_identity_service_proto_msgTypes[8].OneofWrappers = []any{}
+	file_momentum_identity_v1_identity_service_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_identity_v1_identity_service_proto_rawDesc), len(file_momentum_identity_v1_identity_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

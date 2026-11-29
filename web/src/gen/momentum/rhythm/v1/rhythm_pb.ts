@@ -90,7 +90,10 @@ export type Rhythm = Message<"momentum.rhythm.v1.Rhythm"> & {
   state: RhythmState;
 
   /**
-   * Last local day of a rhythm that has ended. Unset while active.
+   * Last local day of a rhythm that has ended. Unset while active. For an
+   * end date (or EndRhythm) this is tempo.ends_on; for the last member
+   * leaving it is that member's local day. Each member's steps count on
+   * their own local day, so this date is each member's own last day.
    *
    * @generated from field: google.type.Date ended_on = 10;
    */
@@ -98,14 +101,15 @@ export type Rhythm = Message<"momentum.rhythm.v1.Rhythm"> & {
 
   /**
    * Members of a shared rhythm, current and former, starter first. A
-   * personal rhythm lists only its owner.
+   * personal rhythm lists only its owner. Other members' links are never
+   * included: a person's personal rhythms are visible only to them.
    *
    * @generated from field: repeated momentum.rhythm.v1.Member members = 11;
    */
   members: Member[];
 
   /**
-   * The caller's link. For a personal rhythm: the shared rhythms it is
+   * The caller's own links. For a personal rhythm: the shared rhythms it is
    * linked to. For a shared rhythm: the caller's personal rhythm linked to
    * it, if any. One step taken in either counts in both.
    *
@@ -208,7 +212,8 @@ export type Sharing = Message<"momentum.rhythm.v1.Sharing"> & {
   sharePicks: boolean;
 
   /**
-   * Share voice notes' text (and audio, if kept). Off by default.
+   * Share the text of voice notes. Off by default. Audio is never shared:
+   * only the owner can play it back (VoiceService.GetVoiceNote).
    *
    * @generated from field: bool share_voice = 2;
    */

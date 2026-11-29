@@ -495,40 +495,48 @@ var File_momentum_cheer_v1_cheer_service_proto protoreflect.FileDescriptor
 
 const file_momentum_cheer_v1_cheer_service_proto_rawDesc = "" +
 	"\n" +
-	"%momentum/cheer/v1/cheer_service.proto\x12\x11momentum.cheer.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1dmomentum/cheer/v1/cheer.proto\"\xc4\x01\n" +
+	"%momentum/cheer/v1/cheer_service.proto\x12\x11momentum.cheer.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1dmomentum/cheer/v1/cheer.proto\"\x8b\x04\n" +
 	"\x10SendHeartRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
 	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12&\n" +
 	"\n" +
-	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x128\n" +
+	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\"C\n" +
+	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\"C\n" +
 	"\x11SendHeartResponse\x12.\n" +
-	"\x05heart\x18\x01 \x01(\v2\x18.momentum.cheer.v1.CheerR\x05heart\"\xc6\x01\n" +
+	"\x05heart\x18\x01 \x01(\v2\x18.momentum.cheer.v1.CheerR\x05heart\"\x8d\x04\n" +
 	"\x12RemoveHeartRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
 	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12&\n" +
 	"\n" +
-	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x128\n" +
+	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\"\x15\n" +
-	"\x13RemoveHeartResponse\"\xc4\x01\n" +
+	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\"\x15\n" +
+	"\x13RemoveHeartResponse\"\x8b\x04\n" +
 	"\x10SendNudgeRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
 	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12&\n" +
 	"\n" +
-	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x128\n" +
+	"to_user_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\btoUserId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\"C\n" +
+	"local_date\x18\x04 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\"C\n" +
 	"\x11SendNudgeResponse\x12.\n" +
-	"\x05nudge\x18\x01 \x01(\v2\x18.momentum.cheer.v1.CheerR\x05nudge\"\xc6\x01\n" +
+	"\x05nudge\x18\x01 \x01(\v2\x18.momentum.cheer.v1.CheerR\x05nudge\"\x8d\x04\n" +
 	"\x11ListCheersRequest\x12%\n" +
-	"\trhythm_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x128\n" +
+	"\trhythm_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x02 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\x12'\n" +
+	"local_date\x18\x02 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\x12'\n" +
 	"\tpage_size\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12'\n" +
 	"\n" +

@@ -36,9 +36,6 @@ const (
 	// IdentityServiceSignInWithGoogleProcedure is the fully-qualified name of the IdentityService's
 	// SignInWithGoogle RPC.
 	IdentityServiceSignInWithGoogleProcedure = "/momentum.identity.v1.IdentityService/SignInWithGoogle"
-	// IdentityServiceDevSignInProcedure is the fully-qualified name of the IdentityService's DevSignIn
-	// RPC.
-	IdentityServiceDevSignInProcedure = "/momentum.identity.v1.IdentityService/DevSignIn"
 	// IdentityServiceRefreshSessionProcedure is the fully-qualified name of the IdentityService's
 	// RefreshSession RPC.
 	IdentityServiceRefreshSessionProcedure = "/momentum.identity.v1.IdentityService/RefreshSession"
@@ -61,10 +58,6 @@ type IdentityServiceClient interface {
 	// Google's subject or creates one, and sets the session cookies.
 	// Callable without a session.
 	SignInWithGoogle(context.Context, *connect.Request[v1.SignInWithGoogleRequest]) (*connect.Response[v1.SignInWithGoogleResponse], error)
-	// DevSignIn signs in as a named test user without Google. The server
-	// registers it only when MOMENTUM_DEV_AUTH=1, which only the dev overlay
-	// sets; everywhere else it answers Unimplemented. Callable without a session.
-	DevSignIn(context.Context, *connect.Request[v1.DevSignInRequest]) (*connect.Response[v1.DevSignInResponse], error)
 	// RefreshSession trades the refresh-token cookie for a new access JWT
 	// cookie (and rotates the refresh token). Callable without an access JWT.
 	RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error)
@@ -77,7 +70,10 @@ type IdentityServiceClient interface {
 	SignOut(context.Context, *connect.Request[v1.SignOutRequest]) (*connect.Response[v1.SignOutResponse], error)
 	// DeleteAccount deletes the signed-in user. Other services delete the
 	// person's steps, voice notes and memberships when they see UserDeleted;
-	// shared recaps then show "A former member".
+	// shared recaps then show "A former member". For each shared rhythm the
+	// person was in, rhythm runs the same logic as LeaveRhythm: MemberLeft,
+	// the tempo opens if they were the starter, and RhythmEnded if they were
+	// the last member.
 	DeleteAccount(context.Context, *connect.Request[v1.DeleteAccountRequest]) (*connect.Response[v1.DeleteAccountResponse], error)
 }
 
@@ -96,12 +92,6 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			httpClient,
 			baseURL+IdentityServiceSignInWithGoogleProcedure,
 			connect.WithSchema(identityServiceMethods.ByName("SignInWithGoogle")),
-			connect.WithClientOptions(opts...),
-		),
-		devSignIn: connect.NewClient[v1.DevSignInRequest, v1.DevSignInResponse](
-			httpClient,
-			baseURL+IdentityServiceDevSignInProcedure,
-			connect.WithSchema(identityServiceMethods.ByName("DevSignIn")),
 			connect.WithClientOptions(opts...),
 		),
 		refreshSession: connect.NewClient[v1.RefreshSessionRequest, v1.RefreshSessionResponse](
@@ -141,7 +131,6 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 // identityServiceClient implements IdentityServiceClient.
 type identityServiceClient struct {
 	signInWithGoogle *connect.Client[v1.SignInWithGoogleRequest, v1.SignInWithGoogleResponse]
-	devSignIn        *connect.Client[v1.DevSignInRequest, v1.DevSignInResponse]
 	refreshSession   *connect.Client[v1.RefreshSessionRequest, v1.RefreshSessionResponse]
 	getCurrentUser   *connect.Client[v1.GetCurrentUserRequest, v1.GetCurrentUserResponse]
 	updateProfile    *connect.Client[v1.UpdateProfileRequest, v1.UpdateProfileResponse]
@@ -152,11 +141,6 @@ type identityServiceClient struct {
 // SignInWithGoogle calls momentum.identity.v1.IdentityService.SignInWithGoogle.
 func (c *identityServiceClient) SignInWithGoogle(ctx context.Context, req *connect.Request[v1.SignInWithGoogleRequest]) (*connect.Response[v1.SignInWithGoogleResponse], error) {
 	return c.signInWithGoogle.CallUnary(ctx, req)
-}
-
-// DevSignIn calls momentum.identity.v1.IdentityService.DevSignIn.
-func (c *identityServiceClient) DevSignIn(ctx context.Context, req *connect.Request[v1.DevSignInRequest]) (*connect.Response[v1.DevSignInResponse], error) {
-	return c.devSignIn.CallUnary(ctx, req)
 }
 
 // RefreshSession calls momentum.identity.v1.IdentityService.RefreshSession.
@@ -190,10 +174,6 @@ type IdentityServiceHandler interface {
 	// Google's subject or creates one, and sets the session cookies.
 	// Callable without a session.
 	SignInWithGoogle(context.Context, *connect.Request[v1.SignInWithGoogleRequest]) (*connect.Response[v1.SignInWithGoogleResponse], error)
-	// DevSignIn signs in as a named test user without Google. The server
-	// registers it only when MOMENTUM_DEV_AUTH=1, which only the dev overlay
-	// sets; everywhere else it answers Unimplemented. Callable without a session.
-	DevSignIn(context.Context, *connect.Request[v1.DevSignInRequest]) (*connect.Response[v1.DevSignInResponse], error)
 	// RefreshSession trades the refresh-token cookie for a new access JWT
 	// cookie (and rotates the refresh token). Callable without an access JWT.
 	RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error)
@@ -206,7 +186,10 @@ type IdentityServiceHandler interface {
 	SignOut(context.Context, *connect.Request[v1.SignOutRequest]) (*connect.Response[v1.SignOutResponse], error)
 	// DeleteAccount deletes the signed-in user. Other services delete the
 	// person's steps, voice notes and memberships when they see UserDeleted;
-	// shared recaps then show "A former member".
+	// shared recaps then show "A former member". For each shared rhythm the
+	// person was in, rhythm runs the same logic as LeaveRhythm: MemberLeft,
+	// the tempo opens if they were the starter, and RhythmEnded if they were
+	// the last member.
 	DeleteAccount(context.Context, *connect.Request[v1.DeleteAccountRequest]) (*connect.Response[v1.DeleteAccountResponse], error)
 }
 
@@ -221,12 +204,6 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		IdentityServiceSignInWithGoogleProcedure,
 		svc.SignInWithGoogle,
 		connect.WithSchema(identityServiceMethods.ByName("SignInWithGoogle")),
-		connect.WithHandlerOptions(opts...),
-	)
-	identityServiceDevSignInHandler := connect.NewUnaryHandler(
-		IdentityServiceDevSignInProcedure,
-		svc.DevSignIn,
-		connect.WithSchema(identityServiceMethods.ByName("DevSignIn")),
 		connect.WithHandlerOptions(opts...),
 	)
 	identityServiceRefreshSessionHandler := connect.NewUnaryHandler(
@@ -264,8 +241,6 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		switch r.URL.Path {
 		case IdentityServiceSignInWithGoogleProcedure:
 			identityServiceSignInWithGoogleHandler.ServeHTTP(w, r)
-		case IdentityServiceDevSignInProcedure:
-			identityServiceDevSignInHandler.ServeHTTP(w, r)
 		case IdentityServiceRefreshSessionProcedure:
 			identityServiceRefreshSessionHandler.ServeHTTP(w, r)
 		case IdentityServiceGetCurrentUserProcedure:
@@ -287,10 +262,6 @@ type UnimplementedIdentityServiceHandler struct{}
 
 func (UnimplementedIdentityServiceHandler) SignInWithGoogle(context.Context, *connect.Request[v1.SignInWithGoogleRequest]) (*connect.Response[v1.SignInWithGoogleResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.identity.v1.IdentityService.SignInWithGoogle is not implemented"))
-}
-
-func (UnimplementedIdentityServiceHandler) DevSignIn(context.Context, *connect.Request[v1.DevSignInRequest]) (*connect.Response[v1.DevSignInResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.identity.v1.IdentityService.DevSignIn is not implemented"))
 }
 
 func (UnimplementedIdentityServiceHandler) RefreshSession(context.Context, *connect.Request[v1.RefreshSessionRequest]) (*connect.Response[v1.RefreshSessionResponse], error) {

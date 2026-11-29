@@ -11,29 +11,39 @@ import "momentum/step/v1/step.proto";
 // 5 and 6, and linked steps in workflow 7).
 service StepService {
   // TakeStep records one step and grades it in every rhythm it counts in.
-  // local_date must be today in the account's time zone. A step on a day
-  // with a rest day replaces the rest day ("take a step instead"). A
-  // rhythm that has ended refuses steps with FAILED_PRECONDITION.
+  // Strict midnight (decided 2026-11-28): a step counts for the local
+  // calendar day it is taken on, with no grace period. local_date must equal
+  // the server's "today" in the account's time zone, or the call fails with
+  // FAILED_PRECONDITION (for example a sheet left open past midnight); steps
+  // for past days are not supported. A step on a day with a rest day
+  // replaces the rest day ("take a step instead"). A rhythm that has ended
+  // refuses steps with FAILED_PRECONDITION.
   rpc TakeStep(TakeStepRequest) returns (TakeStepResponse);
 
   // UpdateStep changes a step's answers (Edit this step) and regrades it
-  // under the tempo that was in force when it was taken.
+  // under the tempo that was in force when it was taken. The spec offers
+  // Edit only from Today's steps, so only steps of the caller's current
+  // local day can change; older ones fail with FAILED_PRECONDITION.
   rpc UpdateStep(UpdateStepRequest) returns (UpdateStepResponse);
 
-  // RemoveStep deletes a step and its counts (Undo, Remove this step).
+  // RemoveStep deletes a step and its counts (Undo, Remove this step). Like
+  // UpdateStep, only for steps of the caller's current local day.
   rpc RemoveStep(RemoveStepRequest) returns (RemoveStepResponse);
 
   // ListSteps returns steps in one rhythm over a range of local days, for
   // Today's steps and a member's steps on a shared rhythm's page. Another
   // member's steps come filtered by their sharing choices, without start
-  // difficulty.
+  // difficulty. Reading another member's steps needs rhythm_id to be a
+  // shared rhythm both are in (current or former members); a personal
+  // rhythm is readable only by its owner. Otherwise PERMISSION_DENIED.
   rpc ListSteps(ListStepsRequest) returns (ListStepsResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
   // TakeRestDay plans today as a rest day in one rhythm. Refused with
   // FAILED_PRECONDITION when the day already has a step, the tempo allows no
-  // rest days, or this week's allowance is used up. Weeks start on Monday.
+  // rest days, or this week's allowance is used up. Weeks are ISO weeks,
+  // Monday to Sunday, in the person's local days.
   rpc TakeRestDay(TakeRestDayRequest) returns (TakeRestDayResponse);
 
   // CancelRestDay removes a rest day taken with a tap (Undo). Scheduled
@@ -47,7 +57,14 @@ message TakeStepRequest {
   // UUID of the rhythm the step is taken in.
   string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
   // Today, in the account's time zone.
-  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+  google.type.Date local_date = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
   // How far the step went. Exactly one is set, matching the tempo.
   oneof size {
     option (buf.validate.oneof).required = true;
@@ -55,6 +72,7 @@ message TakeStepRequest {
     double amount = 4 [(buf.validate.field).double = {
       gt: 0
       lte: 100000
+      finite: true
     }];
     // Chosen size, for rhythms without a unit.
     StepSize chosen_size = 5 [(buf.validate.field).enum = {
@@ -75,7 +93,10 @@ message TakeStepRequest {
       }
     }
   }];
-  // UUID of a voice note recorded on the sheet, or empty.
+  // UUID of a voice note recorded on the sheet, or empty. The note may not
+  // be transcribed yet. step attaches its text only when
+  // VoiceNoteTranscribed arrives with the caller's user_id, so a note that
+  // belongs to someone else is never shown on this step.
   string voice_note_id = 8 [
     (buf.validate.field).string.uuid = true,
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
@@ -99,6 +120,7 @@ message UpdateStepRequest {
     double amount = 3 [(buf.validate.field).double = {
       gt: 0
       lte: 100000
+      finite: true
     }];
     // Chosen size, for rhythms without a unit.
     StepSize chosen_size = 4 [(buf.validate.field).enum = {
@@ -120,6 +142,7 @@ message UpdateStepRequest {
     }
   }];
   // UUID of the step's voice note, or empty to remove it from the step.
+  // Checked against the owner as in TakeStepRequest.
   string voice_note_id = 7 [
     (buf.validate.field).string.uuid = true,
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
@@ -157,9 +180,23 @@ message ListStepsRequest {
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
   ];
   // First local day, inclusive.
-  google.type.Date start_date = 3 [(buf.validate.field).required = true];
+  google.type.Date start_date = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
   // Last local day, inclusive.
-  google.type.Date end_date = 4 [(buf.validate.field).required = true];
+  google.type.Date end_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
   // Most steps to return. 0 means the server default (50).
   int32 page_size = 5 [(buf.validate.field).int32 = {
     gte: 0
@@ -182,7 +219,14 @@ message TakeRestDayRequest {
   // UUID of the rhythm.
   string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
   // Today, in the account's time zone.
-  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+  google.type.Date local_date = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
 }
 
 message TakeRestDayResponse {
@@ -198,7 +242,14 @@ message CancelRestDayRequest {
   // UUID of the rhythm.
   string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
   // The rest day's local day.
-  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+  google.type.Date local_date = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
 }
 
 message CancelRestDayResponse {}

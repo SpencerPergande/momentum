@@ -77,16 +77,28 @@ func (x *StartVoiceNoteRequest) GetContentType() string {
 	return ""
 }
 
+// The upload is an S3 presigned POST. Its policy fixes the object key, the
+// request's content type, and a content-length range of 1 byte to 4 MB
+// (2 minutes of Opus is about 0.5 MB; of AAC in MP4 about 2 MB), and it
+// expires after 5 minutes. The worker refuses audio longer than 125
+// seconds (status FAILED), whatever CompleteVoiceNote says.
 type StartVoiceNoteResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The new note, in status RECORDING.
 	VoiceNote *VoiceNote `protobuf:"bytes,1,opt,name=voice_note,json=voiceNote,proto3" json:"voice_note,omitempty"`
-	// URL to PUT the audio to, with the request's content type.
+	// URL to POST the multipart form to.
 	UploadUrl string `protobuf:"bytes,2,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
-	// When upload_url stops working.
+	// When the upload policy expires (5 minutes).
 	UploadExpiresAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=upload_expires_at,json=uploadExpiresAt,proto3" json:"upload_expires_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Form fields to send before the file field, exactly as given: key,
+	// Content-Type, policy and signature fields.
+	UploadFields map[string]string `protobuf:"bytes,4,rep,name=upload_fields,json=uploadFields,proto3" json:"upload_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Largest upload the policy accepts, in bytes (4194304).
+	MaxUploadBytes int64 `protobuf:"varint,5,opt,name=max_upload_bytes,json=maxUploadBytes,proto3" json:"max_upload_bytes,omitempty"`
+	// Longest recording the app should allow, in seconds (120).
+	MaxDurationS  int32 `protobuf:"varint,6,opt,name=max_duration_s,json=maxDurationS,proto3" json:"max_duration_s,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartVoiceNoteResponse) Reset() {
@@ -138,6 +150,27 @@ func (x *StartVoiceNoteResponse) GetUploadExpiresAt() *timestamppb.Timestamp {
 		return x.UploadExpiresAt
 	}
 	return nil
+}
+
+func (x *StartVoiceNoteResponse) GetUploadFields() map[string]string {
+	if x != nil {
+		return x.UploadFields
+	}
+	return nil
+}
+
+func (x *StartVoiceNoteResponse) GetMaxUploadBytes() int64 {
+	if x != nil {
+		return x.MaxUploadBytes
+	}
+	return 0
+}
+
+func (x *StartVoiceNoteResponse) GetMaxDurationS() int32 {
+	if x != nil {
+		return x.MaxDurationS
+	}
+	return 0
 }
 
 type CompleteVoiceNoteRequest struct {
@@ -446,13 +479,19 @@ const file_momentum_voice_v1_voice_service_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12?\n" +
 	"\fcontent_type\x18\x02 \x01(\tB\x1c\xbaH\x19r\x17R\n" +
-	"audio/webmR\taudio/mp4R\vcontentType\"\xbc\x01\n" +
+	"audio/webmR\taudio/mp4R\vcontentType\"\xaf\x03\n" +
 	"\x16StartVoiceNoteResponse\x12;\n" +
 	"\n" +
 	"voice_note\x18\x01 \x01(\v2\x1c.momentum.voice.v1.VoiceNoteR\tvoiceNote\x12\x1d\n" +
 	"\n" +
 	"upload_url\x18\x02 \x01(\tR\tuploadUrl\x12F\n" +
-	"\x11upload_expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0fuploadExpiresAt\"\xc8\x01\n" +
+	"\x11upload_expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x0fuploadExpiresAt\x12`\n" +
+	"\rupload_fields\x18\x04 \x03(\v2;.momentum.voice.v1.StartVoiceNoteResponse.UploadFieldsEntryR\fuploadFields\x12(\n" +
+	"\x10max_upload_bytes\x18\x05 \x01(\x03R\x0emaxUploadBytes\x12$\n" +
+	"\x0emax_duration_s\x18\x06 \x01(\x05R\fmaxDurationS\x1a?\n" +
+	"\x11UploadFieldsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc8\x01\n" +
 	"\x18CompleteVoiceNoteRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12,\n" +
@@ -493,7 +532,7 @@ func file_momentum_voice_v1_voice_service_proto_rawDescGZIP() []byte {
 	return file_momentum_voice_v1_voice_service_proto_rawDescData
 }
 
-var file_momentum_voice_v1_voice_service_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_momentum_voice_v1_voice_service_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_momentum_voice_v1_voice_service_proto_goTypes = []any{
 	(*StartVoiceNoteRequest)(nil),     // 0: momentum.voice.v1.StartVoiceNoteRequest
 	(*StartVoiceNoteResponse)(nil),    // 1: momentum.voice.v1.StartVoiceNoteResponse
@@ -503,27 +542,29 @@ var file_momentum_voice_v1_voice_service_proto_goTypes = []any{
 	(*GetVoiceNoteResponse)(nil),      // 5: momentum.voice.v1.GetVoiceNoteResponse
 	(*DeleteVoiceNoteRequest)(nil),    // 6: momentum.voice.v1.DeleteVoiceNoteRequest
 	(*DeleteVoiceNoteResponse)(nil),   // 7: momentum.voice.v1.DeleteVoiceNoteResponse
-	(*VoiceNote)(nil),                 // 8: momentum.voice.v1.VoiceNote
-	(*timestamppb.Timestamp)(nil),     // 9: google.protobuf.Timestamp
+	nil,                               // 8: momentum.voice.v1.StartVoiceNoteResponse.UploadFieldsEntry
+	(*VoiceNote)(nil),                 // 9: momentum.voice.v1.VoiceNote
+	(*timestamppb.Timestamp)(nil),     // 10: google.protobuf.Timestamp
 }
 var file_momentum_voice_v1_voice_service_proto_depIdxs = []int32{
-	8, // 0: momentum.voice.v1.StartVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
-	9, // 1: momentum.voice.v1.StartVoiceNoteResponse.upload_expires_at:type_name -> google.protobuf.Timestamp
-	8, // 2: momentum.voice.v1.CompleteVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
-	8, // 3: momentum.voice.v1.GetVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
-	0, // 4: momentum.voice.v1.VoiceService.StartVoiceNote:input_type -> momentum.voice.v1.StartVoiceNoteRequest
-	2, // 5: momentum.voice.v1.VoiceService.CompleteVoiceNote:input_type -> momentum.voice.v1.CompleteVoiceNoteRequest
-	4, // 6: momentum.voice.v1.VoiceService.GetVoiceNote:input_type -> momentum.voice.v1.GetVoiceNoteRequest
-	6, // 7: momentum.voice.v1.VoiceService.DeleteVoiceNote:input_type -> momentum.voice.v1.DeleteVoiceNoteRequest
-	1, // 8: momentum.voice.v1.VoiceService.StartVoiceNote:output_type -> momentum.voice.v1.StartVoiceNoteResponse
-	3, // 9: momentum.voice.v1.VoiceService.CompleteVoiceNote:output_type -> momentum.voice.v1.CompleteVoiceNoteResponse
-	5, // 10: momentum.voice.v1.VoiceService.GetVoiceNote:output_type -> momentum.voice.v1.GetVoiceNoteResponse
-	7, // 11: momentum.voice.v1.VoiceService.DeleteVoiceNote:output_type -> momentum.voice.v1.DeleteVoiceNoteResponse
-	8, // [8:12] is the sub-list for method output_type
-	4, // [4:8] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	9,  // 0: momentum.voice.v1.StartVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
+	10, // 1: momentum.voice.v1.StartVoiceNoteResponse.upload_expires_at:type_name -> google.protobuf.Timestamp
+	8,  // 2: momentum.voice.v1.StartVoiceNoteResponse.upload_fields:type_name -> momentum.voice.v1.StartVoiceNoteResponse.UploadFieldsEntry
+	9,  // 3: momentum.voice.v1.CompleteVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
+	9,  // 4: momentum.voice.v1.GetVoiceNoteResponse.voice_note:type_name -> momentum.voice.v1.VoiceNote
+	0,  // 5: momentum.voice.v1.VoiceService.StartVoiceNote:input_type -> momentum.voice.v1.StartVoiceNoteRequest
+	2,  // 6: momentum.voice.v1.VoiceService.CompleteVoiceNote:input_type -> momentum.voice.v1.CompleteVoiceNoteRequest
+	4,  // 7: momentum.voice.v1.VoiceService.GetVoiceNote:input_type -> momentum.voice.v1.GetVoiceNoteRequest
+	6,  // 8: momentum.voice.v1.VoiceService.DeleteVoiceNote:input_type -> momentum.voice.v1.DeleteVoiceNoteRequest
+	1,  // 9: momentum.voice.v1.VoiceService.StartVoiceNote:output_type -> momentum.voice.v1.StartVoiceNoteResponse
+	3,  // 10: momentum.voice.v1.VoiceService.CompleteVoiceNote:output_type -> momentum.voice.v1.CompleteVoiceNoteResponse
+	5,  // 11: momentum.voice.v1.VoiceService.GetVoiceNote:output_type -> momentum.voice.v1.GetVoiceNoteResponse
+	7,  // 12: momentum.voice.v1.VoiceService.DeleteVoiceNote:output_type -> momentum.voice.v1.DeleteVoiceNoteResponse
+	9,  // [9:13] is the sub-list for method output_type
+	5,  // [5:9] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_momentum_voice_v1_voice_service_proto_init() }
@@ -538,7 +579,7 @@ func file_momentum_voice_v1_voice_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_voice_v1_voice_service_proto_rawDesc), len(file_momentum_voice_v1_voice_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
