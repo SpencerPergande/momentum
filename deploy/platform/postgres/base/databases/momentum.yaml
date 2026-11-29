@@ -1,0 +1,30 @@
+# Database and login role for the momentum service. The role password lives in the
+# Secret momentum-pg-role (type kubernetes.io/basic-auth, namespace data): created by
+# hack/dev-secrets.sh in dev, SOPS-encrypted in prod. It is not in this file.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: momentum
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: momentum
+  ensure: present
+  login: true
+  passwordSecret:
+    name: momentum-pg-role
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: momentum
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: momentum
+  owner: momentum
+  ensure: present
+  databaseReclaimPolicy: retain
