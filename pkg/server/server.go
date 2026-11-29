@@ -60,12 +60,18 @@ func Handler(o Options) http.Handler {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte("ok\n"))
 	})
+	log := o.Logger
+	if log == nil {
+		log = slog.Default()
+	}
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		if o.Ready != nil {
 			if err := o.Ready(r.Context()); err != nil {
+				// The error may name internal hosts; log it, never send it.
+				log.Error("readiness check failed", "error", err)
 				w.WriteHeader(http.StatusServiceUnavailable)
-				_, _ = fmt.Fprintf(w, "not ready: %v\n", err)
+				_, _ = w.Write([]byte("not ready\n"))
 				return
 			}
 		}

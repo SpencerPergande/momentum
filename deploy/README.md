@@ -222,7 +222,8 @@ and a new push to a PR cancels its previous run.
   the Ingress rule is correct. If the `.orb.local` URL does not load in your
   browser, use `http://momentum.localhost/`.
 - Health endpoints are public through the ingress. That is useful in dev; in prod
-  we may want to block `/healthz` and `/readyz` at the edge.
+  we may want to block `/healthz` and `/readyz` at the edge. Prod should not route
+  `/healthz` and `/readyz` publicly (probes use the pod port directly).
 - No TLS in dev (Traefik's `websecure` port is open but has no certificate).
   Prod TLS comes with RKE2/cert-manager.
 - No Postgres backups yet (the `pg-backups` bucket is ready for the Barman Cloud
