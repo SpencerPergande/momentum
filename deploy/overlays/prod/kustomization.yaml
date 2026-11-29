@@ -4,7 +4,7 @@
 #   - no MOMENTUM_DEV_* variable anywhere
 #   - no /momentum.dev. route
 # Still to add here: image digests, replicas, TLS, SOPS Secrets
-# (identity-db, rhythm-db, momentum-db, momentum-jwt-public, momentum-jwt-private).
+# (identity-db, rhythm-db, step-db, momentum-db, momentum-jwt-public, momentum-jwt-private).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: momentum
@@ -12,6 +12,7 @@ resources:
   - ../../base/web
   - ../../base/identity
   - ../../base/rhythm
+  - ../../base/step
   - ../../base/momentum
 labels:
   - includeSelectors: false
@@ -32,6 +33,11 @@ patches:
         path: /spec/template/spec/containers/0/env/-
         value: {name: MOMENTUM_ENV, value: prod}
   - target: {kind: Deployment, name: rhythm}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: prod}
+  - target: {kind: Deployment, name: step}
     patch: |-
       - op: add
         path: /spec/template/spec/containers/0/env/-

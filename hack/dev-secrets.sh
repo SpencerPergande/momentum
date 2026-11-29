@@ -3,7 +3,7 @@
 #
 #   hack/dev-secrets.sh
 #
-# Per service (identity, rhythm, momentum), generated once and then kept:
+# Per service (identity, rhythm, step, momentum), generated once and then kept:
 #   data/<svc>-pg-role       basic-auth (username, password): the Postgres role
 #                            password, read by the CNPG DatabaseRole
 #   momentum/<svc>-db        DATABASE_URL for the service's Deployment
@@ -36,7 +36,7 @@ apply_secret() {
     kc apply -f - >/dev/null
 }
 
-for svc in identity rhythm momentum; do
+for svc in identity rhythm step momentum; do
   pw=$(kc -n data get secret "$svc-pg-role" -o jsonpath='{.data.password}' 2>/dev/null | base64 -d || true)
   [[ -n "$pw" ]] || pw=$(openssl rand -hex 24)
   log "secrets for $svc"

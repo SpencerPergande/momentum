@@ -6,6 +6,7 @@ resources:
   - ../../base/web
   - ../../base/identity
   - ../../base/rhythm
+  - ../../base/step
   - ../../base/momentum
   - dev-ingress.yaml
 labels:
@@ -43,6 +44,14 @@ patches:
         path: /spec/template/spec/containers/0/env/-
         value: {name: MOMENTUM_DEV_CLOCK, value: "1"}
   - target: {kind: Deployment, name: rhythm}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: dev}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_DEV_CLOCK, value: "1"}
+  - target: {kind: Deployment, name: step}
     patch: |-
       - op: add
         path: /spec/template/spec/containers/0/env/-
