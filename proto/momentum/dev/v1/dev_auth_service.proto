@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package momentum.dev.v1;
+
+import "buf/validate/validate.proto";
+import "momentum/identity/v1/user.proto";
+
+// DevAuthService signs in as a named test user without Google, so
+// end-to-end tests can run on OrbStack. It is test-only and has no workflow
+// in the spec. The identity service registers it, and only when
+// MOMENTUM_DEV_AUTH=1, which only the dev overlay sets. Any service started
+// with MOMENTUM_ENV=prod refuses to start if a MOMENTUM_DEV_* flag is set,
+// and the prod ingress does not route /momentum.dev.* (see "Needs infra" in
+// docs/contracts.md).
+service DevAuthService {
+  // DevSignIn finds or creates the test user and sets the same session
+  // cookies as IdentityService.SignInWithGoogle. Callable without a session.
+  rpc DevSignIn(DevSignInRequest) returns (DevSignInResponse);
+}
+
+message DevSignInRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // Name of the test user, for example "priya". The same name always signs
+  // in as the same user.
+  string test_user = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+    pattern: "^[a-z0-9-]+$"
+  }];
+  // IANA time zone for a new test user. Checked as in SignInWithGoogle.
+  string timezone = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // Invite code to echo back, as in SignInWithGoogleRequest.
+  string invite_code = 4 [(buf.validate.field).string.max_len = 64];
+}
+
+message DevSignInResponse {
+  // The signed-in test user.
+  .momentum.identity.v1.User user = 1;
+  // True when this sign-in created the test user.
+  bool is_new_user = 2;
+  // The request's invite code, unchanged.
+  string invite_code = 3;
+}

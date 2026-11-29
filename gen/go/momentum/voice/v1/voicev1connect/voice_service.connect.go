@@ -49,13 +49,15 @@ const (
 
 // VoiceServiceClient is a client for the momentum.voice.v1.VoiceService service.
 type VoiceServiceClient interface {
-	// StartVoiceNote creates a note and returns a 5-minute upload URL for
+	// StartVoiceNote creates a note and returns a 5-minute presigned POST for
 	// its audio.
 	StartVoiceNote(context.Context, *connect.Request[v1.StartVoiceNoteRequest]) (*connect.Response[v1.StartVoiceNoteResponse], error)
 	// CompleteVoiceNote marks the upload finished and queues transcription.
 	CompleteVoiceNote(context.Context, *connect.Request[v1.CompleteVoiceNoteRequest]) (*connect.Response[v1.CompleteVoiceNoteResponse], error)
 	// GetVoiceNote returns one of the caller's notes. The sheet polls it until
-	// status is READY, usually 2 to 4 seconds for a 15-second note.
+	// status is READY, usually 2 to 4 seconds for a 15-second note. Owner
+	// only: other members never get a note's audio, and get its text only
+	// through StepService.ListSteps when the owner shares voice notes.
 	GetVoiceNote(context.Context, *connect.Request[v1.GetVoiceNoteRequest]) (*connect.Response[v1.GetVoiceNoteResponse], error)
 	// DeleteVoiceNote deletes one of the caller's notes, its text and audio
 	// (delete, or record again).
@@ -131,13 +133,15 @@ func (c *voiceServiceClient) DeleteVoiceNote(ctx context.Context, req *connect.R
 
 // VoiceServiceHandler is an implementation of the momentum.voice.v1.VoiceService service.
 type VoiceServiceHandler interface {
-	// StartVoiceNote creates a note and returns a 5-minute upload URL for
+	// StartVoiceNote creates a note and returns a 5-minute presigned POST for
 	// its audio.
 	StartVoiceNote(context.Context, *connect.Request[v1.StartVoiceNoteRequest]) (*connect.Response[v1.StartVoiceNoteResponse], error)
 	// CompleteVoiceNote marks the upload finished and queues transcription.
 	CompleteVoiceNote(context.Context, *connect.Request[v1.CompleteVoiceNoteRequest]) (*connect.Response[v1.CompleteVoiceNoteResponse], error)
 	// GetVoiceNote returns one of the caller's notes. The sheet polls it until
-	// status is READY, usually 2 to 4 seconds for a 15-second note.
+	// status is READY, usually 2 to 4 seconds for a 15-second note. Owner
+	// only: other members never get a note's audio, and get its text only
+	// through StepService.ListSteps when the owner shares voice notes.
 	GetVoiceNote(context.Context, *connect.Request[v1.GetVoiceNoteRequest]) (*connect.Response[v1.GetVoiceNoteResponse], error)
 	// DeleteVoiceNote deletes one of the caller's notes, its text and audio
 	// (delete, or record again).

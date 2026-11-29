@@ -32,6 +32,8 @@ const (
 	RhythmEndReason_RHYTHM_END_REASON_END_DATE RhythmEndReason = 1
 	// Its last member left.
 	RhythmEndReason_RHYTHM_END_REASON_LAST_MEMBER_LEFT RhythmEndReason = 2
+	// A Keep going rhythm whose starter ended it with EndRhythm.
+	RhythmEndReason_RHYTHM_END_REASON_ENDED_BY_STARTER RhythmEndReason = 3
 )
 
 // Enum value maps for RhythmEndReason.
@@ -40,11 +42,13 @@ var (
 		0: "RHYTHM_END_REASON_UNSPECIFIED",
 		1: "RHYTHM_END_REASON_END_DATE",
 		2: "RHYTHM_END_REASON_LAST_MEMBER_LEFT",
+		3: "RHYTHM_END_REASON_ENDED_BY_STARTER",
 	}
 	RhythmEndReason_value = map[string]int32{
 		"RHYTHM_END_REASON_UNSPECIFIED":      0,
 		"RHYTHM_END_REASON_END_DATE":         1,
 		"RHYTHM_END_REASON_LAST_MEMBER_LEFT": 2,
+		"RHYTHM_END_REASON_ENDED_BY_STARTER": 3,
 	}
 )
 
@@ -393,10 +397,11 @@ func (x *RhythmRemoved) GetUnlinkedRhythmIds() []string {
 	return nil
 }
 
-// MemberJoined is published when a person joins a shared rhythm.
+// MemberJoined is published when a person joins a shared rhythm, and also
+// for the starter right after RhythmCreated, so every membership arrives
+// the same way.
 // Consumers: step (membership, link, sharing filter), momentum (member rows,
-// group momentum), cheer (who may cheer whom), notify (tells the other
-// members).
+// group momentum), cheer (who may cheer whom).
 type MemberJoined struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UUID of this event.
@@ -407,7 +412,8 @@ type MemberJoined struct {
 	RhythmId string `protobuf:"bytes,3,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
 	// UUID of the new member.
 	UserId string `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// Their role. Always MEMBER_ROLE_MEMBER for a join.
+	// MEMBER_ROLE_STARTER for the starter when the rhythm is created,
+	// MEMBER_ROLE_MEMBER for a join through an invite.
 	Role MemberRole `protobuf:"varint,5,opt,name=role,proto3,enum=momentum.rhythm.v1.MemberRole" json:"role,omitempty"`
 	// What they share with the group.
 	Sharing *Sharing `protobuf:"bytes,6,opt,name=sharing,proto3" json:"sharing,omitempty"`
@@ -496,8 +502,10 @@ func (x *MemberJoined) GetLinkedPersonalRhythmId() string {
 	return ""
 }
 
-// MemberLeft is published when a member leaves a shared rhythm. If the
-// member was the starter, TempoOpened follows; if they were the last
+// MemberLeft is published when a member leaves a shared rhythm, through
+// LeaveRhythm or because their account was deleted (UserDeleted runs the
+// same leave logic). If they were the starter, the tempo opens (was_starter;
+// the web app reads the open tempo from GetRhythm). If they were the last
 // member, RhythmEnded follows.
 // Consumers: step (stop taking their steps there, drop the link), momentum
 // (current members, group momentum), cheer (stop cheers), notify (drop their
@@ -593,170 +601,13 @@ func (x *MemberLeft) GetUnlinkedPersonalRhythmId() string {
 	return ""
 }
 
-// TempoOpened is published when the starter leaves a shared rhythm that
-// still has members. Nobody owns the tempo until someone takes it over.
-// Consumers: notify (tells the remaining members "Alex left the rhythm.
-// Anyone in it can take over the tempo").
-type TempoOpened struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// UUID of this event.
-	EventId string `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
-	// When the starter left.
-	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
-	// UUID of the shared rhythm.
-	RhythmId string `protobuf:"bytes,3,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
-	// UUID of the starter who left.
-	PreviousStarterUserId string `protobuf:"bytes,4,opt,name=previous_starter_user_id,json=previousStarterUserId,proto3" json:"previous_starter_user_id,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
-}
-
-func (x *TempoOpened) Reset() {
-	*x = TempoOpened{}
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TempoOpened) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TempoOpened) ProtoMessage() {}
-
-func (x *TempoOpened) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TempoOpened.ProtoReflect.Descriptor instead.
-func (*TempoOpened) Descriptor() ([]byte, []int) {
-	return file_momentum_rhythm_v1_events_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *TempoOpened) GetEventId() string {
-	if x != nil {
-		return x.EventId
-	}
-	return ""
-}
-
-func (x *TempoOpened) GetOccurredAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.OccurredAt
-	}
-	return nil
-}
-
-func (x *TempoOpened) GetRhythmId() string {
-	if x != nil {
-		return x.RhythmId
-	}
-	return ""
-}
-
-func (x *TempoOpened) GetPreviousStarterUserId() string {
-	if x != nil {
-		return x.PreviousStarterUserId
-	}
-	return ""
-}
-
-// TempoTakenOver is published when a member takes over an open tempo.
-// Consumers: notify (tells the members "<Name> took over the tempo").
-type TempoTakenOver struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// UUID of this event.
-	EventId string `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
-	// When the member took over.
-	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
-	// UUID of the shared rhythm.
-	RhythmId string `protobuf:"bytes,3,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
-	// UUID of the new starter.
-	StarterUserId string `protobuf:"bytes,4,opt,name=starter_user_id,json=starterUserId,proto3" json:"starter_user_id,omitempty"`
-	// UUID of the starter who had left.
-	PreviousStarterUserId string `protobuf:"bytes,5,opt,name=previous_starter_user_id,json=previousStarterUserId,proto3" json:"previous_starter_user_id,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
-}
-
-func (x *TempoTakenOver) Reset() {
-	*x = TempoTakenOver{}
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TempoTakenOver) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TempoTakenOver) ProtoMessage() {}
-
-func (x *TempoTakenOver) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TempoTakenOver.ProtoReflect.Descriptor instead.
-func (*TempoTakenOver) Descriptor() ([]byte, []int) {
-	return file_momentum_rhythm_v1_events_proto_rawDescGZIP(), []int{6}
-}
-
-func (x *TempoTakenOver) GetEventId() string {
-	if x != nil {
-		return x.EventId
-	}
-	return ""
-}
-
-func (x *TempoTakenOver) GetOccurredAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.OccurredAt
-	}
-	return nil
-}
-
-func (x *TempoTakenOver) GetRhythmId() string {
-	if x != nil {
-		return x.RhythmId
-	}
-	return ""
-}
-
-func (x *TempoTakenOver) GetStarterUserId() string {
-	if x != nil {
-		return x.StarterUserId
-	}
-	return ""
-}
-
-func (x *TempoTakenOver) GetPreviousStarterUserId() string {
-	if x != nil {
-		return x.PreviousStarterUserId
-	}
-	return ""
-}
-
-// RhythmEnded is published when a shared rhythm closes: on the morning
-// after its end date, or when its last member leaves. It takes no more
-// steps.
-// Consumers: step (refuse new steps), momentum (build the recap), notify
-// (tells each member their recap is ready).
+// RhythmEnded is published when a shared rhythm closes: when its last day
+// (tempo.ends_on, set by the starter or by EndRhythm) has closed for every
+// member, that is, after the last current member's local midnight; or at
+// once when its last member leaves (by LeaveRhythm or account deletion). It
+// takes no more steps.
+// Consumers: step (refuse new steps), momentum (build the recap), cheer
+// (stop cheers), notify (tells each member their recap is ready).
 type RhythmEnded struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UUID of this event.
@@ -777,7 +628,7 @@ type RhythmEnded struct {
 
 func (x *RhythmEnded) Reset() {
 	*x = RhythmEnded{}
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[7]
+	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -789,7 +640,7 @@ func (x *RhythmEnded) String() string {
 func (*RhythmEnded) ProtoMessage() {}
 
 func (x *RhythmEnded) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[7]
+	mi := &file_momentum_rhythm_v1_events_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -802,7 +653,7 @@ func (x *RhythmEnded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RhythmEnded.ProtoReflect.Descriptor instead.
 func (*RhythmEnded) Descriptor() ([]byte, []int) {
-	return file_momentum_rhythm_v1_events_proto_rawDescGZIP(), []int{7}
+	return file_momentum_rhythm_v1_events_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *RhythmEnded) GetEventId() string {
@@ -901,20 +752,7 @@ const file_momentum_rhythm_v1_events_proto_rawDesc = "" +
 	"\auser_id\x18\x04 \x01(\tR\x06userId\x12\x1f\n" +
 	"\vwas_starter\x18\x05 \x01(\bR\n" +
 	"wasStarter\x12=\n" +
-	"\x1bunlinked_personal_rhythm_id\x18\x06 \x01(\tR\x18unlinkedPersonalRhythmId\"\xbb\x01\n" +
-	"\vTempoOpened\x12\x19\n" +
-	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12;\n" +
-	"\voccurred_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"occurredAt\x12\x1b\n" +
-	"\trhythm_id\x18\x03 \x01(\tR\brhythmId\x127\n" +
-	"\x18previous_starter_user_id\x18\x04 \x01(\tR\x15previousStarterUserId\"\xe6\x01\n" +
-	"\x0eTempoTakenOver\x12\x19\n" +
-	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12;\n" +
-	"\voccurred_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"occurredAt\x12\x1b\n" +
-	"\trhythm_id\x18\x03 \x01(\tR\brhythmId\x12&\n" +
-	"\x0fstarter_user_id\x18\x04 \x01(\tR\rstarterUserId\x127\n" +
-	"\x18previous_starter_user_id\x18\x05 \x01(\tR\x15previousStarterUserId\"\x95\x02\n" +
+	"\x1bunlinked_personal_rhythm_id\x18\x06 \x01(\tR\x18unlinkedPersonalRhythmId\"\x95\x02\n" +
 	"\vRhythmEnded\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12;\n" +
 	"\voccurred_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
@@ -922,11 +760,12 @@ const file_momentum_rhythm_v1_events_proto_rawDesc = "" +
 	"\trhythm_id\x18\x03 \x01(\tR\brhythmId\x12,\n" +
 	"\bended_on\x18\x04 \x01(\v2\x11.google.type.DateR\aendedOn\x12;\n" +
 	"\x06reason\x18\x05 \x01(\x0e2#.momentum.rhythm.v1.RhythmEndReasonR\x06reason\x12&\n" +
-	"\x0fmember_user_ids\x18\x06 \x03(\tR\rmemberUserIds*|\n" +
+	"\x0fmember_user_ids\x18\x06 \x03(\tR\rmemberUserIds*\xa4\x01\n" +
 	"\x0fRhythmEndReason\x12!\n" +
 	"\x1dRHYTHM_END_REASON_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aRHYTHM_END_REASON_END_DATE\x10\x01\x12&\n" +
-	"\"RHYTHM_END_REASON_LAST_MEMBER_LEFT\x10\x02B\xd7\x01\n" +
+	"\"RHYTHM_END_REASON_LAST_MEMBER_LEFT\x10\x02\x12&\n" +
+	"\"RHYTHM_END_REASON_ENDED_BY_STARTER\x10\x03B\xd7\x01\n" +
 	"\x16com.momentum.rhythm.v1B\vEventsProtoP\x01ZFgithub.com/SpencerPergande/momentum/gen/go/momentum/rhythm/v1;rhythmv1\xa2\x02\x03MRX\xaa\x02\x12Momentum.Rhythm.V1\xca\x02\x12Momentum\\Rhythm\\V1\xe2\x02\x1eMomentum\\Rhythm\\V1\\GPBMetadata\xea\x02\x14Momentum::Rhythm::V1b\x06proto3"
 
 var (
@@ -942,7 +781,7 @@ func file_momentum_rhythm_v1_events_proto_rawDescGZIP() []byte {
 }
 
 var file_momentum_rhythm_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_momentum_rhythm_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_momentum_rhythm_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_momentum_rhythm_v1_events_proto_goTypes = []any{
 	(RhythmEndReason)(0),          // 0: momentum.rhythm.v1.RhythmEndReason
 	(*RhythmCreated)(nil),         // 1: momentum.rhythm.v1.RhythmCreated
@@ -950,38 +789,34 @@ var file_momentum_rhythm_v1_events_proto_goTypes = []any{
 	(*RhythmRemoved)(nil),         // 3: momentum.rhythm.v1.RhythmRemoved
 	(*MemberJoined)(nil),          // 4: momentum.rhythm.v1.MemberJoined
 	(*MemberLeft)(nil),            // 5: momentum.rhythm.v1.MemberLeft
-	(*TempoOpened)(nil),           // 6: momentum.rhythm.v1.TempoOpened
-	(*TempoTakenOver)(nil),        // 7: momentum.rhythm.v1.TempoTakenOver
-	(*RhythmEnded)(nil),           // 8: momentum.rhythm.v1.RhythmEnded
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(RhythmKind)(0),               // 10: momentum.rhythm.v1.RhythmKind
-	(*Tempo)(nil),                 // 11: momentum.rhythm.v1.Tempo
-	(*Sharing)(nil),               // 12: momentum.rhythm.v1.Sharing
-	(MemberRole)(0),               // 13: momentum.rhythm.v1.MemberRole
-	(*date.Date)(nil),             // 14: google.type.Date
+	(*RhythmEnded)(nil),           // 6: momentum.rhythm.v1.RhythmEnded
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(RhythmKind)(0),               // 8: momentum.rhythm.v1.RhythmKind
+	(*Tempo)(nil),                 // 9: momentum.rhythm.v1.Tempo
+	(*Sharing)(nil),               // 10: momentum.rhythm.v1.Sharing
+	(MemberRole)(0),               // 11: momentum.rhythm.v1.MemberRole
+	(*date.Date)(nil),             // 12: google.type.Date
 }
 var file_momentum_rhythm_v1_events_proto_depIdxs = []int32{
-	9,  // 0: momentum.rhythm.v1.RhythmCreated.occurred_at:type_name -> google.protobuf.Timestamp
-	10, // 1: momentum.rhythm.v1.RhythmCreated.kind:type_name -> momentum.rhythm.v1.RhythmKind
-	11, // 2: momentum.rhythm.v1.RhythmCreated.tempo:type_name -> momentum.rhythm.v1.Tempo
-	12, // 3: momentum.rhythm.v1.RhythmCreated.sharing:type_name -> momentum.rhythm.v1.Sharing
-	9,  // 4: momentum.rhythm.v1.TempoChanged.occurred_at:type_name -> google.protobuf.Timestamp
-	11, // 5: momentum.rhythm.v1.TempoChanged.tempo:type_name -> momentum.rhythm.v1.Tempo
-	9,  // 6: momentum.rhythm.v1.RhythmRemoved.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 7: momentum.rhythm.v1.MemberJoined.occurred_at:type_name -> google.protobuf.Timestamp
-	13, // 8: momentum.rhythm.v1.MemberJoined.role:type_name -> momentum.rhythm.v1.MemberRole
-	12, // 9: momentum.rhythm.v1.MemberJoined.sharing:type_name -> momentum.rhythm.v1.Sharing
-	9,  // 10: momentum.rhythm.v1.MemberLeft.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 11: momentum.rhythm.v1.TempoOpened.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 12: momentum.rhythm.v1.TempoTakenOver.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 13: momentum.rhythm.v1.RhythmEnded.occurred_at:type_name -> google.protobuf.Timestamp
-	14, // 14: momentum.rhythm.v1.RhythmEnded.ended_on:type_name -> google.type.Date
-	0,  // 15: momentum.rhythm.v1.RhythmEnded.reason:type_name -> momentum.rhythm.v1.RhythmEndReason
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	7,  // 0: momentum.rhythm.v1.RhythmCreated.occurred_at:type_name -> google.protobuf.Timestamp
+	8,  // 1: momentum.rhythm.v1.RhythmCreated.kind:type_name -> momentum.rhythm.v1.RhythmKind
+	9,  // 2: momentum.rhythm.v1.RhythmCreated.tempo:type_name -> momentum.rhythm.v1.Tempo
+	10, // 3: momentum.rhythm.v1.RhythmCreated.sharing:type_name -> momentum.rhythm.v1.Sharing
+	7,  // 4: momentum.rhythm.v1.TempoChanged.occurred_at:type_name -> google.protobuf.Timestamp
+	9,  // 5: momentum.rhythm.v1.TempoChanged.tempo:type_name -> momentum.rhythm.v1.Tempo
+	7,  // 6: momentum.rhythm.v1.RhythmRemoved.occurred_at:type_name -> google.protobuf.Timestamp
+	7,  // 7: momentum.rhythm.v1.MemberJoined.occurred_at:type_name -> google.protobuf.Timestamp
+	11, // 8: momentum.rhythm.v1.MemberJoined.role:type_name -> momentum.rhythm.v1.MemberRole
+	10, // 9: momentum.rhythm.v1.MemberJoined.sharing:type_name -> momentum.rhythm.v1.Sharing
+	7,  // 10: momentum.rhythm.v1.MemberLeft.occurred_at:type_name -> google.protobuf.Timestamp
+	7,  // 11: momentum.rhythm.v1.RhythmEnded.occurred_at:type_name -> google.protobuf.Timestamp
+	12, // 12: momentum.rhythm.v1.RhythmEnded.ended_on:type_name -> google.type.Date
+	0,  // 13: momentum.rhythm.v1.RhythmEnded.reason:type_name -> momentum.rhythm.v1.RhythmEndReason
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_momentum_rhythm_v1_events_proto_init() }
@@ -997,7 +832,7 @@ func file_momentum_rhythm_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_rhythm_v1_events_proto_rawDesc), len(file_momentum_rhythm_v1_events_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

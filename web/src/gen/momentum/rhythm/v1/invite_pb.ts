@@ -6,25 +6,31 @@ import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2"
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { Member, Rhythm } from "./rhythm_pb";
-import { file_momentum_rhythm_v1_rhythm } from "./rhythm_pb";
+import type { Date } from "../../../google/type/date_pb";
+import { file_google_type_date } from "../../../google/type/date_pb";
+import type { KeepRule } from "./tempo_pb";
+import { file_momentum_rhythm_v1_tempo } from "./tempo_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file momentum/rhythm/v1/invite.proto.
  */
 export const file_momentum_rhythm_v1_invite: GenFile = /*@__PURE__*/
-  fileDesc("Ch9tb21lbnR1bS9yaHl0aG0vdjEvaW52aXRlLnByb3RvEhJtb21lbnR1bS5yaHl0aG0udjEiuQEKBkludml0ZRIMCgRjb2RlGAEgASgJEhEKCXJoeXRobV9pZBgCIAEoCRISCgpjcmVhdGVkX2J5GAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKBnN0YXR1cxgFIAEoDjIgLm1vbWVudHVtLnJoeXRobS52MS5JbnZpdGVTdGF0dXMSGAoQcGVuZGluZ191c2VyX2lkcxgGIAMoCSKUAQoNSW52aXRlUHJldmlldxIqCgZpbnZpdGUYASABKAsyGi5tb21lbnR1bS5yaHl0aG0udjEuSW52aXRlEisKB2ludml0ZXIYAiABKAsyGi5tb21lbnR1bS5yaHl0aG0udjEuTWVtYmVyEioKBnJoeXRobRgDIAEoCzIaLm1vbWVudHVtLnJoeXRobS52MS5SaHl0aG0qhQEKDEludml0ZVN0YXR1cxIdChlJTlZJVEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUSU5WSVRFX1NUQVRVU19BQ1RJVkUQARIcChhJTlZJVEVfU1RBVFVTX1RVUk5FRF9PRkYQAhIeChpJTlZJVEVfU1RBVFVTX1JIWVRITV9FTkRFRBADQtcBChZjb20ubW9tZW50dW0ucmh5dGhtLnYxQgtJbnZpdGVQcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_momentum_rhythm_v1_rhythm]);
+  fileDesc("Ch9tb21lbnR1bS9yaHl0aG0vdjEvaW52aXRlLnByb3RvEhJtb21lbnR1bS5yaHl0aG0udjEinwEKBkludml0ZRIMCgRjb2RlGAEgASgJEhEKCXJoeXRobV9pZBgCIAEoCRISCgpjcmVhdGVkX2J5GAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKBnN0YXR1cxgFIAEoDjIgLm1vbWVudHVtLnJoeXRobS52MS5JbnZpdGVTdGF0dXMiiQEKDUludml0ZVByZXZpZXcSMAoGc3RhdHVzGAEgASgOMiAubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZVN0YXR1cxIUCgxzdGFydGVyX25hbWUYAiABKAkSMAoGcmh5dGhtGAMgASgLMiAubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZVJoeXRobSLNAgoMSW52aXRlUmh5dGhtEgwKBG5hbWUYASABKAkSDAoEaWNvbhgCIAEoCRIMCgR1bml0GAMgASgJEhcKD3NtYWxsX3N0ZXBfdGV4dBgEIAEoCRIUCgxsaWdodF9hbW91bnQYBSABKAESFQoNc3RlYWR5X2Ftb3VudBgGIAEoARIVCg1zdHJvbmdfYW1vdW50GAcgASgBEi8KCWtlZXBfcnVsZRgIIAEoDjIcLm1vbWVudHVtLnJoeXRobS52MS5LZWVwUnVsZRIiCgdlbmRzX29uGAkgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIRCglkYXlzX2xlZnQYCiABKAUSGwoTc2hhcmVfcGlja3NfZGVmYXVsdBgLIAEoCBIxCgdtZW1iZXJzGAwgAygLMiAubW9tZW50dW0ucmh5dGhtLnYxLkludml0ZU1lbWJlciJECgxJbnZpdGVNZW1iZXISDAoEbmFtZRgBIAEoCRISCgphdmF0YXJfdXJsGAIgASgJEhIKCmlzX3N0YXJ0ZXIYAyABKAgqhQEKDEludml0ZVN0YXR1cxIdChlJTlZJVEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGAoUSU5WSVRFX1NUQVRVU19BQ1RJVkUQARIcChhJTlZJVEVfU1RBVFVTX1RVUk5FRF9PRkYQAhIeChpJTlZJVEVfU1RBVFVTX1JIWVRITV9FTkRFRBADQtcBChZjb20ubW9tZW50dW0ucmh5dGhtLnYxQgtJbnZpdGVQcm90b1ABWkZnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vcmh5dGhtL3YxO3JoeXRobXYxogIDTVJYqgISTW9tZW50dW0uUmh5dGhtLlYxygISTW9tZW50dW1cUmh5dGhtXFYx4gIeTW9tZW50dW1cUmh5dGhtXFYxXEdQQk1ldGFkYXRh6gIUTW9tZW50dW06OlJoeXRobTo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_google_type_date, file_momentum_rhythm_v1_tempo]);
 
 /**
  * Invite is a link that lets people join a shared rhythm. Its code lives in
- * the invite URL. The starter can turn it off.
+ * the invite URL. The starter can turn it off. Only current members see
+ * this message (GetRhythm, CreateInvite, DisableInvite); visitors see
+ * InvitePreview.
  *
  * @generated from message momentum.rhythm.v1.Invite
  */
 export type Invite = Message<"momentum.rhythm.v1.Invite"> & {
   /**
-   * Short random code in the URL, for example "k7Qm2xPa".
+   * Short random code in the URL, for example "k7Qm2xPa". At least 8
+   * characters from a 64-symbol alphabet (48 bits), so codes cannot be
+   * guessed within ResolveInvite's rate limit.
    *
    * @generated from field: string code = 1;
    */
@@ -57,15 +63,6 @@ export type Invite = Message<"momentum.rhythm.v1.Invite"> & {
    * @generated from field: momentum.rhythm.v1.InviteStatus status = 5;
    */
   status: InviteStatus;
-
-  /**
-   * UUIDs of people invited by name who have not joined yet. Filled by
-   * Start the next one, which suggests the previous crew; empty for a link
-   * that was only shared.
-   *
-   * @generated from field: repeated string pending_user_ids = 6;
-   */
-  pendingUserIds: string[];
 };
 
 /**
@@ -76,35 +73,35 @@ export const InviteSchema: GenMessage<Invite> = /*@__PURE__*/
   messageDesc(file_momentum_rhythm_v1_invite, 0);
 
 /**
- * InvitePreview is what a visitor sees before joining, logged in or not: who
- * invited them, the rhythm's name, its rule, its step sizes, who is in, the
- * days left, and what they will share.
+ * InvitePreview is what anyone holding an invite link sees, logged in or
+ * not. It carries no IDs, no former members, no sharing choices and no
+ * picks. For an invite that is turned off or whose rhythm ended, only
+ * status and starter_name are set.
  *
  * @generated from message momentum.rhythm.v1.InvitePreview
  */
 export type InvitePreview = Message<"momentum.rhythm.v1.InvitePreview"> & {
   /**
-   * The invite.
+   * Whether the invite can be used.
    *
-   * @generated from field: momentum.rhythm.v1.Invite invite = 1;
+   * @generated from field: momentum.rhythm.v1.InviteStatus status = 1;
    */
-  invite?: Invite | undefined;
+  status: InviteStatus;
 
   /**
-   * The member who made the invite, for "Sam invited you" and the
-   * turned-off message.
+   * Display name of the current starter, for "Sam invited you" and "Ask
+   * Sam for a new link". Empty while the tempo is open.
    *
-   * @generated from field: momentum.rhythm.v1.Member inviter = 2;
+   * @generated from field: string starter_name = 2;
    */
-  inviter?: Member | undefined;
+  starterName: string;
 
   /**
-   * The shared rhythm, with its tempo and current members. Members' sharing
-   * choices are left out.
+   * What the rhythm is. Set only when status is ACTIVE.
    *
-   * @generated from field: momentum.rhythm.v1.Rhythm rhythm = 3;
+   * @generated from field: momentum.rhythm.v1.InviteRhythm rhythm = 3;
    */
-  rhythm?: Rhythm | undefined;
+  rhythm?: InviteRhythm | undefined;
 };
 
 /**
@@ -113,6 +110,144 @@ export type InvitePreview = Message<"momentum.rhythm.v1.InvitePreview"> & {
  */
 export const InvitePreviewSchema: GenMessage<InvitePreview> = /*@__PURE__*/
   messageDesc(file_momentum_rhythm_v1_invite, 1);
+
+/**
+ * InviteRhythm is the public part of a shared rhythm shown on the invite and
+ * join screens.
+ *
+ * @generated from message momentum.rhythm.v1.InviteRhythm
+ */
+export type InviteRhythm = Message<"momentum.rhythm.v1.InviteRhythm"> & {
+  /**
+   * Name, for example "Miles to New Year".
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Icon key.
+   *
+   * @generated from field: string icon = 2;
+   */
+  icon: string;
+
+  /**
+   * Unit, or empty for a rhythm without one. The join screen uses it to
+   * offer "Link to your Running rhythm" for a personal rhythm with the same
+   * unit.
+   *
+   * @generated from field: string unit = 3;
+   */
+  unit: string;
+
+  /**
+   * The small step in words.
+   *
+   * @generated from field: string small_step_text = 4;
+   */
+  smallStepText: string;
+
+  /**
+   * Typical Light amount, in the unit. 0 without a unit.
+   *
+   * @generated from field: double light_amount = 5;
+   */
+  lightAmount: number;
+
+  /**
+   * Steady amount (the small step), in the unit. 0 without a unit.
+   *
+   * @generated from field: double steady_amount = 6;
+   */
+  steadyAmount: number;
+
+  /**
+   * Strong amount, in the unit. 0 without a unit.
+   *
+   * @generated from field: double strong_amount = 7;
+   */
+  strongAmount: number;
+
+  /**
+   * Which steps keep the rhythm, for the one-sentence rule.
+   *
+   * @generated from field: momentum.rhythm.v1.KeepRule keep_rule = 8;
+   */
+  keepRule: KeepRule;
+
+  /**
+   * Last local day, or unset for Keep going.
+   *
+   * @generated from field: google.type.Date ends_on = 9;
+   */
+  endsOn?: Date | undefined;
+
+  /**
+   * Days left including the group's current day (the earliest current
+   * local date among members) through ends_on. 0 for Keep going.
+   *
+   * @generated from field: int32 days_left = 10;
+   */
+  daysLeft: number;
+
+  /**
+   * Whether picks are shared by default, for "what you will share". Squares
+   * and step sizes are always shared; voice text is off by default.
+   *
+   * @generated from field: bool share_picks_default = 11;
+   */
+  sharePicksDefault: boolean;
+
+  /**
+   * Current members, starter first: display names and photos only.
+   *
+   * @generated from field: repeated momentum.rhythm.v1.InviteMember members = 12;
+   */
+  members: InviteMember[];
+};
+
+/**
+ * Describes the message momentum.rhythm.v1.InviteRhythm.
+ * Use `create(InviteRhythmSchema)` to create a new message.
+ */
+export const InviteRhythmSchema: GenMessage<InviteRhythm> = /*@__PURE__*/
+  messageDesc(file_momentum_rhythm_v1_invite, 2);
+
+/**
+ * InviteMember is a current member as a visitor sees them.
+ *
+ * @generated from message momentum.rhythm.v1.InviteMember
+ */
+export type InviteMember = Message<"momentum.rhythm.v1.InviteMember"> & {
+  /**
+   * Display name.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Photo URL, or empty.
+   *
+   * @generated from field: string avatar_url = 2;
+   */
+  avatarUrl: string;
+
+  /**
+   * True for the starter.
+   *
+   * @generated from field: bool is_starter = 3;
+   */
+  isStarter: boolean;
+};
+
+/**
+ * Describes the message momentum.rhythm.v1.InviteMember.
+ * Use `create(InviteMemberSchema)` to create a new message.
+ */
+export const InviteMemberSchema: GenMessage<InviteMember> = /*@__PURE__*/
+  messageDesc(file_momentum_rhythm_v1_invite, 3);
 
 /**
  * InviteStatus says whether an invite can still be used.

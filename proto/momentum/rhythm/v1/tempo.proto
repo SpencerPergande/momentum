@@ -31,22 +31,51 @@ message Tempo {
     min_len: 1
     max_len: 80
   }];
-  // Lowest amount that grades as Light, in the unit. 0 without a unit.
-  double light_amount = 3;
-  // Amount that grades as Steady, in the unit. It equals the small step and
-  // is the "s" of the momentum formula. 0 without a unit.
-  double steady_amount = 4;
-  // Amount from which a step grades as Strong ("3+"), in the unit. 0
-  // without a unit.
-  double strong_amount = 5;
+  // Grading, for a rhythm with a unit: an amount below steady_amount is
+  // Light, from steady_amount up to below strong_amount is Steady, and from
+  // strong_amount up is Strong. The same rule is in StepSize.
+
+  // The typical Light amount, in the unit, for example 0.5 miles. The sheet
+  // uses it when the person picks Light, and the preview gain uses it. It
+  // does not set a lower bound: any amount above 0 and below steady_amount
+  // is Light. 0 without a unit.
+  double light_amount = 3 [(buf.validate.field).double = {
+    gte: 0
+    lte: 100000
+    finite: true
+  }];
+  // The amount from which a step is Steady, in the unit. It equals the small
+  // step and is the "s" of the momentum formula. 0 without a unit.
+  double steady_amount = 4 [(buf.validate.field).double = {
+    gte: 0
+    lte: 100000
+    finite: true
+  }];
+  // The amount from which a step is Strong ("3+"), in the unit. 0 without a
+  // unit.
+  double strong_amount = 5 [(buf.validate.field).double = {
+    gte: 0
+    lte: 100000
+    finite: true
+  }];
   // Rest days the rhythm allows.
   RestDays rest_days = 6 [(buf.validate.field).required = true];
-  // What a step must reach to keep a shared rhythm for the group. Ignored
-  // for personal rhythms.
+  // What a step must reach to keep a shared rhythm for the group. Required
+  // for shared rhythms (CreateRhythm checks it; UpdateTempo checks it on the
+  // server, since the request does not carry the kind). Ignored for
+  // personal rhythms.
   KeepRule keep_rule = 7 [(buf.validate.field).enum.defined_only = true];
   // Last local day of a shared rhythm. Unset means Keep going. Personal
-  // rhythms do not end in V0, so it is always unset for them.
-  google.type.Date ends_on = 8;
+  // rhythms do not end in V0, so it is always unset for them. When set it
+  // must be today or later; the server checks this against the caller's
+  // local date, because the rule needs the caller's time zone. The rhythm
+  // ends once this day has closed for every member (the last member's local
+  // midnight).
+  google.type.Date ends_on = 8 [(buf.validate.field).cel = {
+    id: "date.valid"
+    message: "must be a real calendar date from year 2000 to 9999"
+    expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+  }];
   // The five quick picks offered on the step sheet, in order.
   repeated string picks = 9 [(buf.validate.field).repeated = {
     max_items: 5

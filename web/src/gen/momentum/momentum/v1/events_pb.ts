@@ -19,10 +19,11 @@ export const file_momentum_momentum_v1_events: GenFile = /*@__PURE__*/
 /**
  * DayClosed is published once per user, rhythm and local day, after that
  * day's local midnight, with the final values. Closing is idempotent: a
- * rerun publishes the same values. If a closed day is ever recalculated, a
- * new DayClosed follows; consumers keep the latest per user, rhythm and day.
- * Consumers: step (yesterday's chain, the c that grades today's gain in
- * TakeStep).
+ * rerun publishes the same values. A closed day never changes, because
+ * steps can be taken, edited or removed only on the current local day.
+ * Consumers: no service in V0. End-to-end tests wait for it after moving the
+ * dev clock, and the "day close falls behind" alert watches its lag. The
+ * tech stack names it as momentum's output.
  *
  * @generated from message momentum.momentum.v1.DayClosed
  */

@@ -65,21 +65,29 @@ const (
 	// RhythmServiceTakeOverTempoProcedure is the fully-qualified name of the RhythmService's
 	// TakeOverTempo RPC.
 	RhythmServiceTakeOverTempoProcedure = "/momentum.rhythm.v1.RhythmService/TakeOverTempo"
+	// RhythmServiceEndRhythmProcedure is the fully-qualified name of the RhythmService's EndRhythm RPC.
+	RhythmServiceEndRhythmProcedure = "/momentum.rhythm.v1.RhythmService/EndRhythm"
 )
 
 // RhythmServiceClient is a client for the momentum.rhythm.v1.RhythmService service.
 type RhythmServiceClient interface {
 	// CreateRhythm builds a personal or shared rhythm with its tempo. A shared
-	// rhythm makes the caller its starter.
+	// rhythm makes the caller its starter, and publishes MemberJoined for the
+	// starter right after RhythmCreated. A caller already in 50 active
+	// rhythms gets RESOURCE_EXHAUSTED.
 	CreateRhythm(context.Context, *connect.Request[v1.CreateRhythmRequest]) (*connect.Response[v1.CreateRhythmResponse], error)
-	// GetRhythm returns one rhythm the caller is or was a member of.
+	// GetRhythm returns one rhythm the caller is or was a member of. A former
+	// member of a shared rhythm can read it (for the recap), but gets no
+	// invite and no sharing choices of others.
 	GetRhythm(context.Context, *connect.Request[v1.GetRhythmRequest]) (*connect.Response[v1.GetRhythmResponse], error)
 	// ListRhythms returns the caller's rhythms, personal and shared, active and
 	// ended, for the Momentum Map and the join screen's link switch.
 	ListRhythms(context.Context, *connect.Request[v1.ListRhythmsRequest]) (*connect.Response[v1.ListRhythmsResponse], error)
 	// UpdateTempo changes a rhythm's name, icon and tempo. Anyone may change
-	// their personal rhythm; only the starter may change a shared one. New
-	// steps use the new tempo from this moment; past steps keep their sizes.
+	// their personal rhythm; only the starter may change a shared one, and
+	// nobody while its tempo is open (FAILED_PRECONDITION). A shared tempo
+	// needs a keep rule (checked here on the server). New steps use the new
+	// tempo from this moment; past steps keep their sizes.
 	UpdateTempo(context.Context, *connect.Request[v1.UpdateTempoRequest]) (*connect.Response[v1.UpdateTempoResponse], error)
 	// RemoveRhythm deletes one of the caller's personal rhythms, with its
 	// links. To leave a shared rhythm, use LeaveRhythm.
@@ -89,13 +97,19 @@ type RhythmServiceClient interface {
 	// old one off.
 	CreateInvite(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
 	// ResolveInvite returns what an invite link leads to. Callable without a
-	// session, so a logged-out visitor sees the invite before signing in.
+	// session, so a logged-out visitor sees the invite before signing in. It
+	// returns only the public InvitePreview. It is rate limited per client IP
+	// (10 a minute, 100 a day), and unknown codes take as long as known ones,
+	// so codes cannot be found by guessing.
 	ResolveInvite(context.Context, *connect.Request[v1.ResolveInviteRequest]) (*connect.Response[v1.ResolveInviteResponse], error)
 	// DisableInvite turns an invite off. Only the starter can call it.
 	DisableInvite(context.Context, *connect.Request[v1.DisableInviteRequest]) (*connect.Response[v1.DisableInviteResponse], error)
 	// JoinRhythm adds the caller to a shared rhythm through an active invite,
 	// optionally linking one of their personal rhythms with the same unit.
-	// Joining a rhythm the caller is already in returns it unchanged.
+	// Joining a rhythm the caller is already in returns it unchanged. A
+	// rhythm with 5 current members, or a caller already in 50 active
+	// rhythms, returns RESOURCE_EXHAUSTED (proposed limits, see open
+	// questions in docs/contracts.md).
 	JoinRhythm(context.Context, *connect.Request[v1.JoinRhythmRequest]) (*connect.Response[v1.JoinRhythmResponse], error)
 	// LeaveRhythm removes the caller from a shared rhythm. If the caller is
 	// the starter, the tempo opens. If the caller is the last member, the
@@ -105,6 +119,14 @@ type RhythmServiceClient interface {
 	// tempo is open. When two members tap at once, exactly one wins; the other
 	// gets FAILED_PRECONDITION.
 	TakeOverTempo(context.Context, *connect.Request[v1.TakeOverTempoRequest]) (*connect.Response[v1.TakeOverTempoResponse], error)
+	// EndRhythm ends a Keep going shared rhythm (no ends_on). Only the
+	// current starter (the tempo holder) can call it, so nobody can while the
+	// tempo is open. It sets tempo.ends_on to the group's current day
+	// (publishing TempoChanged), so the rhythm ends the normal way when that
+	// day closes at the last member's local midnight: RhythmEnded (reason
+	// ENDED_BY_STARTER), then the recap and Start the next one. A dated
+	// rhythm ends on its date and returns FAILED_PRECONDITION here.
+	EndRhythm(context.Context, *connect.Request[v1.EndRhythmRequest]) (*connect.Response[v1.EndRhythmResponse], error)
 }
 
 // NewRhythmServiceClient constructs a client for the momentum.rhythm.v1.RhythmService service. By
@@ -187,6 +209,12 @@ func NewRhythmServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(rhythmServiceMethods.ByName("TakeOverTempo")),
 			connect.WithClientOptions(opts...),
 		),
+		endRhythm: connect.NewClient[v1.EndRhythmRequest, v1.EndRhythmResponse](
+			httpClient,
+			baseURL+RhythmServiceEndRhythmProcedure,
+			connect.WithSchema(rhythmServiceMethods.ByName("EndRhythm")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -203,6 +231,7 @@ type rhythmServiceClient struct {
 	joinRhythm    *connect.Client[v1.JoinRhythmRequest, v1.JoinRhythmResponse]
 	leaveRhythm   *connect.Client[v1.LeaveRhythmRequest, v1.LeaveRhythmResponse]
 	takeOverTempo *connect.Client[v1.TakeOverTempoRequest, v1.TakeOverTempoResponse]
+	endRhythm     *connect.Client[v1.EndRhythmRequest, v1.EndRhythmResponse]
 }
 
 // CreateRhythm calls momentum.rhythm.v1.RhythmService.CreateRhythm.
@@ -260,19 +289,30 @@ func (c *rhythmServiceClient) TakeOverTempo(ctx context.Context, req *connect.Re
 	return c.takeOverTempo.CallUnary(ctx, req)
 }
 
+// EndRhythm calls momentum.rhythm.v1.RhythmService.EndRhythm.
+func (c *rhythmServiceClient) EndRhythm(ctx context.Context, req *connect.Request[v1.EndRhythmRequest]) (*connect.Response[v1.EndRhythmResponse], error) {
+	return c.endRhythm.CallUnary(ctx, req)
+}
+
 // RhythmServiceHandler is an implementation of the momentum.rhythm.v1.RhythmService service.
 type RhythmServiceHandler interface {
 	// CreateRhythm builds a personal or shared rhythm with its tempo. A shared
-	// rhythm makes the caller its starter.
+	// rhythm makes the caller its starter, and publishes MemberJoined for the
+	// starter right after RhythmCreated. A caller already in 50 active
+	// rhythms gets RESOURCE_EXHAUSTED.
 	CreateRhythm(context.Context, *connect.Request[v1.CreateRhythmRequest]) (*connect.Response[v1.CreateRhythmResponse], error)
-	// GetRhythm returns one rhythm the caller is or was a member of.
+	// GetRhythm returns one rhythm the caller is or was a member of. A former
+	// member of a shared rhythm can read it (for the recap), but gets no
+	// invite and no sharing choices of others.
 	GetRhythm(context.Context, *connect.Request[v1.GetRhythmRequest]) (*connect.Response[v1.GetRhythmResponse], error)
 	// ListRhythms returns the caller's rhythms, personal and shared, active and
 	// ended, for the Momentum Map and the join screen's link switch.
 	ListRhythms(context.Context, *connect.Request[v1.ListRhythmsRequest]) (*connect.Response[v1.ListRhythmsResponse], error)
 	// UpdateTempo changes a rhythm's name, icon and tempo. Anyone may change
-	// their personal rhythm; only the starter may change a shared one. New
-	// steps use the new tempo from this moment; past steps keep their sizes.
+	// their personal rhythm; only the starter may change a shared one, and
+	// nobody while its tempo is open (FAILED_PRECONDITION). A shared tempo
+	// needs a keep rule (checked here on the server). New steps use the new
+	// tempo from this moment; past steps keep their sizes.
 	UpdateTempo(context.Context, *connect.Request[v1.UpdateTempoRequest]) (*connect.Response[v1.UpdateTempoResponse], error)
 	// RemoveRhythm deletes one of the caller's personal rhythms, with its
 	// links. To leave a shared rhythm, use LeaveRhythm.
@@ -282,13 +322,19 @@ type RhythmServiceHandler interface {
 	// old one off.
 	CreateInvite(context.Context, *connect.Request[v1.CreateInviteRequest]) (*connect.Response[v1.CreateInviteResponse], error)
 	// ResolveInvite returns what an invite link leads to. Callable without a
-	// session, so a logged-out visitor sees the invite before signing in.
+	// session, so a logged-out visitor sees the invite before signing in. It
+	// returns only the public InvitePreview. It is rate limited per client IP
+	// (10 a minute, 100 a day), and unknown codes take as long as known ones,
+	// so codes cannot be found by guessing.
 	ResolveInvite(context.Context, *connect.Request[v1.ResolveInviteRequest]) (*connect.Response[v1.ResolveInviteResponse], error)
 	// DisableInvite turns an invite off. Only the starter can call it.
 	DisableInvite(context.Context, *connect.Request[v1.DisableInviteRequest]) (*connect.Response[v1.DisableInviteResponse], error)
 	// JoinRhythm adds the caller to a shared rhythm through an active invite,
 	// optionally linking one of their personal rhythms with the same unit.
-	// Joining a rhythm the caller is already in returns it unchanged.
+	// Joining a rhythm the caller is already in returns it unchanged. A
+	// rhythm with 5 current members, or a caller already in 50 active
+	// rhythms, returns RESOURCE_EXHAUSTED (proposed limits, see open
+	// questions in docs/contracts.md).
 	JoinRhythm(context.Context, *connect.Request[v1.JoinRhythmRequest]) (*connect.Response[v1.JoinRhythmResponse], error)
 	// LeaveRhythm removes the caller from a shared rhythm. If the caller is
 	// the starter, the tempo opens. If the caller is the last member, the
@@ -298,6 +344,14 @@ type RhythmServiceHandler interface {
 	// tempo is open. When two members tap at once, exactly one wins; the other
 	// gets FAILED_PRECONDITION.
 	TakeOverTempo(context.Context, *connect.Request[v1.TakeOverTempoRequest]) (*connect.Response[v1.TakeOverTempoResponse], error)
+	// EndRhythm ends a Keep going shared rhythm (no ends_on). Only the
+	// current starter (the tempo holder) can call it, so nobody can while the
+	// tempo is open. It sets tempo.ends_on to the group's current day
+	// (publishing TempoChanged), so the rhythm ends the normal way when that
+	// day closes at the last member's local midnight: RhythmEnded (reason
+	// ENDED_BY_STARTER), then the recap and Start the next one. A dated
+	// rhythm ends on its date and returns FAILED_PRECONDITION here.
+	EndRhythm(context.Context, *connect.Request[v1.EndRhythmRequest]) (*connect.Response[v1.EndRhythmResponse], error)
 }
 
 // NewRhythmServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -376,6 +430,12 @@ func NewRhythmServiceHandler(svc RhythmServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(rhythmServiceMethods.ByName("TakeOverTempo")),
 		connect.WithHandlerOptions(opts...),
 	)
+	rhythmServiceEndRhythmHandler := connect.NewUnaryHandler(
+		RhythmServiceEndRhythmProcedure,
+		svc.EndRhythm,
+		connect.WithSchema(rhythmServiceMethods.ByName("EndRhythm")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/momentum.rhythm.v1.RhythmService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case RhythmServiceCreateRhythmProcedure:
@@ -400,6 +460,8 @@ func NewRhythmServiceHandler(svc RhythmServiceHandler, opts ...connect.HandlerOp
 			rhythmServiceLeaveRhythmHandler.ServeHTTP(w, r)
 		case RhythmServiceTakeOverTempoProcedure:
 			rhythmServiceTakeOverTempoHandler.ServeHTTP(w, r)
+		case RhythmServiceEndRhythmProcedure:
+			rhythmServiceEndRhythmHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -451,4 +513,8 @@ func (UnimplementedRhythmServiceHandler) LeaveRhythm(context.Context, *connect.R
 
 func (UnimplementedRhythmServiceHandler) TakeOverTempo(context.Context, *connect.Request[v1.TakeOverTempoRequest]) (*connect.Response[v1.TakeOverTempoResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.rhythm.v1.RhythmService.TakeOverTempo is not implemented"))
+}
+
+func (UnimplementedRhythmServiceHandler) EndRhythm(context.Context, *connect.Request[v1.EndRhythmRequest]) (*connect.Response[v1.EndRhythmResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.rhythm.v1.RhythmService.EndRhythm is not implemented"))
 }

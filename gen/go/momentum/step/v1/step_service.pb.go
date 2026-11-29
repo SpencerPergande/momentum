@@ -42,7 +42,10 @@ type TakeStepRequest struct {
 	Start StartDifficulty `protobuf:"varint,6,opt,name=start,proto3,enum=momentum.step.v1.StartDifficulty" json:"start,omitempty"`
 	// Picks tapped, from the tempo's picks.
 	Picks []string `protobuf:"bytes,7,rep,name=picks,proto3" json:"picks,omitempty"`
-	// UUID of a voice note recorded on the sheet, or empty.
+	// UUID of a voice note recorded on the sheet, or empty. The note may not
+	// be transcribed yet. step attaches its text only when
+	// VoiceNoteTranscribed arrives with the caller's user_id, so a note that
+	// belongs to someone else is never shown on this step.
 	VoiceNoteId   string `protobuf:"bytes,8,opt,name=voice_note_id,json=voiceNoteId,proto3" json:"voice_note_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -226,6 +229,7 @@ type UpdateStepRequest struct {
 	// Picks tapped. The whole new list.
 	Picks []string `protobuf:"bytes,6,rep,name=picks,proto3" json:"picks,omitempty"`
 	// UUID of the step's voice note, or empty to remove it from the step.
+	// Checked against the owner as in TakeStepRequest.
 	VoiceNoteId   string `protobuf:"bytes,7,opt,name=voice_note_id,json=voiceNoteId,proto3" json:"voice_note_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -840,14 +844,16 @@ var File_momentum_step_v1_step_service_proto protoreflect.FileDescriptor
 
 const file_momentum_step_v1_step_service_proto_rawDesc = "" +
 	"\n" +
-	"#momentum/step/v1/step_service.proto\x12\x10momentum.step.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1bmomentum/step/v1/step.proto\"\xc6\x03\n" +
+	"#momentum/step/v1/step_service.proto\x12\x10momentum.step.v1\x1a\x1bbuf/validate/validate.proto\x1a\x16google/type/date.proto\x1a\x1bmomentum/step/v1/step.proto\"\x8f\x06\n" +
 	"\x0fTakeStepRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
-	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x128\n" +
+	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\x121\n" +
-	"\x06amount\x18\x04 \x01(\x01B\x17\xbaH\x14\x12\x12\x19\x00\x00\x00\x00\x00j\xf8@!\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x06amount\x12I\n" +
+	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\x123\n" +
+	"\x06amount\x18\x04 \x01(\x01B\x19\xbaH\x16\x12\x14@\x01\x19\x00\x00\x00\x00\x00j\xf8@!\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x06amount\x12I\n" +
 	"\vchosen_size\x18\x05 \x01(\x0e2\x1a.momentum.step.v1.StepSizeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x00R\n" +
 	"chosenSize\x12A\n" +
@@ -856,12 +862,12 @@ const file_momentum_step_v1_step_service_proto_rawDesc = "" +
 	"\rvoice_note_id\x18\b \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\vvoiceNoteIdB\r\n" +
 	"\x04size\x12\x05\xbaH\x02\b\x01\">\n" +
 	"\x10TakeStepResponse\x12*\n" +
-	"\x04step\x18\x01 \x01(\v2\x16.momentum.step.v1.StepR\x04step\"\x8a\x03\n" +
+	"\x04step\x18\x01 \x01(\v2\x16.momentum.step.v1.StepR\x04step\"\x8c\x03\n" +
 	"\x11UpdateStepRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12!\n" +
-	"\astep_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06stepId\x121\n" +
-	"\x06amount\x18\x03 \x01(\x01B\x17\xbaH\x14\x12\x12\x19\x00\x00\x00\x00\x00j\xf8@!\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x06amount\x12I\n" +
+	"\astep_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06stepId\x123\n" +
+	"\x06amount\x18\x03 \x01(\x01B\x19\xbaH\x16\x12\x14@\x01\x19\x00\x00\x00\x00\x00j\xf8@!\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x06amount\x12I\n" +
 	"\vchosen_size\x18\x04 \x01(\x0e2\x1a.momentum.step.v1.StepSizeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x00R\n" +
 	"chosenSize\x12A\n" +
@@ -875,13 +881,17 @@ const file_momentum_step_v1_step_service_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12!\n" +
 	"\astep_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x06stepId\"\x14\n" +
-	"\x12RemoveStepResponse\"\x8a\x04\n" +
+	"\x12RemoveStepResponse\"\x98\t\n" +
 	"\x10ListStepsRequest\x12%\n" +
 	"\trhythm_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12$\n" +
-	"\auser_id\x18\x02 \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\x06userId\x128\n" +
+	"\auser_id\x18\x02 \x01(\tB\v\xbaH\b\xd8\x01\x01r\x03\xb0\x01\x01R\x06userId\x12\xfe\x02\n" +
 	"\n" +
-	"start_date\x18\x03 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tstartDate\x124\n" +
-	"\bend_date\x18\x04 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\aendDate\x12'\n" +
+	"start_date\x18\x03 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tstartDate\x12\xfa\x02\n" +
+	"\bend_date\x18\x04 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\aendDate\x12'\n" +
 	"\tpage_size\x18\x05 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xc8\x01(\x00R\bpageSize\x12'\n" +
 	"\n" +
@@ -889,22 +899,26 @@ const file_momentum_step_v1_step_service_proto_rawDesc = "" +
 	"\x15list_steps.date_order\x12%start_date must not be after end_date\x1a\x9e\x01this.start_date.year * 10000 + this.start_date.month * 100 + this.start_date.day <= this.end_date.year * 10000 + this.end_date.month * 100 + this.end_date.day\"i\n" +
 	"\x11ListStepsResponse\x12,\n" +
 	"\x05steps\x18\x01 \x03(\v2\x16.momentum.step.v1.StepR\x05steps\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9e\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe5\x03\n" +
 	"\x12TakeRestDayRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
-	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x128\n" +
+	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\"\x83\x01\n" +
+	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\"\x83\x01\n" +
 	"\x13TakeRestDayResponse\x124\n" +
 	"\brest_day\x18\x01 \x01(\v2\x19.momentum.step.v1.RestDayR\arestDay\x126\n" +
-	"\x18rest_days_left_this_week\x18\x02 \x01(\x05R\x14restDaysLeftThisWeek\"\xa0\x01\n" +
+	"\x18rest_days_left_this_week\x18\x02 \x01(\x05R\x14restDaysLeftThisWeek\"\xe7\x03\n" +
 	"\x14CancelRestDayRequest\x12'\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\trequestId\x12%\n" +
-	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x128\n" +
+	"\trhythm_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\brhythmId\x12\xfe\x02\n" +
 	"\n" +
-	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\x06\xbaH\x03\xc8\x01\x01R\tlocalDate\"\x17\n" +
+	"local_date\x18\x03 \x01(\v2\x11.google.type.DateB\xcb\x02\xbaH\xc7\x02\xba\x01\xc0\x02\n" +
+	"\n" +
+	"date.valid\x123must be a real calendar date from year 2000 to 9999\x1a\xfc\x01this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]\xc8\x01\x01R\tlocalDate\"\x17\n" +
 	"\x15CancelRestDayResponse2\xab\x04\n" +
 	"\vStepService\x12Q\n" +
 	"\bTakeStep\x12!.momentum.step.v1.TakeStepRequest\x1a\".momentum.step.v1.TakeStepResponse\x12W\n" +

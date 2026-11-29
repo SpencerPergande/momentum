@@ -125,10 +125,22 @@ export const AdvanceTimeResponseSchema: GenMessage<AdvanceTimeResponse> = /*@__P
 
 /**
  * ClockService moves "now" forward in dev, so end-to-end tests can trigger
- * day close, streaks, missed days and a rhythm's end date. It is test-only:
- * it is registered only when MOMENTUM_DEV_CLOCK=1, which only the dev
- * overlay sets, and it backs the fake clock in pkg/clock. It has no
- * workflow in the spec.
+ * day close, streaks, missed days and a rhythm's end date. It is test-only
+ * and has no workflow in the spec.
+ *
+ * One fake time reaches all seven services through one NATS KV bucket,
+ * "dev-clock", key "now" (RFC 3339). The identity service registers
+ * ClockService and is the only writer. With MOMENTUM_DEV_CLOCK=1, which
+ * only the dev overlay sets, every service uses a pkg/clock implementation
+ * that watches the key, so all services see a change within milliseconds.
+ * Schedulers (momentum's day close, rhythm's end check, notify's
+ * reminders) also run immediately on each change, so a test that advances time
+ * does not wait 15 minutes. Without the flag, services use the real clock
+ * and never read the bucket. With MOMENTUM_ENV=prod, a service refuses to
+ * start if any MOMENTUM_DEV_* flag is set.
+ *
+ * End-to-end tests know day close has finished by polling
+ * MomentumService.GetMomentumMap, or by waiting for momentum.DayClosed.
  *
  * @generated from service momentum.dev.v1.ClockService
  */

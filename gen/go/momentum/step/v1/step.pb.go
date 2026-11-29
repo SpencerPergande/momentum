@@ -23,12 +23,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StepSize is how far a step went, under a rhythm's tempo.
+// StepSize is how far a step went, under a rhythm's tempo. With a unit:
+// Light is any amount above 0 and below tempo.steady_amount, Steady is from
+// steady_amount up to below strong_amount, Strong is from strong_amount up.
+// tempo.light_amount is only the typical Light amount, not a bound. Without
+// a unit the person picks the size.
 type StepSize int32
 
 const (
 	StepSize_STEP_SIZE_UNSPECIFIED StepSize = 0
-	// Light: below Steady.
+	// Light: below the small step.
 	StepSize_STEP_SIZE_LIGHT StepSize = 1
 	// Steady: at least the small step. Selected by default on the sheet.
 	StepSize_STEP_SIZE_STEADY StepSize = 2
@@ -144,7 +148,11 @@ type Step struct {
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// UUID of the person who took it.
 	UserId string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// UUID of the rhythm it was taken in.
+	// UUID of the rhythm the reader sees the step in. For its owner: the
+	// rhythm it was taken in; if that personal rhythm was removed, the shared
+	// rhythm it still counts in (a step left with no rhythm is deleted with
+	// the rhythm). For any other reader: always the shared rhythm they are
+	// both in. A person's personal rhythm IDs are never shown to others.
 	RhythmId string `protobuf:"bytes,3,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
 	// The person's local day it counts for.
 	LocalDate *date.Date `protobuf:"bytes,4,opt,name=local_date,json=localDate,proto3" json:"local_date,omitempty"`
@@ -160,11 +168,12 @@ type Step struct {
 	// Picks the person tapped. Shown to other members only if their
 	// membership shares picks; otherwise left empty in what they receive.
 	Picks []string `protobuf:"bytes,9,rep,name=picks,proto3" json:"picks,omitempty"`
-	// The voice note on this step, if any. Shown to other members only if
-	// their membership shares voice notes.
+	// The voice note on this step, if any. Other members get only its text,
+	// and only if the owner's membership shares voice notes.
 	VoiceNote *StepVoiceNote `protobuf:"bytes,10,opt,name=voice_note,json=voiceNote,proto3" json:"voice_note,omitempty"`
 	// How the step grades in each rhythm it counts in. A linked step has two
-	// or more; a reader sees only the rhythms they are a member of.
+	// or more. The owner sees all of them; any other reader sees only the
+	// count for the shared rhythm they are both in.
 	Counts        []*StepCount `protobuf:"bytes,11,rep,name=counts,proto3" json:"counts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -279,15 +288,18 @@ func (x *Step) GetCounts() []*StepCount {
 
 // StepVoiceNote is the part of a voice note that a step shows on its card.
 // The voice service owns the note; the step service keeps this copy from
-// VoiceNoteTranscribed.
+// VoiceNoteTranscribed. step attaches the text only when the event's
+// user_id equals the step's user_id, so a step can never show someone
+// else's note; a note ID that never matches stays without text.
 type StepVoiceNote struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UUID of the voice note in the voice service.
 	VoiceNoteId string `protobuf:"bytes,1,opt,name=voice_note_id,json=voiceNoteId,proto3" json:"voice_note_id,omitempty"`
 	// The note's text. Empty until it is transcribed.
 	Transcript string `protobuf:"bytes,2,opt,name=transcript,proto3" json:"transcript,omitempty"`
-	// Whether the audio was kept, so the card can offer play. Play fetches a
-	// URL from VoiceService.GetVoiceNote (owner only).
+	// Whether the audio was kept, so the card can offer play. Set only for
+	// the owner: play fetches a URL from VoiceService.GetVoiceNote, which is
+	// owner-only. Audio is never shared.
 	AudioKept     bool `protobuf:"varint,3,opt,name=audio_kept,json=audioKept,proto3" json:"audio_kept,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -354,9 +366,12 @@ type StepCount struct {
 	// Whether the step meets a shared rhythm's keep rule. Always true for a
 	// personal rhythm.
 	KeepsRhythm bool `protobuf:"varint,3,opt,name=keeps_rhythm,json=keepsRhythm,proto3" json:"keeps_rhythm,omitempty"`
-	// Today's gain so far in that rhythm, unrounded, as the momentum formula
-	// defines it: 2 * m(c) * v(a), with a = day_amount. The app shows it
-	// rounded and never below +1.
+	// The day's gain so far in that rhythm, unrounded: 2 * m(c) * v(a), with
+	// a = day_amount. step computes it with the shared Go package
+	// pkg/momentumcalc (the one formula, also used by momentum's day close),
+	// deriving the chain c from its own steps and rest days, so it never
+	// waits for momentum's day close. The app shows it rounded and never
+	// below +1.
 	MomentumGain float64 `protobuf:"fixed64,4,opt,name=momentum_gain,json=momentumGain,proto3" json:"momentum_gain,omitempty"`
 	// The day's total amount in that rhythm after this step, in that rhythm's
 	// unit. 0 for a rhythm without a unit: there the day's largest size sets

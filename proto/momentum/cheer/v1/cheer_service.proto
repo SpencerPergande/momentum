@@ -37,7 +37,14 @@ message SendHeartRequest {
   // UUID of the member who gets the heart.
   string to_user_id = 3 [(buf.validate.field).string.uuid = true];
   // Today, in the caller's time zone.
-  google.type.Date local_date = 4 [(buf.validate.field).required = true];
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
 }
 
 message SendHeartResponse {
@@ -53,7 +60,14 @@ message RemoveHeartRequest {
   // UUID of the member who got the heart.
   string to_user_id = 3 [(buf.validate.field).string.uuid = true];
   // The local day the heart was sent on.
-  google.type.Date local_date = 4 [(buf.validate.field).required = true];
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
 }
 
 message RemoveHeartResponse {}
@@ -66,7 +80,14 @@ message SendNudgeRequest {
   // UUID of the member who gets the nudge.
   string to_user_id = 3 [(buf.validate.field).string.uuid = true];
   // Today, in the caller's time zone.
-  google.type.Date local_date = 4 [(buf.validate.field).required = true];
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
 }
 
 message SendNudgeResponse {
@@ -78,7 +99,14 @@ message ListCheersRequest {
   // UUID of the shared rhythm.
   string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
   // The local day, usually today.
-  google.type.Date local_date = 2 [(buf.validate.field).required = true];
+  google.type.Date local_date = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
   // Most cheers to return. 0 means the server default (100).
   int32 page_size = 3 [(buf.validate.field).int32 = {
     gte: 0

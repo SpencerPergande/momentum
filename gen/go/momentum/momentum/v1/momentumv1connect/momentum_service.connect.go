@@ -51,7 +51,10 @@ const (
 type MomentumServiceClient interface {
 	// GetMomentumMap returns the home screen's scores: the overall score and
 	// one tile per rhythm the caller is in. Names, icons and order come from
-	// RhythmService.ListRhythms.
+	// RhythmService.ListRhythms. Not paged: the map shows every rhythm at
+	// once, and a person is in at most 50 active rhythms (rhythm refuses
+	// CreateRhythm and JoinRhythm beyond that), so the response stays under
+	// about 100 KB. Ended rhythms are left out after their recap is read.
 	GetMomentumMap(context.Context, *connect.Request[v1.GetMomentumMapRequest]) (*connect.Response[v1.GetMomentumMapResponse], error)
 	// GetRhythmDetail returns the caller's score in one rhythm and the step
 	// sheet's preview gains.
@@ -137,7 +140,10 @@ func (c *momentumServiceClient) GetRecap(ctx context.Context, req *connect.Reque
 type MomentumServiceHandler interface {
 	// GetMomentumMap returns the home screen's scores: the overall score and
 	// one tile per rhythm the caller is in. Names, icons and order come from
-	// RhythmService.ListRhythms.
+	// RhythmService.ListRhythms. Not paged: the map shows every rhythm at
+	// once, and a person is in at most 50 active rhythms (rhythm refuses
+	// CreateRhythm and JoinRhythm beyond that), so the response stays under
+	// about 100 KB. Ended rhythms are left out after their recap is read.
 	GetMomentumMap(context.Context, *connect.Request[v1.GetMomentumMapRequest]) (*connect.Response[v1.GetMomentumMapResponse], error)
 	// GetRhythmDetail returns the caller's score in one rhythm and the step
 	// sheet's preview gains.

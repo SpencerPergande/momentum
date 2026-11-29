@@ -10,7 +10,7 @@ import "momentum/voice/v1/voice_note.proto";
 // workflow 4, privacy rules). The browser records, uploads the audio
 // straight to object storage, and polls until the text is ready.
 service VoiceService {
-  // StartVoiceNote creates a note and returns a 5-minute upload URL for
+  // StartVoiceNote creates a note and returns a 5-minute presigned POST for
   // its audio.
   rpc StartVoiceNote(StartVoiceNoteRequest) returns (StartVoiceNoteResponse);
 
@@ -18,7 +18,9 @@ service VoiceService {
   rpc CompleteVoiceNote(CompleteVoiceNoteRequest) returns (CompleteVoiceNoteResponse);
 
   // GetVoiceNote returns one of the caller's notes. The sheet polls it until
-  // status is READY, usually 2 to 4 seconds for a 15-second note.
+  // status is READY, usually 2 to 4 seconds for a 15-second note. Owner
+  // only: other members never get a note's audio, and get its text only
+  // through StepService.ListSteps when the owner shares voice notes.
   rpc GetVoiceNote(GetVoiceNoteRequest) returns (GetVoiceNoteResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
@@ -40,13 +42,25 @@ message StartVoiceNoteRequest {
   }];
 }
 
+// The upload is an S3 presigned POST. Its policy fixes the object key, the
+// request's content type, and a content-length range of 1 byte to 4 MB
+// (2 minutes of Opus is about 0.5 MB; of AAC in MP4 about 2 MB), and it
+// expires after 5 minutes. The worker refuses audio longer than 125
+// seconds (status FAILED), whatever CompleteVoiceNote says.
 message StartVoiceNoteResponse {
   // The new note, in status RECORDING.
   VoiceNote voice_note = 1;
-  // URL to PUT the audio to, with the request's content type.
+  // URL to POST the multipart form to.
   string upload_url = 2;
-  // When upload_url stops working.
+  // When the upload policy expires (5 minutes).
   google.protobuf.Timestamp upload_expires_at = 3;
+  // Form fields to send before the file field, exactly as given: key,
+  // Content-Type, policy and signature fields.
+  map<string, string> upload_fields = 4;
+  // Largest upload the policy accepts, in bytes (4194304).
+  int64 max_upload_bytes = 5;
+  // Longest recording the app should allow, in seconds (120).
+  int32 max_duration_s = 6;
 }
 
 message CompleteVoiceNoteRequest {

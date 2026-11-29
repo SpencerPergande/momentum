@@ -126,11 +126,12 @@ type RhythmScore struct {
 	LargestSizeToday v1.StepSize `protobuf:"varint,8,opt,name=largest_size_today,json=largestSizeToday,proto3,enum=momentum.step.v1.StepSize" json:"largest_size_today,omitempty"`
 	// True when today is a rest day, tapped or scheduled.
 	RestDayToday bool `protobuf:"varint,9,opt,name=rest_day_today,json=restDayToday,proto3" json:"rest_day_today,omitempty"`
-	// Rest days still allowed this week (weeks start on Monday). 0 hides
-	// "Take a planned rest day instead".
+	// Rest days still allowed this ISO week (Monday to Sunday, in the
+	// person's local days). 0 hides "Take a planned rest day instead".
 	RestDaysLeftThisWeek int32 `protobuf:"varint,10,opt,name=rest_days_left_this_week,json=restDaysLeftThisWeek,proto3" json:"rest_days_left_this_week,omitempty"`
 	// The last 35 local days, oldest first, ending today. The week view shows
-	// the last 7.
+	// this ISO week: the squares from Monday to today, and the client draws
+	// the rest of the week as days still to come.
 	Squares       []*Square `protobuf:"bytes,11,rep,name=squares,proto3" json:"squares,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -393,23 +394,38 @@ func (x *StepPreview) GetStrongGain() float64 {
 
 // GroupToday is a shared rhythm's state today: the group cards and the
 // Today list on its page, and the full-width tile on the map.
+//
+// The group day (decided 2026-11-28): each member's step counts on that
+// member's own local day. The group day for a date D is every member's own
+// day D; it closes when the last current member's local midnight after D
+// passes. Until then, a member whose own D has ended but who missed it
+// counts as not kept, and members still in D can still keep it.
 type GroupToday struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UUID of the shared rhythm.
 	RhythmId string `protobuf:"bytes,1,opt,name=rhythm_id,json=rhythmId,proto3" json:"rhythm_id,omitempty"`
 	// Average momentum of current members.
 	GroupMomentum float64 `protobuf:"fixed64,2,opt,name=group_momentum,json=groupMomentum,proto3" json:"group_momentum,omitempty"`
-	// Days in a row on which every current member kept the rhythm ("Everyone
-	// kept it 23 days in a row").
+	// Closed group days in a row on which every current member kept the
+	// rhythm ("Everyone kept it 23 days in a row"). The open group day is
+	// added once every member has kept it.
 	GroupStreak int32 `protobuf:"varint,3,opt,name=group_streak,json=groupStreak,proto3" json:"group_streak,omitempty"`
-	// Current members who kept the rhythm today ("3 of 5 kept the rhythm today").
+	// Current members who kept the rhythm on group_day ("3 of 5 kept the
+	// rhythm today").
 	KeptTodayCount int32 `protobuf:"varint,4,opt,name=kept_today_count,json=keptTodayCount,proto3" json:"kept_today_count,omitempty"`
 	// Current members.
 	MemberCount int32 `protobuf:"varint,5,opt,name=member_count,json=memberCount,proto3" json:"member_count,omitempty"`
 	// One row per current member, starter first.
-	Members       []*MemberToday `protobuf:"bytes,6,rep,name=members,proto3" json:"members,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Members []*MemberToday `protobuf:"bytes,6,rep,name=members,proto3" json:"members,omitempty"`
+	// The group day these counts refer to: the earliest current local date
+	// among current members, so it stays open until the last member's
+	// midnight passes.
+	GroupDay *date.Date `protobuf:"bytes,7,opt,name=group_day,json=groupDay,proto3" json:"group_day,omitempty"`
+	// True once every current member's own group_day has ended. Until then
+	// kept_today_count can still rise.
+	GroupDayClosed bool `protobuf:"varint,8,opt,name=group_day_closed,json=groupDayClosed,proto3" json:"group_day_closed,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GroupToday) Reset() {
@@ -484,8 +500,24 @@ func (x *GroupToday) GetMembers() []*MemberToday {
 	return nil
 }
 
-// MemberToday is one member's row in a shared rhythm. Squares, sizes,
-// amounts, momentum and streak in the rhythm are always shared.
+func (x *GroupToday) GetGroupDay() *date.Date {
+	if x != nil {
+		return x.GroupDay
+	}
+	return nil
+}
+
+func (x *GroupToday) GetGroupDayClosed() bool {
+	if x != nil {
+		return x.GroupDayClosed
+	}
+	return false
+}
+
+// MemberToday is one member's row in a shared rhythm, for the group day.
+// "Today" here is the member's own local day with the group day's date.
+// Squares, sizes, amounts, momentum and streak in the rhythm are always
+// shared.
 type MemberToday struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// UUID of the member.
@@ -638,7 +670,7 @@ const file_momentum_momentum_v1_day_score_proto_rawDesc = "" +
 	"\vsteady_gain\x18\x05 \x01(\x01R\n" +
 	"steadyGain\x12\x1f\n" +
 	"\vstrong_gain\x18\x06 \x01(\x01R\n" +
-	"strongGain\"\xfd\x01\n" +
+	"strongGain\"\xd7\x02\n" +
 	"\n" +
 	"GroupToday\x12\x1b\n" +
 	"\trhythm_id\x18\x01 \x01(\tR\brhythmId\x12%\n" +
@@ -646,7 +678,9 @@ const file_momentum_momentum_v1_day_score_proto_rawDesc = "" +
 	"\fgroup_streak\x18\x03 \x01(\x05R\vgroupStreak\x12(\n" +
 	"\x10kept_today_count\x18\x04 \x01(\x05R\x0ekeptTodayCount\x12!\n" +
 	"\fmember_count\x18\x05 \x01(\x05R\vmemberCount\x12;\n" +
-	"\amembers\x18\x06 \x03(\v2!.momentum.momentum.v1.MemberTodayR\amembers\"\xe5\x02\n" +
+	"\amembers\x18\x06 \x03(\v2!.momentum.momentum.v1.MemberTodayR\amembers\x12.\n" +
+	"\tgroup_day\x18\a \x01(\v2\x11.google.type.DateR\bgroupDay\x12(\n" +
+	"\x10group_day_closed\x18\b \x01(\bR\x0egroupDayClosed\"\xe5\x02\n" +
 	"\vMemberToday\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1a\n" +
 	"\bmomentum\x18\x02 \x01(\x01R\bmomentum\x12\x16\n" +
@@ -699,13 +733,14 @@ var file_momentum_momentum_v1_day_score_proto_depIdxs = []int32{
 	7, // 2: momentum.momentum.v1.Square.local_date:type_name -> google.type.Date
 	0, // 3: momentum.momentum.v1.Square.kind:type_name -> momentum.momentum.v1.SquareKind
 	5, // 4: momentum.momentum.v1.GroupToday.members:type_name -> momentum.momentum.v1.MemberToday
-	6, // 5: momentum.momentum.v1.MemberToday.largest_size_today:type_name -> momentum.step.v1.StepSize
-	2, // 6: momentum.momentum.v1.MemberToday.squares:type_name -> momentum.momentum.v1.Square
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	7, // 5: momentum.momentum.v1.GroupToday.group_day:type_name -> google.type.Date
+	6, // 6: momentum.momentum.v1.MemberToday.largest_size_today:type_name -> momentum.step.v1.StepSize
+	2, // 7: momentum.momentum.v1.MemberToday.squares:type_name -> momentum.momentum.v1.Square
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_momentum_momentum_v1_day_score_proto_init() }

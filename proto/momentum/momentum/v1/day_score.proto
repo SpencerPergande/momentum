@@ -40,11 +40,12 @@ message RhythmScore {
   .momentum.step.v1.StepSize largest_size_today = 8;
   // True when today is a rest day, tapped or scheduled.
   bool rest_day_today = 9;
-  // Rest days still allowed this week (weeks start on Monday). 0 hides
-  // "Take a planned rest day instead".
+  // Rest days still allowed this ISO week (Monday to Sunday, in the
+  // person's local days). 0 hides "Take a planned rest day instead".
   int32 rest_days_left_this_week = 10;
   // The last 35 local days, oldest first, ending today. The week view shows
-  // the last 7.
+  // this ISO week: the squares from Monday to today, and the client draws
+  // the rest of the week as days still to come.
   repeated Square squares = 11;
 }
 
@@ -92,24 +93,41 @@ message StepPreview {
 
 // GroupToday is a shared rhythm's state today: the group cards and the
 // Today list on its page, and the full-width tile on the map.
+//
+// The group day (decided 2026-11-28): each member's step counts on that
+// member's own local day. The group day for a date D is every member's own
+// day D; it closes when the last current member's local midnight after D
+// passes. Until then, a member whose own D has ended but who missed it
+// counts as not kept, and members still in D can still keep it.
 message GroupToday {
   // UUID of the shared rhythm.
   string rhythm_id = 1;
   // Average momentum of current members.
   double group_momentum = 2;
-  // Days in a row on which every current member kept the rhythm ("Everyone
-  // kept it 23 days in a row").
+  // Closed group days in a row on which every current member kept the
+  // rhythm ("Everyone kept it 23 days in a row"). The open group day is
+  // added once every member has kept it.
   int32 group_streak = 3;
-  // Current members who kept the rhythm today ("3 of 5 kept the rhythm today").
+  // Current members who kept the rhythm on group_day ("3 of 5 kept the
+  // rhythm today").
   int32 kept_today_count = 4;
   // Current members.
   int32 member_count = 5;
   // One row per current member, starter first.
   repeated MemberToday members = 6;
+  // The group day these counts refer to: the earliest current local date
+  // among current members, so it stays open until the last member's
+  // midnight passes.
+  google.type.Date group_day = 7;
+  // True once every current member's own group_day has ended. Until then
+  // kept_today_count can still rise.
+  bool group_day_closed = 8;
 }
 
-// MemberToday is one member's row in a shared rhythm. Squares, sizes,
-// amounts, momentum and streak in the rhythm are always shared.
+// MemberToday is one member's row in a shared rhythm, for the group day.
+// "Today" here is the member's own local day with the group day's date.
+// Squares, sizes, amounts, momentum and streak in the rhythm are always
+// shared.
 message MemberToday {
   // UUID of the member.
   string user_id = 1;

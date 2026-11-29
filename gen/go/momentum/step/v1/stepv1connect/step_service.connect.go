@@ -51,23 +51,33 @@ const (
 // StepServiceClient is a client for the momentum.step.v1.StepService service.
 type StepServiceClient interface {
 	// TakeStep records one step and grades it in every rhythm it counts in.
-	// local_date must be today in the account's time zone. A step on a day
-	// with a rest day replaces the rest day ("take a step instead"). A
-	// rhythm that has ended refuses steps with FAILED_PRECONDITION.
+	// Strict midnight (decided 2026-11-28): a step counts for the local
+	// calendar day it is taken on, with no grace period. local_date must equal
+	// the server's "today" in the account's time zone, or the call fails with
+	// FAILED_PRECONDITION (for example a sheet left open past midnight); steps
+	// for past days are not supported. A step on a day with a rest day
+	// replaces the rest day ("take a step instead"). A rhythm that has ended
+	// refuses steps with FAILED_PRECONDITION.
 	TakeStep(context.Context, *connect.Request[v1.TakeStepRequest]) (*connect.Response[v1.TakeStepResponse], error)
 	// UpdateStep changes a step's answers (Edit this step) and regrades it
-	// under the tempo that was in force when it was taken.
+	// under the tempo that was in force when it was taken. The spec offers
+	// Edit only from Today's steps, so only steps of the caller's current
+	// local day can change; older ones fail with FAILED_PRECONDITION.
 	UpdateStep(context.Context, *connect.Request[v1.UpdateStepRequest]) (*connect.Response[v1.UpdateStepResponse], error)
-	// RemoveStep deletes a step and its counts (Undo, Remove this step).
+	// RemoveStep deletes a step and its counts (Undo, Remove this step). Like
+	// UpdateStep, only for steps of the caller's current local day.
 	RemoveStep(context.Context, *connect.Request[v1.RemoveStepRequest]) (*connect.Response[v1.RemoveStepResponse], error)
 	// ListSteps returns steps in one rhythm over a range of local days, for
 	// Today's steps and a member's steps on a shared rhythm's page. Another
 	// member's steps come filtered by their sharing choices, without start
-	// difficulty.
+	// difficulty. Reading another member's steps needs rhythm_id to be a
+	// shared rhythm both are in (current or former members); a personal
+	// rhythm is readable only by its owner. Otherwise PERMISSION_DENIED.
 	ListSteps(context.Context, *connect.Request[v1.ListStepsRequest]) (*connect.Response[v1.ListStepsResponse], error)
 	// TakeRestDay plans today as a rest day in one rhythm. Refused with
 	// FAILED_PRECONDITION when the day already has a step, the tempo allows no
-	// rest days, or this week's allowance is used up. Weeks start on Monday.
+	// rest days, or this week's allowance is used up. Weeks are ISO weeks,
+	// Monday to Sunday, in the person's local days.
 	TakeRestDay(context.Context, *connect.Request[v1.TakeRestDayRequest]) (*connect.Response[v1.TakeRestDayResponse], error)
 	// CancelRestDay removes a rest day taken with a tap (Undo). Scheduled
 	// rest days have no record to cancel; taking a step overrides them.
@@ -168,23 +178,33 @@ func (c *stepServiceClient) CancelRestDay(ctx context.Context, req *connect.Requ
 // StepServiceHandler is an implementation of the momentum.step.v1.StepService service.
 type StepServiceHandler interface {
 	// TakeStep records one step and grades it in every rhythm it counts in.
-	// local_date must be today in the account's time zone. A step on a day
-	// with a rest day replaces the rest day ("take a step instead"). A
-	// rhythm that has ended refuses steps with FAILED_PRECONDITION.
+	// Strict midnight (decided 2026-11-28): a step counts for the local
+	// calendar day it is taken on, with no grace period. local_date must equal
+	// the server's "today" in the account's time zone, or the call fails with
+	// FAILED_PRECONDITION (for example a sheet left open past midnight); steps
+	// for past days are not supported. A step on a day with a rest day
+	// replaces the rest day ("take a step instead"). A rhythm that has ended
+	// refuses steps with FAILED_PRECONDITION.
 	TakeStep(context.Context, *connect.Request[v1.TakeStepRequest]) (*connect.Response[v1.TakeStepResponse], error)
 	// UpdateStep changes a step's answers (Edit this step) and regrades it
-	// under the tempo that was in force when it was taken.
+	// under the tempo that was in force when it was taken. The spec offers
+	// Edit only from Today's steps, so only steps of the caller's current
+	// local day can change; older ones fail with FAILED_PRECONDITION.
 	UpdateStep(context.Context, *connect.Request[v1.UpdateStepRequest]) (*connect.Response[v1.UpdateStepResponse], error)
-	// RemoveStep deletes a step and its counts (Undo, Remove this step).
+	// RemoveStep deletes a step and its counts (Undo, Remove this step). Like
+	// UpdateStep, only for steps of the caller's current local day.
 	RemoveStep(context.Context, *connect.Request[v1.RemoveStepRequest]) (*connect.Response[v1.RemoveStepResponse], error)
 	// ListSteps returns steps in one rhythm over a range of local days, for
 	// Today's steps and a member's steps on a shared rhythm's page. Another
 	// member's steps come filtered by their sharing choices, without start
-	// difficulty.
+	// difficulty. Reading another member's steps needs rhythm_id to be a
+	// shared rhythm both are in (current or former members); a personal
+	// rhythm is readable only by its owner. Otherwise PERMISSION_DENIED.
 	ListSteps(context.Context, *connect.Request[v1.ListStepsRequest]) (*connect.Response[v1.ListStepsResponse], error)
 	// TakeRestDay plans today as a rest day in one rhythm. Refused with
 	// FAILED_PRECONDITION when the day already has a step, the tempo allows no
-	// rest days, or this week's allowance is used up. Weeks start on Monday.
+	// rest days, or this week's allowance is used up. Weeks are ISO weeks,
+	// Monday to Sunday, in the person's local days.
 	TakeRestDay(context.Context, *connect.Request[v1.TakeRestDayRequest]) (*connect.Response[v1.TakeRestDayResponse], error)
 	// CancelRestDay removes a rest day taken with a tap (Undo). Scheduled
 	// rest days have no record to cancel; taking a step overrides them.

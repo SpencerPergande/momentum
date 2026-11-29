@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/identity/v1/identity_service.proto.
  */
 export const file_momentum_identity_v1_identity_service: GenFile = /*@__PURE__*/
-  fileDesc("Cittb21lbnR1bS9pZGVudGl0eS92MS9pZGVudGl0eV9zZXJ2aWNlLnByb3RvEhRtb21lbnR1bS5pZGVudGl0eS52MSKQAQoXU2lnbkluV2l0aEdvb2dsZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESHAoIaWRfdG9rZW4YAiABKAlCCrpIB3IFEAEYgCASHAoLaW52aXRlX2NvZGUYAyABKAlCB7pIBHICGEASGwoIdGltZXpvbmUYBCABKAlCCbpIBnIEEAEYQCJuChhTaWduSW5XaXRoR29vZ2xlUmVzcG9uc2USKAoEdXNlchgBIAEoCzIaLm1vbWVudHVtLmlkZW50aXR5LnYxLlVzZXISEwoLaXNfbmV3X3VzZXIYAiABKAgSEwoLaW52aXRlX2NvZGUYAyABKAkilwEKEERldlNpZ25JblJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESKgoJdGVzdF91c2VyGAIgASgJQhe6SBRyEhABGCgyDF5bYS16MC05LV0rJBIbCgh0aW1lem9uZRgDIAEoCUIJukgGcgQQARhAEhwKC2ludml0ZV9jb2RlGAQgASgJQge6SARyAhhAImcKEURldlNpZ25JblJlc3BvbnNlEigKBHVzZXIYASABKAsyGi5tb21lbnR1bS5pZGVudGl0eS52MS5Vc2VyEhMKC2lzX25ld191c2VyGAIgASgIEhMKC2ludml0ZV9jb2RlGAMgASgJIhcKFVJlZnJlc2hTZXNzaW9uUmVxdWVzdCJCChZSZWZyZXNoU2Vzc2lvblJlc3BvbnNlEigKBHVzZXIYASABKAsyGi5tb21lbnR1bS5pZGVudGl0eS52MS5Vc2VyIhcKFUdldEN1cnJlbnRVc2VyUmVxdWVzdCJCChZHZXRDdXJyZW50VXNlclJlc3BvbnNlEigKBHVzZXIYASABKAsyGi5tb21lbnR1bS5pZGVudGl0eS52MS5Vc2VyIooBChRVcGRhdGVQcm9maWxlUmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABARIcCgRuYW1lGAIgASgJQgm6SAZyBBABGDJIAIgBARIgCgh0aW1lem9uZRgDIAEoCUIJukgGcgQQARhASAGIAQFCBwoFX25hbWVCCwoJX3RpbWV6b25lIkEKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZRIoCgR1c2VyGAEgASgLMhoubW9tZW50dW0uaWRlbnRpdHkudjEuVXNlciIQCg5TaWduT3V0UmVxdWVzdCIRCg9TaWduT3V0UmVzcG9uc2UiNAoURGVsZXRlQWNjb3VudFJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQEiFwoVRGVsZXRlQWNjb3VudFJlc3BvbnNlMu0FCg9JZGVudGl0eVNlcnZpY2UScQoQU2lnbkluV2l0aEdvb2dsZRItLm1vbWVudHVtLmlkZW50aXR5LnYxLlNpZ25JbldpdGhHb29nbGVSZXF1ZXN0Gi4ubW9tZW50dW0uaWRlbnRpdHkudjEuU2lnbkluV2l0aEdvb2dsZVJlc3BvbnNlElwKCURldlNpZ25JbhImLm1vbWVudHVtLmlkZW50aXR5LnYxLkRldlNpZ25JblJlcXVlc3QaJy5tb21lbnR1bS5pZGVudGl0eS52MS5EZXZTaWduSW5SZXNwb25zZRJrCg5SZWZyZXNoU2Vzc2lvbhIrLm1vbWVudHVtLmlkZW50aXR5LnYxLlJlZnJlc2hTZXNzaW9uUmVxdWVzdBosLm1vbWVudHVtLmlkZW50aXR5LnYxLlJlZnJlc2hTZXNzaW9uUmVzcG9uc2UScAoOR2V0Q3VycmVudFVzZXISKy5tb21lbnR1bS5pZGVudGl0eS52MS5HZXRDdXJyZW50VXNlclJlcXVlc3QaLC5tb21lbnR1bS5pZGVudGl0eS52MS5HZXRDdXJyZW50VXNlclJlc3BvbnNlIgOQAgESaAoNVXBkYXRlUHJvZmlsZRIqLm1vbWVudHVtLmlkZW50aXR5LnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0GisubW9tZW50dW0uaWRlbnRpdHkudjEuVXBkYXRlUHJvZmlsZVJlc3BvbnNlElYKB1NpZ25PdXQSJC5tb21lbnR1bS5pZGVudGl0eS52MS5TaWduT3V0UmVxdWVzdBolLm1vbWVudHVtLmlkZW50aXR5LnYxLlNpZ25PdXRSZXNwb25zZRJoCg1EZWxldGVBY2NvdW50EioubW9tZW50dW0uaWRlbnRpdHkudjEuRGVsZXRlQWNjb3VudFJlcXVlc3QaKy5tb21lbnR1bS5pZGVudGl0eS52MS5EZWxldGVBY2NvdW50UmVzcG9uc2VC7gEKGGNvbS5tb21lbnR1bS5pZGVudGl0eS52MUIUSWRlbnRpdHlTZXJ2aWNlUHJvdG9QAVpKZ2l0aHViLmNvbS9TcGVuY2VyUGVyZ2FuZGUvbW9tZW50dW0vZ2VuL2dvL21vbWVudHVtL2lkZW50aXR5L3YxO2lkZW50aXR5djGiAgNNSViqAhRNb21lbnR1bS5JZGVudGl0eS5WMcoCFE1vbWVudHVtXElkZW50aXR5XFYx4gIgTW9tZW50dW1cSWRlbnRpdHlcVjFcR1BCTWV0YWRhdGHqAhZNb21lbnR1bTo6SWRlbnRpdHk6OlYxYgZwcm90bzM", [file_buf_validate_validate, file_momentum_identity_v1_user]);
+  fileDesc("Cittb21lbnR1bS9pZGVudGl0eS92MS9pZGVudGl0eV9zZXJ2aWNlLnByb3RvEhRtb21lbnR1bS5pZGVudGl0eS52MSKQAQoXU2lnbkluV2l0aEdvb2dsZVJlcXVlc3QSHAoKcmVxdWVzdF9pZBgBIAEoCUIIukgFcgOwAQESHAoIaWRfdG9rZW4YAiABKAlCCrpIB3IFEAEYgCASHAoLaW52aXRlX2NvZGUYAyABKAlCB7pIBHICGEASGwoIdGltZXpvbmUYBCABKAlCCbpIBnIEEAEYQCJuChhTaWduSW5XaXRoR29vZ2xlUmVzcG9uc2USKAoEdXNlchgBIAEoCzIaLm1vbWVudHVtLmlkZW50aXR5LnYxLlVzZXISEwoLaXNfbmV3X3VzZXIYAiABKAgSEwoLaW52aXRlX2NvZGUYAyABKAkiFwoVUmVmcmVzaFNlc3Npb25SZXF1ZXN0IkIKFlJlZnJlc2hTZXNzaW9uUmVzcG9uc2USKAoEdXNlchgBIAEoCzIaLm1vbWVudHVtLmlkZW50aXR5LnYxLlVzZXIiFwoVR2V0Q3VycmVudFVzZXJSZXF1ZXN0IkIKFkdldEN1cnJlbnRVc2VyUmVzcG9uc2USKAoEdXNlchgBIAEoCzIaLm1vbWVudHVtLmlkZW50aXR5LnYxLlVzZXIiigEKFFVwZGF0ZVByb2ZpbGVSZXF1ZXN0EhwKCnJlcXVlc3RfaWQYASABKAlCCLpIBXIDsAEBEhwKBG5hbWUYAiABKAlCCbpIBnIEEAEYMkgAiAEBEiAKCHRpbWV6b25lGAMgASgJQgm6SAZyBBABGEBIAYgBAUIHCgVfbmFtZUILCglfdGltZXpvbmUiQQoVVXBkYXRlUHJvZmlsZVJlc3BvbnNlEigKBHVzZXIYASABKAsyGi5tb21lbnR1bS5pZGVudGl0eS52MS5Vc2VyIhAKDlNpZ25PdXRSZXF1ZXN0IhEKD1NpZ25PdXRSZXNwb25zZSI0ChREZWxldGVBY2NvdW50UmVxdWVzdBIcCgpyZXF1ZXN0X2lkGAEgASgJQgi6SAVyA7ABASIXChVEZWxldGVBY2NvdW50UmVzcG9uc2UyjwUKD0lkZW50aXR5U2VydmljZRJxChBTaWduSW5XaXRoR29vZ2xlEi0ubW9tZW50dW0uaWRlbnRpdHkudjEuU2lnbkluV2l0aEdvb2dsZVJlcXVlc3QaLi5tb21lbnR1bS5pZGVudGl0eS52MS5TaWduSW5XaXRoR29vZ2xlUmVzcG9uc2USawoOUmVmcmVzaFNlc3Npb24SKy5tb21lbnR1bS5pZGVudGl0eS52MS5SZWZyZXNoU2Vzc2lvblJlcXVlc3QaLC5tb21lbnR1bS5pZGVudGl0eS52MS5SZWZyZXNoU2Vzc2lvblJlc3BvbnNlEnAKDkdldEN1cnJlbnRVc2VyEisubW9tZW50dW0uaWRlbnRpdHkudjEuR2V0Q3VycmVudFVzZXJSZXF1ZXN0GiwubW9tZW50dW0uaWRlbnRpdHkudjEuR2V0Q3VycmVudFVzZXJSZXNwb25zZSIDkAIBEmgKDVVwZGF0ZVByb2ZpbGUSKi5tb21lbnR1bS5pZGVudGl0eS52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBorLm1vbWVudHVtLmlkZW50aXR5LnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZRJWCgdTaWduT3V0EiQubW9tZW50dW0uaWRlbnRpdHkudjEuU2lnbk91dFJlcXVlc3QaJS5tb21lbnR1bS5pZGVudGl0eS52MS5TaWduT3V0UmVzcG9uc2USaAoNRGVsZXRlQWNjb3VudBIqLm1vbWVudHVtLmlkZW50aXR5LnYxLkRlbGV0ZUFjY291bnRSZXF1ZXN0GisubW9tZW50dW0uaWRlbnRpdHkudjEuRGVsZXRlQWNjb3VudFJlc3BvbnNlQu4BChhjb20ubW9tZW50dW0uaWRlbnRpdHkudjFCFElkZW50aXR5U2VydmljZVByb3RvUAFaSmdpdGh1Yi5jb20vU3BlbmNlclBlcmdhbmRlL21vbWVudHVtL2dlbi9nby9tb21lbnR1bS9pZGVudGl0eS92MTtpZGVudGl0eXYxogIDTUlYqgIUTW9tZW50dW0uSWRlbnRpdHkuVjHKAhRNb21lbnR1bVxJZGVudGl0eVxWMeICIE1vbWVudHVtXElkZW50aXR5XFYxXEdQQk1ldGFkYXRh6gIWTW9tZW50dW06OklkZW50aXR5OjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_momentum_identity_v1_user]);
 
 /**
  * @generated from message momentum.identity.v1.SignInWithGoogleRequest
@@ -42,7 +42,9 @@ export type SignInWithGoogleRequest = Message<"momentum.identity.v1.SignInWithGo
   inviteCode: string;
 
   /**
-   * The phone's IANA time zone. Saved only when the account is new.
+   * The phone's IANA time zone. Saved only when the account is new. The
+   * server checks it is a known IANA zone name (time.LoadLocation) and
+   * answers INVALID_ARGUMENT otherwise.
    *
    * @generated from field: string timezone = 4;
    */
@@ -91,80 +93,6 @@ export const SignInWithGoogleResponseSchema: GenMessage<SignInWithGoogleResponse
   messageDesc(file_momentum_identity_v1_identity_service, 1);
 
 /**
- * @generated from message momentum.identity.v1.DevSignInRequest
- */
-export type DevSignInRequest = Message<"momentum.identity.v1.DevSignInRequest"> & {
-  /**
-   * Client-made key that makes retries safe.
-   *
-   * @generated from field: string request_id = 1;
-   */
-  requestId: string;
-
-  /**
-   * Name of the test user, for example "priya". The same name always signs
-   * in as the same user.
-   *
-   * @generated from field: string test_user = 2;
-   */
-  testUser: string;
-
-  /**
-   * IANA time zone for a new test user.
-   *
-   * @generated from field: string timezone = 3;
-   */
-  timezone: string;
-
-  /**
-   * Invite code to echo back, as in SignInWithGoogleRequest.
-   *
-   * @generated from field: string invite_code = 4;
-   */
-  inviteCode: string;
-};
-
-/**
- * Describes the message momentum.identity.v1.DevSignInRequest.
- * Use `create(DevSignInRequestSchema)` to create a new message.
- */
-export const DevSignInRequestSchema: GenMessage<DevSignInRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 2);
-
-/**
- * @generated from message momentum.identity.v1.DevSignInResponse
- */
-export type DevSignInResponse = Message<"momentum.identity.v1.DevSignInResponse"> & {
-  /**
-   * The signed-in test user.
-   *
-   * @generated from field: momentum.identity.v1.User user = 1;
-   */
-  user?: User | undefined;
-
-  /**
-   * True when this sign-in created the test user.
-   *
-   * @generated from field: bool is_new_user = 2;
-   */
-  isNewUser: boolean;
-
-  /**
-   * The request's invite code, unchanged.
-   *
-   * @generated from field: string invite_code = 3;
-   */
-  inviteCode: string;
-};
-
-/**
- * Describes the message momentum.identity.v1.DevSignInResponse.
- * Use `create(DevSignInResponseSchema)` to create a new message.
- */
-export const DevSignInResponseSchema: GenMessage<DevSignInResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 3);
-
-/**
  * The refresh token travels in its cookie, not in the message.
  *
  * @generated from message momentum.identity.v1.RefreshSessionRequest
@@ -177,7 +105,7 @@ export type RefreshSessionRequest = Message<"momentum.identity.v1.RefreshSession
  * Use `create(RefreshSessionRequestSchema)` to create a new message.
  */
 export const RefreshSessionRequestSchema: GenMessage<RefreshSessionRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 4);
+  messageDesc(file_momentum_identity_v1_identity_service, 2);
 
 /**
  * @generated from message momentum.identity.v1.RefreshSessionResponse
@@ -196,7 +124,7 @@ export type RefreshSessionResponse = Message<"momentum.identity.v1.RefreshSessio
  * Use `create(RefreshSessionResponseSchema)` to create a new message.
  */
 export const RefreshSessionResponseSchema: GenMessage<RefreshSessionResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 5);
+  messageDesc(file_momentum_identity_v1_identity_service, 3);
 
 /**
  * @generated from message momentum.identity.v1.GetCurrentUserRequest
@@ -209,7 +137,7 @@ export type GetCurrentUserRequest = Message<"momentum.identity.v1.GetCurrentUser
  * Use `create(GetCurrentUserRequestSchema)` to create a new message.
  */
 export const GetCurrentUserRequestSchema: GenMessage<GetCurrentUserRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 6);
+  messageDesc(file_momentum_identity_v1_identity_service, 4);
 
 /**
  * @generated from message momentum.identity.v1.GetCurrentUserResponse
@@ -228,7 +156,7 @@ export type GetCurrentUserResponse = Message<"momentum.identity.v1.GetCurrentUse
  * Use `create(GetCurrentUserResponseSchema)` to create a new message.
  */
 export const GetCurrentUserResponseSchema: GenMessage<GetCurrentUserResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 7);
+  messageDesc(file_momentum_identity_v1_identity_service, 5);
 
 /**
  * @generated from message momentum.identity.v1.UpdateProfileRequest
@@ -249,8 +177,9 @@ export type UpdateProfileRequest = Message<"momentum.identity.v1.UpdateProfileRe
   name?: string | undefined;
 
   /**
-   * New IANA time zone. Unset keeps the current one. A change applies from
-   * the next local day; days already closed stay as they were.
+   * New IANA time zone. Unset keeps the current one. The server checks it
+   * is a known IANA zone name. A change applies from the next local day;
+   * days already closed stay as they were.
    *
    * @generated from field: optional string timezone = 3;
    */
@@ -262,7 +191,7 @@ export type UpdateProfileRequest = Message<"momentum.identity.v1.UpdateProfileRe
  * Use `create(UpdateProfileRequestSchema)` to create a new message.
  */
 export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 8);
+  messageDesc(file_momentum_identity_v1_identity_service, 6);
 
 /**
  * @generated from message momentum.identity.v1.UpdateProfileResponse
@@ -281,7 +210,7 @@ export type UpdateProfileResponse = Message<"momentum.identity.v1.UpdateProfileR
  * Use `create(UpdateProfileResponseSchema)` to create a new message.
  */
 export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 9);
+  messageDesc(file_momentum_identity_v1_identity_service, 7);
 
 /**
  * @generated from message momentum.identity.v1.SignOutRequest
@@ -294,7 +223,7 @@ export type SignOutRequest = Message<"momentum.identity.v1.SignOutRequest"> & {
  * Use `create(SignOutRequestSchema)` to create a new message.
  */
 export const SignOutRequestSchema: GenMessage<SignOutRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 10);
+  messageDesc(file_momentum_identity_v1_identity_service, 8);
 
 /**
  * @generated from message momentum.identity.v1.SignOutResponse
@@ -307,7 +236,7 @@ export type SignOutResponse = Message<"momentum.identity.v1.SignOutResponse"> & 
  * Use `create(SignOutResponseSchema)` to create a new message.
  */
 export const SignOutResponseSchema: GenMessage<SignOutResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 11);
+  messageDesc(file_momentum_identity_v1_identity_service, 9);
 
 /**
  * @generated from message momentum.identity.v1.DeleteAccountRequest
@@ -326,7 +255,7 @@ export type DeleteAccountRequest = Message<"momentum.identity.v1.DeleteAccountRe
  * Use `create(DeleteAccountRequestSchema)` to create a new message.
  */
 export const DeleteAccountRequestSchema: GenMessage<DeleteAccountRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 12);
+  messageDesc(file_momentum_identity_v1_identity_service, 10);
 
 /**
  * @generated from message momentum.identity.v1.DeleteAccountResponse
@@ -339,7 +268,7 @@ export type DeleteAccountResponse = Message<"momentum.identity.v1.DeleteAccountR
  * Use `create(DeleteAccountResponseSchema)` to create a new message.
  */
 export const DeleteAccountResponseSchema: GenMessage<DeleteAccountResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_identity_v1_identity_service, 13);
+  messageDesc(file_momentum_identity_v1_identity_service, 11);
 
 /**
  * IdentityService signs people in with Google and owns their account,
@@ -364,18 +293,6 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof SignInWithGoogleRequestSchema;
     output: typeof SignInWithGoogleResponseSchema;
-  },
-  /**
-   * DevSignIn signs in as a named test user without Google. The server
-   * registers it only when MOMENTUM_DEV_AUTH=1, which only the dev overlay
-   * sets; everywhere else it answers Unimplemented. Callable without a session.
-   *
-   * @generated from rpc momentum.identity.v1.IdentityService.DevSignIn
-   */
-  devSignIn: {
-    methodKind: "unary";
-    input: typeof DevSignInRequestSchema;
-    output: typeof DevSignInResponseSchema;
   },
   /**
    * RefreshSession trades the refresh-token cookie for a new access JWT
@@ -422,7 +339,10 @@ export const IdentityService: GenService<{
   /**
    * DeleteAccount deletes the signed-in user. Other services delete the
    * person's steps, voice notes and memberships when they see UserDeleted;
-   * shared recaps then show "A former member".
+   * shared recaps then show "A former member". For each shared rhythm the
+   * person was in, rhythm runs the same logic as LeaveRhythm: MemberLeft,
+   * the tempo opens if they were the starter, and RhythmEnded if they were
+   * the last member.
    *
    * @generated from rpc momentum.identity.v1.IdentityService.DeleteAccount
    */

@@ -3,12 +3,17 @@ syntax = "proto3";
 package momentum.rhythm.v1;
 
 import "google/protobuf/timestamp.proto";
-import "momentum/rhythm/v1/rhythm.proto";
+import "google/type/date.proto";
+import "momentum/rhythm/v1/tempo.proto";
 
 // Invite is a link that lets people join a shared rhythm. Its code lives in
-// the invite URL. The starter can turn it off.
+// the invite URL. The starter can turn it off. Only current members see
+// this message (GetRhythm, CreateInvite, DisableInvite); visitors see
+// InvitePreview.
 message Invite {
-  // Short random code in the URL, for example "k7Qm2xPa".
+  // Short random code in the URL, for example "k7Qm2xPa". At least 8
+  // characters from a 64-symbol alphabet (48 bits), so codes cannot be
+  // guessed within ResolveInvite's rate limit.
   string code = 1;
   // UUID of the shared rhythm it joins.
   string rhythm_id = 2;
@@ -18,10 +23,6 @@ message Invite {
   google.protobuf.Timestamp created_at = 4;
   // Whether it can still be used.
   InviteStatus status = 5;
-  // UUIDs of people invited by name who have not joined yet. Filled by
-  // Start the next one, which suggests the previous crew; empty for a link
-  // that was only shared.
-  repeated string pending_user_ids = 6;
 }
 
 // InviteStatus says whether an invite can still be used.
@@ -36,16 +37,59 @@ enum InviteStatus {
   INVITE_STATUS_RHYTHM_ENDED = 3;
 }
 
-// InvitePreview is what a visitor sees before joining, logged in or not: who
-// invited them, the rhythm's name, its rule, its step sizes, who is in, the
-// days left, and what they will share.
+// InvitePreview is what anyone holding an invite link sees, logged in or
+// not. It carries no IDs, no former members, no sharing choices and no
+// picks. For an invite that is turned off or whose rhythm ended, only
+// status and starter_name are set.
 message InvitePreview {
-  // The invite.
-  Invite invite = 1;
-  // The member who made the invite, for "Sam invited you" and the
-  // turned-off message.
-  Member inviter = 2;
-  // The shared rhythm, with its tempo and current members. Members' sharing
-  // choices are left out.
-  Rhythm rhythm = 3;
+  // Whether the invite can be used.
+  InviteStatus status = 1;
+  // Display name of the current starter, for "Sam invited you" and "Ask
+  // Sam for a new link". Empty while the tempo is open.
+  string starter_name = 2;
+  // What the rhythm is. Set only when status is ACTIVE.
+  InviteRhythm rhythm = 3;
+}
+
+// InviteRhythm is the public part of a shared rhythm shown on the invite and
+// join screens.
+message InviteRhythm {
+  // Name, for example "Miles to New Year".
+  string name = 1;
+  // Icon key.
+  string icon = 2;
+  // Unit, or empty for a rhythm without one. The join screen uses it to
+  // offer "Link to your Running rhythm" for a personal rhythm with the same
+  // unit.
+  string unit = 3;
+  // The small step in words.
+  string small_step_text = 4;
+  // Typical Light amount, in the unit. 0 without a unit.
+  double light_amount = 5;
+  // Steady amount (the small step), in the unit. 0 without a unit.
+  double steady_amount = 6;
+  // Strong amount, in the unit. 0 without a unit.
+  double strong_amount = 7;
+  // Which steps keep the rhythm, for the one-sentence rule.
+  KeepRule keep_rule = 8;
+  // Last local day, or unset for Keep going.
+  google.type.Date ends_on = 9;
+  // Days left including the group's current day (the earliest current
+  // local date among members) through ends_on. 0 for Keep going.
+  int32 days_left = 10;
+  // Whether picks are shared by default, for "what you will share". Squares
+  // and step sizes are always shared; voice text is off by default.
+  bool share_picks_default = 11;
+  // Current members, starter first: display names and photos only.
+  repeated InviteMember members = 12;
+}
+
+// InviteMember is a current member as a visitor sees them.
+message InviteMember {
+  // Display name.
+  string name = 1;
+  // Photo URL, or empty.
+  string avatar_url = 2;
+  // True for the starter.
+  bool is_starter = 3;
 }
