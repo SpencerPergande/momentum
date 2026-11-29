@@ -37,6 +37,8 @@ export function friendlyError(e: unknown): string {
       return "We could not reach Momentum. Check the connection and try again.";
     case Code.Unauthenticated:
       return "The session ended. Sign in again to keep going.";
+    case Code.FailedPrecondition:
+      return "That is not possible right now. Close this and try again.";
     case Code.ResourceExhausted:
       return "That is the most we can hold right now.";
     case Code.InvalidArgument:

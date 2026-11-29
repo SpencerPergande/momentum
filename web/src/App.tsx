@@ -5,6 +5,7 @@ import { friendlyError, TransportProvider } from "./api/clients";
 import { useCurrentUser } from "./auth";
 import { Redirect, useLocation } from "./router";
 import { Home } from "./screens/Home";
+import { Me } from "./screens/Me";
 import { Invite } from "./screens/Invite";
 import { Landing } from "./screens/Landing";
 import { PickFirst } from "./screens/PickFirst";
@@ -66,6 +67,8 @@ function Routes({ devAuth }: { devAuth?: boolean }) {
   switch (pathname) {
     case "/":
       return <Home user={user} />;
+    case "/me":
+      return <Me user={user} />;
     case "/first":
       return <PickFirst />;
     case "/new":
