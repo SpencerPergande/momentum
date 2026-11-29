@@ -51,8 +51,10 @@ that component's Helm upgrade. The Tilt UI groups resources under `platform` and
 
 ```sh
 make dev-down            # = tilt down: removes the app; the platform keeps running
-make dev-platform-down   # uninstalls every chart and deletes the namespaces,
-                         # INCLUDING all Postgres, NATS and object-store data
+make dev-platform-down   # uninstalls every chart and removes the namespaces
+                         # (momentum, data, platform), INCLUDING all Postgres,
+                         # NATS and object-store data. Asks y/N on a terminal;
+                         # otherwise needs FORCE=1 (FORCE=1 also skips the prompt).
 ```
 
 The CloudNativePG CRDs stay installed after `dev-platform-down` (the chart keeps

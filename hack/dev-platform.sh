@@ -3,7 +3,8 @@
 #
 #   hack/dev-platform.sh                 # everything, in dependency order
 #   hack/dev-platform.sh traefik nats    # only the named components
-#   hack/dev-platform.sh --down          # uninstall everything (deletes data!)
+#   hack/dev-platform.sh --down          # uninstall everything (destroys data!);
+#                                        # asks y/N on a TTY, else needs FORCE=1
 #
 # Components: namespaces traefik cnpg postgres nats seaweedfs
 #
@@ -114,6 +115,17 @@ do_seaweedfs() {
 }
 
 do_down() {
+  if [[ "${FORCE:-}" != "1" ]]; then
+    if [[ -t 0 ]]; then
+      echo "This removes the 'momentum' namespace (the app), the 'data' and 'platform'" >&2
+      echo "namespaces, and ALL Postgres, NATS and object-store data in context $CONTEXT." >&2
+      read -r -p "Type y to continue [y/N] " answer
+      [[ "$answer" == "y" || "$answer" == "Y" ]] || { echo "aborted" >&2; exit 1; }
+    else
+      echo "refusing to remove the dev platform and all its data without FORCE=1" >&2
+      exit 1
+    fi
+  fi
   log "uninstalling dev platform from context $CONTEXT"
   kc delete -k "$PLATFORM/postgres/overlays/dev" --ignore-not-found --wait=true || true
   for r in seaweedfs:data nats:data cnpg:platform traefik:platform; do

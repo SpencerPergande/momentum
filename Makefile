@@ -54,8 +54,8 @@ dev-down: ## Remove the app from the dev cluster (the platform keeps running)
 	tilt down --context $(DEV_CONTEXT)
 
 .PHONY: dev-platform-down
-dev-platform-down: ## Uninstall the dev platform and DELETE its data (Postgres, NATS, object store)
-	hack/dev-platform.sh --down
+dev-platform-down: ## DESTRUCTIVE: removes the momentum namespace and ALL Postgres/NATS/S3 data (y/N prompt, or FORCE=1)
+	FORCE=$(FORCE) hack/dev-platform.sh --down
 
 .PHONY: dev-render
 dev-render: ## Render every Kustomize overlay (what CI checks)
