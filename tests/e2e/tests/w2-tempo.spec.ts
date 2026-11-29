@@ -213,14 +213,10 @@ test.describe('Workflow 2: Start this rhythm', () => {
 });
 
 test.describe('Workflow 2: after a page load on the home address', () => {
-  // APP BUG: spec Workflow 2 step 8 says "The rhythm appears on the Momentum Map
-  // with today's square empty" vs the app returning to Pick your first rhythm
-  // (/first) when the page was loaded signed in at "/" before the rhythm was
-  // built: Home caches the empty rhythm list, redirects to /first, and after
-  // Start this rhythm shows that cached empty list and redirects to /first again.
-  // The rhythm IS created. Reaching the app signed in by a page load (as after
-  // the Google redirect) triggers it; the Dev sign-in form hides it.
-  test.fixme('Start this rhythm shows the map when the app was opened signed in', async ({
+  // Spec Workflow 2 step 8: "The rhythm appears on the Momentum Map with today's
+  // square empty." This once failed when the app was loaded signed in at "/",
+  // because the map used a cached empty rhythm list and redirected to /first.
+  test('Start this rhythm shows the map when the app was opened signed in', async ({
     page,
     user,
   }) => {

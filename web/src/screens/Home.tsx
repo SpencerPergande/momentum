@@ -40,7 +40,9 @@ export function Home({ user }: { user: User }) {
   const today = new Date();
   const dateLabel = today.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-  if (rhythms.data && rhythms.data.filter(isActive).length === 0) return <Redirect to="/first" />;
+  // Only a fresh empty list sends the person to /first. Old cached data can
+  // be empty from before a rhythm was built.
+  if (rhythms.data && !rhythms.isFetching && rhythms.data.filter(isActive).length === 0) return <Redirect to="/first" />;
 
   return (
     <div className="screen">

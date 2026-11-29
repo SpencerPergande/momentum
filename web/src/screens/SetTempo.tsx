@@ -34,7 +34,10 @@ export function SetTempo({ templateId, fromFirst }: { templateId: string | null;
       return res.rhythm;
     },
     onSuccess: async (rhythm) => {
-      await queryClient.invalidateQueries({ queryKey: rhythmsKey });
+      // Refetch even though the map is not on screen yet. A plain invalidate
+      // only marks an unmounted query stale, and the map would then redirect
+      // to /first on the old, empty list.
+      await queryClient.invalidateQueries({ queryKey: rhythmsKey, refetchType: "all" });
       if (rhythm && !nudge.off && nudge.time) {
         const [h, m] = nudge.time.split(":").map(Number);
         try {
