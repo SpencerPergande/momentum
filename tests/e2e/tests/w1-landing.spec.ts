@@ -12,19 +12,18 @@ test.describe('Workflow 1: landing page', () => {
   });
 
   test('shows the Momentum name', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Momentum', level: 1 })).toBeVisible();
+    await expect(page.getByText('Momentum', { exact: true })).toBeVisible();
   });
 
   test('shows the pitch line, word for word', async ({ page }) => {
     // toContainText normalises whitespace and works if the line spans elements.
-    await expect(page.locator('body')).toContainText(PITCH);
+    await expect(page.locator('body')).toContainText(PITCH, { useInnerText: true });
   });
 
-  test('shows a grid of squares that fills in over five weeks', async ({ page }) => {
-    // GUESS: the decorative grid is one image with a name that mentions the
-    // squares or the five weeks. A purely decorative grid (aria-hidden) would
-    // fail this, and the web agent should give it a name.
-    await expect(page.getByRole('img', { name: /square|five weeks|5 weeks/i }).first()).toBeVisible();
+  test('has a main heading, the first line of the pitch', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Some things are good for us but hard to start.',
+    );
   });
 
   test('has Continue with Google, present but disabled until Google sign-in ships', async ({

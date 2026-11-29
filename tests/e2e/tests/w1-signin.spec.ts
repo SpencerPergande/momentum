@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { devSignIn, devSignInRaw } from '../support/api';
+import { createRhythmViaApi, devSignIn, devSignInRaw } from '../support/api';
 import { test, expect, uniqueName } from '../support/fixtures';
 import { OPTION_NAMES } from '../support/spec';
 import {
@@ -39,9 +39,10 @@ test.describe('Workflow 1: sign in', () => {
     page,
     user,
   }) => {
-    // First visit creates the account.
+    // First visit creates the account, and the person builds a rhythm.
     await signInViaUi(page, user);
     await expectPick(page);
+    await createRhythmViaApi(page);
 
     // Dropping the cookies makes the visitor logged out again. Signing in as
     // the same Google account is then "an existing account".

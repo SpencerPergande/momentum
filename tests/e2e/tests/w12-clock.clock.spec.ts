@@ -6,7 +6,7 @@ import {
   expectMap,
   expectPick,
   restDays,
-  signInViaApi,
+  signInViaUi,
   startRhythm,
   tile,
   todaySquare,
@@ -38,7 +38,7 @@ test.describe('Workflows 1 and 2 on a fixed date', () => {
 
   test('a new rhythm shows today as an empty square', async ({ page, request, user }) => {
     await setTime(request, WEDNESDAY_NOON);
-    await signInViaApi(page, user);
+    await signInViaUi(page, user);
     await expectPick(page);
     await chooseAndBuild(page, 'Running', 'Build my Running rhythm');
     await startRhythm(page);
@@ -52,36 +52,36 @@ test.describe('Workflows 1 and 2 on a fixed date', () => {
     await expect(todaySquare(tile(page, 'Running'))).toHaveCount(1);
   });
 
-  test('Sundays as a rest day: Sunday shows "Rest day · momentum held" with no tap, Monday does not', async ({
+  test('Sundays as a rest day: the tile shows the Sunday rest and the app still loads on Monday', async ({
     page,
     request,
     user,
   }) => {
     await setTime(request, SUNDAY_NOON);
-    await signInViaApi(page, user);
+    await signInViaUi(page, user);
     await expectPick(page);
     await chooseAndBuild(page, 'Running', 'Build my Running rhythm');
     await restDays.scheduled(page).check();
     await restDays.weekday(page, 'Sunday').check();
     await startRhythm(page);
 
-    const [r] = await listRhythms(page.context().request);
+    const [r] = await listRhythms(page);
     expect(r.tempo?.restDays?.mode).toBe('REST_DAY_MODE_SCHEDULED');
     expect(r.tempo?.restDays?.weekdays).toEqual(['SUNDAY']);
 
-    // GUESS (spec gap): a scheduled rest day shows the same moon and status as a
-    // taken one. Workflow 6 says scheduled rest days "happen with no tap".
-    await expect(tile(page, 'Running')).toContainText('Rest day · momentum held');
+    // The map's "Rest day · momentum held" status line is Workflow 3 and 6 (phase 3),
+    // so phase 2 only checks that the tile tells the person Sunday is a rest day.
+    await expect(tile(page, 'Running')).toContainText(/rest.*sun/i);
 
     await advanceTime(request, DAY); // Monday noon
     await page.reload();
     await expectMap(page);
-    await expect(tile(page, 'Running')).not.toContainText('Rest day · momentum held');
+    await expect(tile(page, 'Running')).toContainText(/rest.*sun/i);
   });
 
   test('the session lasts past 15 minutes', async ({ page, request, user }) => {
     await setTime(request, WEDNESDAY_NOON);
-    await signInViaApi(page, user);
+    await signInViaUi(page, user);
     await expectPick(page);
     // The access cookie lasts 15 minutes. The refresh cookie keeps the person signed in.
     await advanceTime(request, 16 * MINUTE);
@@ -98,7 +98,7 @@ test.describe('Workflows 1 and 2 on a fixed date', () => {
     user,
   }) => {
     await setTime(request, '2026-12-02T23:50:00Z');
-    await signInViaApi(page, user);
+    await signInViaUi(page, user);
     await chooseAndBuild(page, 'Reading', 'Build my Reading rhythm');
     await startRhythm(page);
     await advanceTime(request, 20 * MINUTE); // 00:10 the next day

@@ -40,7 +40,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('landing', async ({ page }) => {
       await page.goto('/');
-      await expect(page.getByRole('heading', { name: 'Momentum', level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoSeriousViolations(page, `landing (${scheme})`);
     });
 

@@ -8,6 +8,7 @@ import {
   newUserOnTempo,
   restDays,
   signInViaUi,
+  smallStepField,
   startRhythm,
 } from '../support/ui';
 
@@ -80,6 +81,7 @@ test.describe('Vocabulary: phase 2 screens use no banned words', () => {
     await newUserOnTempo(page, user, SOMETHING_ELSE.name, SOMETHING_ELSE.buildButton);
     await expectClean(page, 'Set the tempo (Something else)');
     await nameField(page).fill('Stretching');
+    await smallStepField(page).fill('One stretch');
     await startRhythm(page);
     await expectClean(page, 'Momentum Map (Something else)');
   });

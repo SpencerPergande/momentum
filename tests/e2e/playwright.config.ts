@@ -2,6 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.E2E_BASE_URL ?? 'http://momentum.localhost';
 
+// Playwright's WebKit does not resolve *.localhost (Chromium does) and cannot
+// reach momentum.k8s.orb.local either. So for a *.localhost base URL, WebKit
+// loads from 127.0.0.1 and fixtures.ts adds the real Host header to every
+// request, which is all the ingress routes on. Set E2E_WEBKIT_BASE_URL to
+// override (then no rewrite happens).
+const base = new URL(baseURL);
+const rewriteHost = !process.env.E2E_WEBKIT_BASE_URL && base.hostname.endsWith('.localhost') ? base.host : '';
+const webkitBaseURL =
+  process.env.E2E_WEBKIT_BASE_URL ?? (rewriteHost ? `${base.protocol}//127.0.0.1${base.port ? ':' + base.port : ''}` : baseURL);
+
 // 390 x 844 is the phone viewport from the test plan. Every test runs at that
 // size in Chromium and WebKit, and once more at desktop width in Chromium.
 const phone = { width: 390, height: 844 };
@@ -35,7 +45,8 @@ export default defineConfig({
     {
       name: 'phone-webkit',
       testIgnore: clockSpecs,
-      use: { ...devices['iPhone 14'], viewport: phone },
+      use: { ...devices['iPhone 14'], viewport: phone, baseURL: webkitBaseURL },
+      metadata: { rewriteHost },
     },
     {
       name: 'desktop-chromium',
