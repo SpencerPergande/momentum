@@ -19,6 +19,7 @@ export function TodaySteps({
   rhythm,
   today,
   zone,
+  expectSteps,
   onClose,
   onAdd,
   onEdit,
@@ -26,11 +27,12 @@ export function TodaySteps({
   rhythm: Rhythm;
   today: Day;
   zone: string;
+  expectSteps?: number;
   onClose: () => void;
   onAdd: () => void;
   onEdit: (step: Step) => void;
 }) {
-  const detail = useRhythmDetail(rhythm.id);
+  const detail = useRhythmDetail(rhythm.id, expectSteps);
   const steps = useTodaySteps(rhythm.id, today);
   const score = detail.data?.score;
   const unit = rhythm.tempo?.unit ?? "";
@@ -58,7 +60,7 @@ export function TodaySteps({
           </button>
         </header>
 
-        {score && score.stepsToday > 0 && (
+        {score && detail.ready && score.stepsToday > 0 && (
           <div className="summary">
             <span>{sizeName(score.largestSizeToday)} step today</span>
             <span className="gain">+{shownGain(score.todayGain)} momentum</span>
@@ -102,7 +104,7 @@ export function TodaySteps({
         )}
       </div>
       <footer className="sheet-footer">
-        <button type="button" className="btn btn-primary" disabled={!score} onClick={onAdd}>
+        <button type="button" className="btn btn-primary" disabled={!score || !detail.ready} onClick={onAdd}>
           Add another step
         </button>
       </footer>

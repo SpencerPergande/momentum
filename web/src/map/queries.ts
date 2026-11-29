@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useClient } from "../api/clients";
 import { MomentumService, type GetMomentumMapResponse } from "../gen/momentum/momentum/v1/momentum_service_pb";
 import { StepService } from "../gen/momentum/step/v1/step_service_pb";
@@ -11,14 +12,35 @@ export function useMomentumMap() {
   return useQuery({ queryKey: mapKey, queryFn: () => client.getMomentumMap({}), retry: false });
 }
 
-export function useRhythmDetail(rhythmId: string) {
+/**
+ * useRhythmDetail reads the score and preview. The detail lags the step
+ * events, so with expectSteps it refetches until steps_today matches the
+ * map (or about 4 seconds pass). ready says when to trust it. Once ready
+ * it stays ready, so a sheet showing the bump is not torn down by the
+ * refetch that follows its own write.
+ */
+export function useRhythmDetail(rhythmId: string, expectSteps?: number) {
   const client = useClient(MomentumService);
-  return useQuery({
+  const [gaveUp, setGaveUp] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setGaveUp(true), 4000);
+    return () => clearTimeout(t);
+  }, []);
+  const query = useQuery({
     queryKey: ["rhythmDetail", rhythmId],
     queryFn: () => client.getRhythmDetail({ rhythmId }),
     staleTime: 0,
     gcTime: 0,
+    refetchInterval: (q) => {
+      const s = q.state.data?.score?.stepsToday;
+      return expectSteps !== undefined && s !== undefined && s !== expectSteps && !gaveUp ? 400 : false;
+    },
   });
+  const steps = query.data?.score?.stepsToday;
+  const ready = settled || (!!query.data && (expectSteps === undefined || steps === expectSteps || gaveUp));
+  if (ready && !settled) setSettled(true);
+  return { ...query, ready };
 }
 
 /** useTodaySteps lists the caller's steps for one local day, newest first. */

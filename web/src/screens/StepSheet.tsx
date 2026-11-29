@@ -24,6 +24,8 @@ interface Props {
   /** The account's IANA zone, for the fallback "today". */
   zone?: string;
   onClose: () => void;
+  /** steps_today on the map; the sheet waits for the detail to agree. */
+  expectSteps?: number;
   /** The sheet is finished; message (if any) shows on the map. */
   onDone: (message: Message | null) => void;
 }
@@ -49,14 +51,14 @@ const titles: Record<SheetMode, (r: Rhythm) => string> = {
 /** StepSheet is the Workflow 4 sheet, and its Another step and Edit forms. */
 export function StepSheet(props: Props) {
   const { rhythm, mode, onClose } = props;
-  const detail = useRhythmDetail(rhythm.id);
+  const detail = useRhythmDetail(rhythm.id, props.expectSteps);
   const label = titles[mode](rhythm);
   const score = detail.data?.score;
   const preview = detail.data?.preview;
 
   return (
     <Sheet label={label} onClose={onClose}>
-      {score && preview ? (
+      {score && preview && detail.ready ? (
         <Loaded {...props} label={label} score={score} preview={preview} />
       ) : (
         <div className="sheet-body">
@@ -127,7 +129,10 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
   const rhythmApi = useClient(RhythmService);
   const refresh = useRefresh();
   const settle = useSettle();
-  const stepsBefore = score.stepsToday;
+  // What the day looked like before this sheet changed it. The detail and
+  // the map refetch after a write, so headlines never read the live score.
+  const [snap] = useState(score);
+  const stepsBefore = snap.stepsToday;
 
   const [amountText, setAmountText] = useState(formatAmount(step?.amount ?? tempo.steadyAmount));
   const [chosen, setChosen] = useState<StepSize>(step?.chosenSize || StepSize.STEADY);
@@ -142,7 +147,9 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
 
   const amount = Number(amountText);
   const amountOk = !hasUnit || (Number.isFinite(amount) && amount > 0 && amount <= 100000);
-  const size = hasUnit ? sizeOfAmount(amount, tempo) : chosen;
+  // An edit keeps the size the server graded the step with until the amount changes.
+  const countSize = step?.counts.find((c) => c.rhythmId === rhythm.id)?.size || step?.counts[0]?.size;
+  const size = hasUnit ? (edit && countSize && amount === step?.amount ? countSize : sizeOfAmount(amount, tempo)) : chosen;
 
   const gainFor = (s: StepSize) =>
     shownGain(s === StepSize.LIGHT ? preview.lightGain : s === StepSize.STRONG ? preview.strongGain : preview.steadyGain);
@@ -155,8 +162,8 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
   };
   const nudge = (up: boolean) => {
     const v = Number.isFinite(amount) && amount > 0 ? amount : tempo.steadyAmount;
-    const next = Math.round((up ? v + 1 : v - 1) * 100) / 100;
-    if (next >= 1) setAmountText(formatAmount(next));
+    const next = up ? v + 1 : Math.max(1, v - 1);
+    setAmountText(formatAmount(Math.round(next * 100) / 100));
   };
   const sizeBody = () =>
     hasUnit
@@ -192,7 +199,7 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
       setBump({
         step: taken,
         gain: shownGain(count?.momentumGain ?? footerGain),
-        momentum: Math.min(100, Math.max(0, score.momentum - score.todayGain + (count?.momentumGain ?? 0))),
+        momentum: Math.min(100, Math.max(0, snap.momentum - snap.todayGain + (count?.momentumGain ?? 0))),
         size: count?.size || size,
         start,
       });
@@ -201,7 +208,12 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
   const save = () =>
     run(async () => {
       await stepApi.updateStep({ requestId: saveId.current, stepId: step!.id, size: sizeBody(), start, picks });
-      void refresh();
+      void refresh().then(() =>
+        settle((m) => {
+          const s = scoreIn(m, rhythm.id);
+          return !!s && (s.todayGain !== snap.todayGain || s.momentum !== snap.momentum);
+        }),
+      );
       onDone({ text: "Changes saved." });
     });
 
@@ -253,7 +265,7 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
     return (
       <Bump
         rhythm={rhythm}
-        before={score}
+        before={snap}
         today={today}
         data={bump}
         busy={busy}
@@ -302,7 +314,7 @@ function Loaded(props: Props & { label: string; score: RhythmScore; preview: Ste
 
         {hasUnit && (
           <div className="counter">
-            <button type="button" className="icon-btn" aria-label="Less" disabled={!(amount - 1 >= 1)} onClick={() => nudge(false)}>
+            <button type="button" className="icon-btn" aria-label="Less" disabled={!(amount > 1)} onClick={() => nudge(false)}>
               <Icon name="minus" size={20} strokeWidth={2.2} />
             </button>
             <input
@@ -418,7 +430,9 @@ function Bump({
   onDone: (tomorrow: "keep" | "bigger" | "smaller") => void;
 }) {
   const tempo = rhythm.tempo!;
-  const offered = rhythm.kind === RhythmKind.PERSONAL && tempo.unit !== "";
+  // Bigger after Easy, smaller after Okay or Hard. A skipped question offers no change.
+  const offered =
+    rhythm.kind === RhythmKind.PERSONAL && tempo.unit !== "" && data.start !== StartDifficulty.UNSPECIFIED;
   const dir = data.start === StartDifficulty.EASY ? "bigger" : "smaller";
   const shift = offered ? shiftTempo(tempo, dir) : null;
   const [choice, setChoice] = useState<"keep" | "shift">("keep");

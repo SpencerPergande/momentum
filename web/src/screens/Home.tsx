@@ -173,6 +173,7 @@ export function Home({ user }: { user: User }) {
           rhythm={uiRhythm}
           today={todayOf(scoreOf(uiRhythm), zone)}
           zone={zone}
+          expectSteps={scoreOf(uiRhythm).stepsToday}
           onClose={() => setUi(null)}
           onAdd={() => setUi({ kind: "sheet", rhythmId: uiRhythm.id, mode: "another" })}
           onEdit={(step) => setUi({ kind: "sheet", rhythmId: uiRhythm.id, mode: "edit", step })}
@@ -185,6 +186,7 @@ export function Home({ user }: { user: User }) {
           mode={ui.mode}
           step={ui.step}
           zone={zone}
+          expectSteps={scoreOf(uiRhythm).stepsToday}
           onClose={() => setUi(null)}
           onDone={finish}
         />
