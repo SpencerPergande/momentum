@@ -105,7 +105,7 @@ test.describe('Keyboard, phase 3', () => {
     const sheet = page.getByRole('dialog', { name: 'Running', exact: true });
     await expect(sheet).toBeVisible();
     // Focus moves into the sheet, and Close works from the keyboard.
-    await expect(sheet.locator(':focus')).toHaveCount(1);
+    await expect.poll(() => sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
     await sheet.getByRole('button', { name: 'Close' }).focus();
     await page.keyboard.press('Enter');
     await expect(anyDialog(page)).toHaveCount(0);

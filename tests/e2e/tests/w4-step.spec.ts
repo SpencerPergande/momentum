@@ -76,7 +76,7 @@ test.describe('Workflow 4: take a step', () => {
       ['Strong', p.strongGain ?? 0],
     ] as const;
     for (const [size, gain] of sizes) {
-      await expect(sizeRadio(sheet, size)).toContainText(`+${shownGain(gain)} momentum`);
+      await expect(sizeRadio(sheet, size)).toHaveAccessibleName(new RegExp(`\\+${shownGain(gain)} momentum$`));
     }
     // Bigger steps add more, and a day in a row matters more than the amount.
     expect(p.lightGain!).toBeLessThan(p.steadyGain!);
@@ -167,7 +167,7 @@ test.describe('Workflow 4: take a step', () => {
     const choices = anyDialog(page).getByRole('radiogroup', { name: "Tomorrow's small step" });
     await expect(choices.getByRole('radio')).toHaveCount(2);
     // GUESS: the choice that keeps today's step has "keep" or "same" in its name. docs/ui.md does not give the names.
-    await choices.getByRole('radio').filter({ hasNotText: /keep|same|today/i }).first().click();
+    await choices.getByRole('radio', { name: /^(?!Keep)/ }).click();
     await anyDialog(page).getByRole('button', { name: 'Done' }).click();
     await expect(anyDialog(page)).toHaveCount(0);
 
@@ -183,7 +183,7 @@ test.describe('Workflow 4: take a step', () => {
     await sheet.getByRole('radiogroup', { name: 'How hard was it to start?' }).getByRole('radio', { name: 'Hard' }).click();
     await takeStepButton(sheet).click();
     const choices = anyDialog(page).getByRole('radiogroup', { name: "Tomorrow's small step" });
-    await choices.getByRole('radio').filter({ hasNotText: /keep|same|today/i }).first().click();
+    await choices.getByRole('radio', { name: /^(?!Keep)/ }).click();
     await anyDialog(page).getByRole('button', { name: 'Done' }).click();
     await expect
       .poll(async () => (await getTempo(page, ids[0])).steadyAmount ?? 99)

@@ -197,15 +197,9 @@ export interface TakeStepOpts {
   requestId?: string;
 }
 
-const tempoCache = new Map<string, ApiTempo>();
-
 /** The amount that stands for a size in a rhythm with a unit, or undefined without a unit. */
 async function amountForSize(request: Caller, rhythmId: string, size: SizeName): Promise<number | undefined> {
-  let t = tempoCache.get(rhythmId);
-  if (!t) {
-    t = await getTempo(request, rhythmId);
-    tempoCache.set(rhythmId, t);
-  }
+  const t = await getTempo(request, rhythmId); // not cached: tests change the tempo
   if (!t.unit) return undefined;
   return size === 'LIGHT' ? t.lightAmount : size === 'STRONG' ? t.strongAmount : t.steadyAmount;
 }

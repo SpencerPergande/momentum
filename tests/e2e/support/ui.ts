@@ -200,7 +200,7 @@ export function tile(page: Page, rhythmName: string): Locator {
 
 /** GUESS: today's empty square is an image named like "Today, no step yet". */
 export function todaySquare(scope: Page | Locator): Locator {
-  return scope.getByRole('img', { name: /today/i });
+  return scope.getByRole('listitem', { name: /Today, no step yet/i });
 }
 
 export async function expectMap(page: Page): Promise<void> {

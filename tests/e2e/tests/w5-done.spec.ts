@@ -180,10 +180,10 @@ test.describe('Workflow 5: already done today', () => {
     for (const size of ['LIGHT', 'STEADY', 'STRONG'] as const) {
       await takeStepApi(page, ids[0], { localDate: today, size });
     }
+    await expect.poll(async () => (await getScore(page, ids[0])).stepsToday).toBe(3);
     const score = await getScore(page, ids[0]);
     expect(score.streak).toBe(1);
     expect(score.chain).toBe(1);
-    expect(score.stepsToday).toBe(3);
     await page.reload();
     await expect(tileOf(page, 'Running')).toContainText('3 steps today');
   });
