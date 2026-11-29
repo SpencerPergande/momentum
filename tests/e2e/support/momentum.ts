@@ -360,7 +360,16 @@ export async function openStepSheet(page: Page, name: string): Promise<Locator> 
 
 /** Opens Today's steps from a tile's check button. */
 export async function openToday(page: Page, name: string): Promise<Locator> {
-  await page.getByRole('button', { name: `See today's steps in ${name}` }).click();
+  // A step taken through the API reaches the map once momentum has consumed
+  // its event. Reload until the check button shows.
+  const check = page.getByRole('button', { name: `See today's steps in ${name}` });
+  await expect(async () => {
+    if (!(await check.isVisible())) {
+      await page.reload();
+      await expect(check).toBeVisible({ timeout: 2000 });
+    }
+  }).toPass({ timeout: 20000 });
+  await check.click();
   const dialog = stepSheet(page, `${name} today`);
   await expect(dialog).toBeVisible();
   return dialog;

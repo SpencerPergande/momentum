@@ -22,8 +22,15 @@ export const test = base.extend<Fixtures>({
       const host = (testInfo.project.metadata as { rewriteHost?: string }).rewriteHost;
       if (host) {
         await context.route('**/*', async (route) => {
-          const res = await route.fetch({ headers: { ...route.request().headers(), host } });
-          await route.fulfill({ response: res });
+          // A request that the page cancels (for example on navigation)
+          // can be disposed between fetch and fulfill. Nobody waits for its
+          // answer, so that is not a test failure.
+          try {
+            const res = await route.fetch({ headers: { ...route.request().headers(), host } });
+            await route.fulfill({ response: res });
+          } catch (e) {
+            if (!/disposed|closed|already handled/i.test(String(e))) throw e;
+          }
         });
       }
       await use();
