@@ -36,7 +36,13 @@ const SQL = `CREATE TABLE IF NOT EXISTS outbox (
 	sent_at    timestamptz
 );
 
-CREATE INDEX IF NOT EXISTS outbox_unsent_idx ON outbox (created_at) WHERE sent_at IS NULL;
+-- seq orders the rows. Within one transaction, seq follows the order of the
+-- Add calls. created_at cannot do that, because now() is the transaction's
+-- start time for every row of the transaction.
+ALTER TABLE outbox ADD COLUMN IF NOT EXISTS seq bigint GENERATED ALWAYS AS IDENTITY;
+
+DROP INDEX IF EXISTS outbox_unsent_idx;
+CREATE INDEX IF NOT EXISTS outbox_unsent_seq_idx ON outbox (seq) WHERE sent_at IS NULL;
 
 CREATE OR REPLACE FUNCTION outbox_notify() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -52,7 +58,11 @@ CREATE TRIGGER outbox_notify AFTER INSERT ON outbox
 
 // Migration is SQL as a shared migration for db.Migrate. Every service that
 // publishes events includes it.
-var Migration = db.Migration{Name: "pkg/outbox/0001_outbox.sql", SQL: SQL}
+//
+// The name changed from 0001_outbox.sql when seq was added. SQL is safe to
+// run twice, so a database that already applied 0001 runs it again and gets
+// the seq column.
+var Migration = db.Migration{Name: "pkg/outbox/0002_outbox_seq.sql", SQL: SQL}
 
 // Add writes event to the outbox inside tx. When the event's event_id is
 // empty, Add sets it to a new UUID (on the message itself), so the caller

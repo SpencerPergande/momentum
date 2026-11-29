@@ -150,9 +150,22 @@ type watcher struct {
 
 func watch(t *testing.T, e *env) *watcher {
 	t.Helper()
+	// An ordered consumer is created on its first Next, not here. With
+	// DeliverNewPolicy, an event published before that first Next was lost,
+	// which made the test flaky under load. Start after the stream's
+	// current last message instead.
+	stream, err := e.js.Stream(context.Background(), events.StreamName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := stream.Info(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
 	cons, err := e.js.OrderedConsumer(context.Background(), events.StreamName, jetstream.OrderedConsumerConfig{
 		FilterSubjects: []string{"momentum.rhythm.>"},
-		DeliverPolicy:  jetstream.DeliverNewPolicy,
+		DeliverPolicy:  jetstream.DeliverByStartSequencePolicy,
+		OptStartSeq:    info.State.LastSeq + 1,
 	})
 	if err != nil {
 		t.Fatal(err)

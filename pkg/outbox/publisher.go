@@ -155,7 +155,7 @@ func (p *Publisher) PublishBatch(ctx context.Context) (int, error) {
 	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
 
 	rows, err := tx.Query(ctx, `SELECT id, subject, payload FROM outbox
-		WHERE sent_at IS NULL ORDER BY created_at, id LIMIT $1
+		WHERE sent_at IS NULL ORDER BY seq LIMIT $1
 		FOR UPDATE SKIP LOCKED`, p.o.BatchSize)
 	if err != nil {
 		return 0, fmt.Errorf("outbox: select: %w", err)
