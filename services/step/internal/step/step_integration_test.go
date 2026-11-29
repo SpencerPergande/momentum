@@ -774,6 +774,88 @@ func TestStepService(t *testing.T) {
 		}
 	})
 
+	t.Run("tempo versions with the same instant keep event order", func(t *testing.T) {
+		ada := newUser(t, e, "America/New_York")
+		r := uuid.NewString()
+		at := timestamppb.New(e.clock.Now())
+		bigger := milesTempo()
+		bigger.SteadyAmount, bigger.StrongAmount = 2, 4
+		// Two events with one instant: the later one is the tempo.
+		publish(t, e, &rhythmv1.RhythmCreated{OccurredAt: at, RhythmId: r, Name: "R", Icon: "x",
+			Kind: rhythmv1.RhythmKind_RHYTHM_KIND_PERSONAL, CreatedBy: ada, Tempo: milesTempo()})
+		eventually(t, "created", func() bool { return countRows(t, e, "members", "rhythm_id = $1", r) == 1 })
+		publish(t, e, &rhythmv1.TempoChanged{OccurredAt: at, RhythmId: r, Name: "R", Icon: "x", Tempo: bigger})
+		eventually(t, "two versions", func() bool { return countRows(t, e, "rhythm_tempos", "rhythm_id = $1", r) == 2 })
+		res, err := e.client.TakeStep(ctx, as(t, e, ada, takeAmount(e, r, 1.5)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := res.Msg.GetStep().GetCounts()[0].GetSize(); got != stepv1.StepSize_STEP_SIZE_LIGHT {
+			t.Errorf("graded %v, want Light under the later tempo", got)
+		}
+	})
+
+	t.Run("update and remove need a current, open rhythm", func(t *testing.T) {
+		ada := newUser(t, e, "America/New_York")
+		r := newRhythm(t, e, ada, milesTempo())
+		res, err := e.client.TakeStep(ctx, as(t, e, ada, takeAmount(e, r, 1)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		id := res.Msg.GetStep().GetId()
+		publish(t, e, &rhythmv1.RhythmEnded{OccurredAt: timestamppb.New(e.clock.Now()), RhythmId: r, EndedOn: today(e)})
+		eventually(t, "ended", func() bool { return countRows(t, e, "rhythms", "id = $1 AND ended", r) == 1 })
+		upd := &stepv1.UpdateStepRequest{RequestId: uuid.NewString(), StepId: id, Size: &stepv1.UpdateStepRequest_Amount{Amount: 2}}
+		if _, err := e.client.UpdateStep(ctx, as(t, e, ada, upd)); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("update in an ended rhythm: %v", err)
+		}
+		if _, err := e.client.RemoveStep(ctx, as(t, e, ada, &stepv1.RemoveStepRequest{RequestId: uuid.NewString(), StepId: id})); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("remove in an ended rhythm: %v", err)
+		}
+		if _, err := e.pool.Exec(ctx, "UPDATE rhythms SET ended = false WHERE id = $1", r); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.pool.Exec(ctx, "UPDATE members SET left_at = now() WHERE rhythm_id = $1", r); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.client.RemoveStep(ctx, as(t, e, ada, &stepv1.RemoveStepRequest{RequestId: uuid.NewString(), StepId: id})); connect.CodeOf(err) != connect.CodeNotFound {
+			t.Errorf("remove after leaving: %v", err)
+		}
+	})
+
+	t.Run("a write behind the newest day is refused", func(t *testing.T) {
+		ada := newUser(t, e, "America/New_York")
+		r := newRhythm(t, e, ada, milesTempo())
+		stepToday, err := e.client.TakeStep(ctx, as(t, e, ada, takeAmount(e, r, 1)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Move west and back the clock: the local day is now before the step's day.
+		publish(t, e, &identityv1.UserUpdated{OccurredAt: timestamppb.New(e.clock.Now().Add(time.Second)), UserId: ada, Name: "Ada", Timezone: "Pacific/Honolulu"})
+		eventually(t, "zone", func() bool {
+			var tz string
+			_ = e.pool.QueryRow(ctx, "SELECT timezone FROM users WHERE id = $1", ada).Scan(&tz)
+			return tz == "Pacific/Honolulu"
+		})
+		hnl := mustZone("Pacific/Honolulu")
+		y, m, d := e.clock.Now().In(hnl).Date()
+		day := &date.Date{Year: int32(y), Month: int32(m), Day: int32(d)}
+		if proto.Equal(day, today(e)) {
+			t.Fatal("test setup: zones share the day")
+		}
+		req := takeAmount(e, r, 1)
+		req.LocalDate = day
+		if _, err := e.client.TakeStep(ctx, as(t, e, ada, req)); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("TakeStep behind: %v", err)
+		}
+		if _, err := e.client.TakeRestDay(ctx, as(t, e, ada, &stepv1.TakeRestDayRequest{RequestId: uuid.NewString(), RhythmId: r, LocalDate: day})); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("TakeRestDay behind: %v", err)
+		}
+		if _, err := e.client.RemoveStep(ctx, as(t, e, ada, &stepv1.RemoveStepRequest{RequestId: uuid.NewString(), StepId: stepToday.Msg.GetStep().GetId()})); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+			t.Errorf("RemoveStep behind: %v", err)
+		}
+	})
+
 	t.Run("events arrive in any order", func(t *testing.T) {
 		// RhythmCreated before UserCreated, TempoChanged before RhythmCreated:
 		// each handler fails until its data arrives, then JetStream redelivers.
