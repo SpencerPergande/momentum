@@ -214,7 +214,26 @@ export async function takeStepApi(request: Caller, rhythmId: string, o: TakeStep
     ...(o.start ? { start: `START_DIFFICULTY_${o.start}` } : {}),
     ...(o.picks ? { picks: o.picks } : {}),
   });
+  await waitForMapSteps(request, rhythmId, o.localDate);
   return r.step;
+}
+
+/**
+ * Waits until the map shows every step that step has for the rhythm on day.
+ * momentum learns of a step from its StepTaken event, a moment after
+ * TakeStep returns.
+ */
+export async function waitForMapSteps(request: Caller, rhythmId: string, day: Day): Promise<void> {
+  const want = (await listStepsApi(request, rhythmId, day)).length;
+  await expect
+    .poll(
+      async () => {
+        const s = (await getMap(request)).scores.find((x) => x.rhythmId === rhythmId);
+        return s?.stepsToday ?? 0;
+      },
+      { timeout: 15000, message: `map shows ${want} steps today` },
+    )
+    .toBeGreaterThanOrEqual(want);
 }
 
 /** The stored gain of a step for its rhythm: today's gain so far, unrounded. */

@@ -69,14 +69,14 @@ test.describe('Workflows 1 and 2 on a fixed date', () => {
     expect(r.tempo?.restDays?.mode).toBe('REST_DAY_MODE_SCHEDULED');
     expect(r.tempo?.restDays?.weekdays).toEqual(['SUNDAY']);
 
-    // The map's "Rest day · momentum held" status line is Workflow 3 and 6 (phase 3),
-    // so phase 2 only checks that the tile tells the person Sunday is a rest day.
-    await expect(tile(page, 'Running')).toContainText(/rest.*sun/i);
+    // Sunday is a scheduled rest day: the tile says so with no tap (workflow 6).
+    await expect(tile(page, 'Running')).toContainText('Rest day · momentum held');
 
     await advanceTime(request, DAY); // Monday noon
     await page.reload();
     await expectMap(page);
-    await expect(tile(page, 'Running')).toContainText(/rest.*sun/i);
+    await expect(tile(page, 'Running')).not.toContainText('Rest day');
+    await expect(page.getByRole('button', { name: 'Take a step in Running' })).toBeVisible();
   });
 
   test('the session lasts past 15 minutes', async ({ page, request, user }) => {
