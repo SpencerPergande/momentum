@@ -59,7 +59,7 @@ except `VoiceNoteTranscribed`, which carries the text.
 refresh token cookie. A shared Go interceptor checks the JWT on every RPC
 not marked "anyone" in the authorization table.
 
-**The formula.** One Go package, `pkg/momentumcalc` (to be written in phase
+**The formula.** One Go package, `pkg/momentumcalc` (written in phase
 3), holds the momentum formula: gain, chain multiplier, volume factor,
 fade, chain halving and rest days. step uses it to compute today's gain in
 the TakeStep response, deriving the chain from its own steps and rest days.
