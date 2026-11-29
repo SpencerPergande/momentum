@@ -147,8 +147,11 @@ test.describe('Workflow 4: take a step', () => {
     const { ids } = await startUser(page, user, TZ);
     const before = await getTempo(page, ids[0]);
 
-    // Keep: the default choice leaves the tempo as it was.
+    // Keep: after Easy the choices are Keep and Bigger. The default, Keep,
+    // leaves the tempo as it was. (With the start question skipped, the app
+    // offers no choice.)
     const sheet = await openStepSheet(page, 'Running');
+    await sheet.getByRole('radiogroup', { name: 'How hard was it to start?' }).getByRole('radio', { name: 'Easy' }).check();
     await takeStepButton(sheet).click();
     const choices =anyDialog(page).getByRole('radiogroup', { name: "Tomorrow's small step" });
     await expect(choices.getByRole('radio')).toHaveCount(2);

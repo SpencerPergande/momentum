@@ -487,3 +487,8 @@ ul.squares {
 .sheet .choice-title {
   color: var(--ink);
 }
+
+/* The accent on accent-soft is below 4.5:1, so the summary gain uses ink. */
+.summary .gain {
+  color: var(--ink);
+}
