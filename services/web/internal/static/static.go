@@ -10,17 +10,30 @@ import (
 	"strings"
 )
 
-// dist holds the built web app. The checked-in copy is a placeholder; the
-// web build replaces it before the image is built.
+// dist holds the built web app from `make web-build` (vite build). Only
+// dist/.gitkeep is committed, so a fresh clone builds without Node.
 //
 //go:embed all:dist
 var dist embed.FS
 
-// Dist returns the embedded build output.
+// placeholder is a one-page app served when dist has no build.
+//
+//go:embed placeholder
+var placeholder embed.FS
+
+// Dist returns the embedded build output, or the placeholder page when the
+// web app was not built before `go build`.
 func Dist() fs.FS {
 	sub, err := fs.Sub(dist, "dist")
 	if err != nil {
 		panic(err) // the embed directive guarantees dist exists
+	}
+	if _, err := fs.Stat(sub, "index.html"); err == nil {
+		return sub
+	}
+	sub, err = fs.Sub(placeholder, "placeholder")
+	if err != nil {
+		panic(err)
 	}
 	return sub
 }
