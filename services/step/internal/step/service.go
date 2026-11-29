@@ -145,6 +145,9 @@ func (s *Service) TakeStep(ctx context.Context, req *connect.Request[stepv1.Take
 		if err := checkToday(m.GetLocalDate(), c.today); err != nil {
 			return err
 		}
+		if err := checkNotBehind(ctx, tx, u.ID, info.ID, c.today); err != nil {
+			return err
+		}
 		vs, err := loadVersions(ctx, tx, info.ID)
 		if err != nil {
 			return err
@@ -301,6 +304,9 @@ func (s *Service) UpdateStep(ctx context.Context, req *connect.Request[stepv1.Up
 		if row.LocalDate != c.today {
 			return failed("only today's steps can be changed")
 		}
+		if err := checkOpen(ctx, tx, u.ID, row.RhythmID, c.today); err != nil {
+			return err
+		}
 		amount, chosen := updateSize(m)
 
 		// Regrade under the tempo in force when the step was taken, in
@@ -385,6 +391,9 @@ func (s *Service) RemoveStep(ctx context.Context, req *connect.Request[stepv1.Re
 		if row.LocalDate != c.today {
 			return failed("only today's steps can be removed")
 		}
+		if err := checkOpen(ctx, tx, u.ID, row.RhythmID, c.today); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, "DELETE FROM steps WHERE id = $1", row.ID); err != nil {
 			return err
 		}
@@ -453,6 +462,9 @@ func (s *Service) TakeRestDay(ctx context.Context, req *connect.Request[stepv1.T
 			return failed("this rhythm has ended")
 		}
 		if err := checkToday(m.GetLocalDate(), c.today); err != nil {
+			return err
+		}
+		if err := checkNotBehind(ctx, tx, u.ID, info.ID, c.today); err != nil {
 			return err
 		}
 		var hasStep, already bool
@@ -563,4 +575,38 @@ func NewHandler(s *Service, v *auth.Verifier) (string, http.Handler, error) {
 		validator,
 	))
 	return path, h, nil
+}
+
+// checkOpen is what UpdateStep and RemoveStep check on the step's rhythm: the
+// caller is still a current member, the rhythm has not ended, and today is
+// not before a day already written.
+func checkOpen(ctx context.Context, tx pgx.Tx, userID, rhythmID string, today momentumcalc.Date) error {
+	info, err := loadRhythm(ctx, tx, rhythmID, userID)
+	if err != nil {
+		return err
+	}
+	if !info.Current {
+		return notFound("rhythm")
+	}
+	if info.Ended {
+		return failed("this rhythm has ended")
+	}
+	return checkNotBehind(ctx, tx, userID, rhythmID, today)
+}
+
+// checkNotBehind refuses a write dated before the newest day this person has
+// a step or tapped rest day in the rhythm: momentum may have closed that day
+// (for example after a move to a time zone further west).
+func checkNotBehind(ctx context.Context, tx pgx.Tx, userID, rhythmID string, today momentumcalc.Date) error {
+	var newest *time.Time
+	err := tx.QueryRow(ctx, `SELECT max(d) FROM (
+		SELECT s.local_date AS d FROM steps s JOIN step_counts c ON c.step_id = s.id AND c.rhythm_id = $2 WHERE s.user_id = $1
+		UNION ALL SELECT local_date FROM rest_days WHERE user_id = $1 AND rhythm_id = $2) x`, userID, rhythmID).Scan(&newest)
+	if err != nil {
+		return err
+	}
+	if newest != nil && today.Before(fromSQLDate(*newest)) {
+		return failed("a later day already has a step or rest day: this day is closed")
+	}
+	return nil
 }

@@ -74,7 +74,7 @@ type version struct {
 type versions []version
 
 func loadVersions(ctx context.Context, q querier, rhythmID string) (versions, error) {
-	rows, err := q.Query(ctx, "SELECT from_at, tempo FROM rhythm_tempos WHERE rhythm_id = $1 ORDER BY from_at", rhythmID)
+	rows, err := q.Query(ctx, "SELECT from_at, tempo FROM rhythm_tempos WHERE rhythm_id = $1 ORDER BY from_at, seq", rhythmID)
 	if err != nil {
 		return nil, fmt.Errorf("load tempos: %w", err)
 	}

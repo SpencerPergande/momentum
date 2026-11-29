@@ -143,13 +143,13 @@ func userZone(ctx context.Context, tx pgx.Tx, id string) (loc *time.Location, de
 	return location(tz), deleted, nil
 }
 
-func addTempo(ctx context.Context, tx pgx.Tx, rhythmID string, at time.Time, tempo *rhythmv1.Tempo) error {
+func addTempo(ctx context.Context, tx pgx.Tx, rhythmID string, at time.Time, seq uint64, tempo *rhythmv1.Tempo) error {
 	b, err := proto.MarshalOptions{Deterministic: true}.Marshal(tempo)
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO rhythm_tempos (rhythm_id, from_at, tempo) VALUES ($1, $2, $3)
-		ON CONFLICT (rhythm_id, from_at) DO UPDATE SET tempo = EXCLUDED.tempo`, rhythmID, at, b)
+	_, err = tx.Exec(ctx, `INSERT INTO rhythm_tempos (rhythm_id, from_at, seq, tempo) VALUES ($1, $2, $3, $4)
+		ON CONFLICT DO NOTHING`, rhythmID, at, int64(seq), b)
 	if err != nil {
 		return fmt.Errorf("store tempo: %w", err)
 	}
@@ -175,7 +175,7 @@ func (s *Service) HandleRhythmCreated(ctx context.Context, e *rhythmv1.RhythmCre
 			ON CONFLICT (id) DO NOTHING`, e.GetRhythmId(), int16(e.GetKind()), e.GetCreatedBy(), at); err != nil {
 			return fmt.Errorf("store rhythm: %w", err)
 		}
-		if err := addTempo(ctx, tx, e.GetRhythmId(), at, e.GetTempo()); err != nil {
+		if err := addTempo(ctx, tx, e.GetRhythmId(), at, events.Seq(ctx), e.GetTempo()); err != nil {
 			return err
 		}
 		if personal && !deleted {
@@ -216,7 +216,7 @@ func (s *Service) HandleTempoChanged(ctx context.Context, e *rhythmv1.TempoChang
 		if err := rhythmExists(ctx, tx, e.GetRhythmId()); err != nil {
 			return err
 		}
-		return addTempo(ctx, tx, e.GetRhythmId(), occurred(e.GetOccurredAt()), e.GetTempo())
+		return addTempo(ctx, tx, e.GetRhythmId(), occurred(e.GetOccurredAt()), events.Seq(ctx), e.GetTempo())
 	})
 }
 
