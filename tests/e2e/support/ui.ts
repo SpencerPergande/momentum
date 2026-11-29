@@ -30,7 +30,8 @@ export async function signInViaUi(page: Page, testUser: string): Promise<void> {
  * so the next page.goto('/') is signed in.
  */
 export async function signInViaApi(page: Page, testUser: string) {
-  const r = await devSignIn(page.context().request, testUser, { timezone: 'UTC' });
+  await page.goto('/');
+  const r = await devSignIn(page, testUser, { timezone: 'UTC' });
   await page.goto('/');
   return r;
 }
@@ -45,7 +46,9 @@ export function googleButton(page: Page): Locator {
 // ---------- Pick your first rhythm ----------
 
 export function pickHeading(page: Page): Locator {
-  return page.getByRole('heading', { name: /pick your first rhythm/i });
+  // The spec names the screen "Pick your first rhythm" but gives no heading copy;
+  // the app's heading is "What is hard to start?". Both are accepted.
+  return page.getByRole('heading', { name: /pick your first rhythm|what is hard to start/i });
 }
 
 /**
@@ -149,10 +152,19 @@ export async function readPicks(page: Page): Promise<string[]> {
   return (await items.allInnerTexts()).map((t) => t.trim()).filter(Boolean);
 }
 
-/** GUESS: a time field labelled "Nudge time", and a checkbox or radio "No nudge". */
+/**
+ * A time field labelled "Nudge time" (disabled while No nudge is on), and a
+ * switch or checkbox labelled "No nudge". The spec does not give the default;
+ * the app starts with No nudge on, so `set` turns it off first.
+ */
 export const nudge = {
   time: (page: Page) => page.getByLabel(/nudge time/i),
-  none: (page: Page) => page.getByLabel(/no nudge|nudge.*\bnone\b/i),
+  none: (page: Page) => page.getByLabel(/no nudge/i),
+  set: async (page: Page, time: string) => {
+    const none = page.getByLabel(/no nudge/i);
+    if (await none.isChecked()) await none.uncheck();
+    await page.getByLabel(/nudge time/i).fill(time);
+  },
 };
 
 /** Spec: 'Start this rhythm'. */

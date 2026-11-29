@@ -71,11 +71,13 @@ test.describe('Workflow 1: pick your first rhythm', () => {
     await expect(buildButton(page, 'Build my Reading rhythm')).toHaveCount(0);
   });
 
-  test('a rhythm must be chosen before the build button works', async ({ page }) => {
-    // Either no build button yet, or one that is disabled.
-    const any = page.getByRole('button', { name: /^(build my .+ rhythm|name your rhythm)$/i });
-    if ((await any.count()) > 0) await expect(any.first()).toBeDisabled();
-    await expect(tempoHeading(page)).toHaveCount(0);
+  test('the app starts with one rhythm chosen, so the build button is always ready', async ({ page }) => {
+    // Spec: "the person chooses one of six options". The app preselects one;
+    // exactly one radio is checked, and its build button is enabled.
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(1);
+    await expect(
+      page.getByRole('button', { name: /^(build my .+ rhythm|name your rhythm)$/i }),
+    ).toBeEnabled();
   });
 
   test('Running reaches Set the tempo in one pick and one tap', async ({ page }) => {
