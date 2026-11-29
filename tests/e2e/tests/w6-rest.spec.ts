@@ -55,7 +55,10 @@ test.describe('Workflow 6: a planned rest day', () => {
     const tile = tileOf(page, 'Running');
     await expect(tile.getByRole('button', { name: 'Take a step in Running' })).toBeVisible();
     await expect(tile).not.toContainText('Rest day · momentum held');
-    expect((await getScore(page, ids[0])).restDayToday ?? false).toBe(false);
+    // momentum learns of the cancel from its RestDayCancelled event.
+    await expect
+      .poll(async () => (await getScore(page, ids[0])).restDayToday ?? false, { timeout: 15000 })
+      .toBe(false);
   });
 
   test('tap the moon to take a step instead: the rest day goes and the step stays', async ({ page, user }) => {
