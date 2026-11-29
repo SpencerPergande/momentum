@@ -224,3 +224,31 @@ describe("the message and Undo", () => {
     expect(within(status).queryByText(/Step taken/)).not.toBeInTheDocument();
   });
 });
+
+describe("lag and edge cases", () => {
+  it("decides the headline from the day before the step, not the refetched score", async () => {
+    const { dialog, user } = await openSheet({}, { scoreFollowsStep: true });
+    await user.click(within(dialog).getByRole("button", { name: /Take a step/ }));
+    expect(await within(dialog).findByRole("heading", { level: 2, name: "Day 13. Keep rolling." })).toBeVisible();
+    // Give the refetch time to land; the headline stays.
+    await new Promise((r) => setTimeout(r, 700));
+    expect(within(dialog).getByRole("heading", { level: 2, name: "Day 13. Keep rolling." })).toBeVisible();
+  });
+
+  it("lets Less go from 1.5 down to 1", async () => {
+    const { dialog, user } = await openSheet();
+    const amount = within(dialog).getByRole("spinbutton", { name: "Amount in minutes" });
+    await user.clear(amount);
+    await user.type(amount, "1.5");
+    await user.click(within(dialog).getByRole("button", { name: "Less" }));
+    expect(amount).toHaveValue(1);
+    expect(within(dialog).getByRole("button", { name: "Less" })).toBeDisabled();
+  });
+
+  it("offers no tempo change when the start question is skipped", async () => {
+    const { dialog, user } = await openSheet();
+    await user.click(within(dialog).getByRole("button", { name: /Take a step/ }));
+    await within(dialog).findByRole("button", { name: "Done" });
+    expect(within(dialog).queryByRole("radiogroup", { name: "Tomorrow's small step" })).not.toBeInTheDocument();
+  });
+});

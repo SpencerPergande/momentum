@@ -300,7 +300,6 @@ ul.squares {
 @keyframes sheet-up {
   from {
     transform: translateY(24px);
-    opacity: 0;
   }
 }
 
@@ -478,4 +477,13 @@ ul.squares {
 
 .step-title {
   font-weight: 600;
+}
+
+/* Text on the sheet keeps at least 4.5:1 in light and dark. */
+.sheet .small.muted,
+.sheet legend,
+.sheet .note,
+.sheet .choice-hint,
+.sheet .choice-title {
+  color: var(--ink);
 }

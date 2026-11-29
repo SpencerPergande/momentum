@@ -113,6 +113,8 @@ interface Opts {
   /** The step TakeStep returns. */
   takeStepGain?: number;
   noMomentumService?: boolean;
+  /** After TakeStep the scores show the new step, as a refetch does. */
+  scoreFollowsStep?: boolean;
 }
 
 /** setup renders the app at path on a mocked transport and records writes. */
@@ -150,6 +152,10 @@ export function setup(path: string, opts: Opts) {
     r.service(StepService, {
       takeStep: (req) => {
         calls.takeStep.push(req);
+        if (opts.scoreFollowsStep) {
+          const cur = world.scores[req.rhythmId]!;
+          world.scores[req.rhythmId] = { ...cur, stepsToday: (cur.stepsToday ?? 0) + 1 } as typeof cur;
+        }
         if (failures > 0) {
           failures--;
           throw opts.takeStepFails!.error;

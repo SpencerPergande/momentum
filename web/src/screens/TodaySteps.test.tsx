@@ -135,6 +135,20 @@ describe("Edit this step", () => {
   });
 });
 
+describe("Edit grades with the server's size", () => {
+  it("checks the radio of the step's count, not the current tempo", async () => {
+    // 2 minutes is Steady now, but the server graded this step Strong.
+    const odd = [{ ...steps[1]!, counts: [{ rhythmId: PRAYER_ID, size: StepSize.STRONG, momentumGain: 9 }] }];
+    const { user } = setup("/", {
+      world: { steps: odd, scores: { [PRAYER_ID]: score(PRAYER_ID, { stepsToday: 1, largestSizeToday: StepSize.STRONG, todayGain: 9 }) } },
+    });
+    await user.click(await screen.findByRole("button", { name: "See today's steps in Prayer" }));
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    const sheet = await screen.findByRole("dialog", { name: "Edit this step" });
+    expect(await within(sheet).findByRole("radio", { name: "Strong" })).toBeChecked();
+  });
+});
+
 describe("planned rest days", () => {
   it("takes a rest day and undoes it", async () => {
     const { user, calls } = setup("/", {});
