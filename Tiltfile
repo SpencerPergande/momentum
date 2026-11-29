@@ -70,7 +70,7 @@ go_service('web', './services/web/cmd/server', ['services/web'])
 # identity and rhythm are optional until their code exists: with no
 # services/<name>/cmd/server the service is left out of the cluster (its
 # Deployment, Service and Ingress are filtered from the rendered manifests).
-OPTIONAL_SERVICES = ['identity', 'rhythm']
+OPTIONAL_SERVICES = ['identity', 'rhythm', 'momentum']
 present = []
 app_yaml = kustomize('deploy/overlays/dev')
 for svc in OPTIONAL_SERVICES:
@@ -100,6 +100,7 @@ k8s_resource(
 SERVICE_OBJECTS = {
     'identity': ['identity:ingress', 'identity-dev:ingress'],
     'rhythm': ['rhythm:ingress'],
+    'momentum': ['momentum:ingress'],
 }
 for svc in present:
     k8s_resource(
