@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"sync"
 	"time"
 
 	"connectrpc.com/connect"
@@ -29,6 +30,10 @@ type Service struct {
 	// js is set by Subscribe. The day close asks it whether the step
 	// consumers have caught up.
 	js jetstream.JetStream
+
+	blockMu       sync.Mutex
+	blockedSince  time.Time
+	blockedLogged bool
 }
 
 var _ momentumv1connect.MomentumServiceHandler = (*Service)(nil)
@@ -61,7 +66,7 @@ func (s *Service) GetMomentumMap(ctx context.Context, _ *connect.Request[momentu
 	if err != nil {
 		return nil, s.fail("GetMomentumMap", err)
 	}
-	rows, err := s.pool.Query(ctx, `SELECT m.rhythm_id::text, m.joined_at
+	rows, err := s.pool.Query(ctx, `SELECT m.rhythm_id::text, m.first_day
 		FROM members m JOIN rhythms r ON r.id = m.rhythm_id
 		WHERE m.user_id = $1 AND m.left_at IS NULL AND NOT r.removed AND r.ended_on IS NULL AND r.kind <> 0
 		ORDER BY r.created_at, r.id`, u.ID)
@@ -70,7 +75,7 @@ func (s *Service) GetMomentumMap(ctx context.Context, _ *connect.Request[momentu
 	}
 	type item struct {
 		id string
-		at time.Time
+		at time.Time // first day, as a date
 	}
 	var items []item
 	for rows.Next() {
@@ -90,7 +95,7 @@ func (s *Service) GetMomentumMap(ctx context.Context, _ *connect.Request[momentu
 	resp := &momentumv1.GetMomentumMapResponse{}
 	var sum float64
 	for _, it := range items {
-		sc, err := loadScore(ctx, s.pool, u.ID, it.id, it.at, loc, now)
+		sc, err := loadScore(ctx, s.pool, u.ID, it.id, fromSQLDate(it.at), loc, now)
 		if err != nil {
 			return nil, s.fail("GetMomentumMap", err)
 		}
@@ -114,7 +119,7 @@ func (s *Service) GetRhythmDetail(ctx context.Context, req *connect.Request[mome
 	if err != nil {
 		return nil, s.fail("GetRhythmDetail", err)
 	}
-	sc, err := loadScore(ctx, s.pool, u.ID, m.RhythmID, m.JoinedAt, loc, s.now())
+	sc, err := loadScore(ctx, s.pool, u.ID, m.RhythmID, m.FirstDay, loc, s.now())
 	if err != nil {
 		return nil, s.fail("GetRhythmDetail", err)
 	}

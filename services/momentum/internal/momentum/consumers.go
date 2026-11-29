@@ -28,6 +28,13 @@ var stepEvents = []proto.Message{
 	&stepv1.RestDayTaken{}, &stepv1.RestDayCancelled{},
 }
 
+// allEvents are the events momentum consumes, one durable consumer each.
+var allEvents = append([]proto.Message{
+	&identityv1.UserCreated{}, &identityv1.UserUpdated{}, &identityv1.UserDeleted{},
+	&rhythmv1.RhythmCreated{}, &rhythmv1.TempoChanged{}, &rhythmv1.MemberJoined{}, &rhythmv1.MemberLeft{},
+	&rhythmv1.RhythmRemoved{}, &rhythmv1.RhythmEnded{},
+}, stepEvents...)
+
 // Subscribe starts momentum's consumers. They stop when ctx is cancelled.
 func (s *Service) Subscribe(ctx context.Context, js jetstream.JetStream) error {
 	s.js = js
@@ -63,27 +70,30 @@ func sub[T proto.Message](ctx context.Context, js jetstream.JetStream, opts even
 	}
 }
 
-// stepConsumersIdle reports whether every step-event consumer has handled
-// every message that is in the stream: nothing waiting and nothing out for
-// delivery. Without NATS (unit tests) it is always true.
-func (s *Service) stepConsumersIdle(ctx context.Context) (bool, error) {
+// busyConsumers lists the consumers that still have messages waiting or out
+// for delivery, with their counts ("momentum-StepTaken: 2 pending, 0 in
+// flight"). A late event of any type can change a close, so the day close
+// waits for all of them. Without NATS (unit tests) nothing is busy.
+func (s *Service) busyConsumers(ctx context.Context) ([]string, error) {
 	if s.js == nil {
-		return true, nil
+		return nil, nil
 	}
-	for _, e := range stepEvents {
-		cons, err := s.js.Consumer(ctx, events.StreamName, events.ConsumerName(ServiceName, e))
+	var busy []string
+	for _, e := range allEvents {
+		name := events.ConsumerName(ServiceName, e)
+		cons, err := s.js.Consumer(ctx, events.StreamName, name)
 		if err != nil {
-			return false, fmt.Errorf("look up consumer: %w", err)
+			return nil, fmt.Errorf("look up consumer: %w", err)
 		}
 		info, err := cons.Info(ctx)
 		if err != nil {
-			return false, fmt.Errorf("consumer info: %w", err)
+			return nil, fmt.Errorf("consumer info: %w", err)
 		}
 		if info.NumPending > 0 || info.NumAckPending > 0 {
-			return false, nil
+			busy = append(busy, fmt.Sprintf("%s: %d pending, %d in flight", name, info.NumPending, info.NumAckPending))
 		}
 	}
-	return true, nil
+	return busy, nil
 }
 
 func occurred(ts *timestamppb.Timestamp) time.Time {
@@ -158,12 +168,13 @@ func (s *Service) HandleUserDeleted(ctx context.Context, e *identityv1.UserDelet
 // --- rhythm ---
 
 func addTempo(ctx context.Context, tx pgx.Tx, eventID, rhythmID string, at time.Time, t *rhythmv1.Tempo) error {
+	seq := int64(events.Seq(ctx))
 	raw, err := proto.Marshal(t)
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO tempo_versions (event_id, rhythm_id, from_at, tempo) VALUES ($1, $2, $3, $4)
-		ON CONFLICT DO NOTHING`, eventID, rhythmID, at, raw)
+	_, err = tx.Exec(ctx, `INSERT INTO tempo_versions (event_id, rhythm_id, from_at, tempo, seq) VALUES ($1, $2, $3, $4, $5)
+		ON CONFLICT DO NOTHING`, eventID, rhythmID, at, raw, seq)
 	if err != nil {
 		return fmt.Errorf("add tempo version: %w", err)
 	}
@@ -171,12 +182,24 @@ func addTempo(ctx context.Context, tx pgx.Tx, eventID, rhythmID string, at time.
 }
 
 func addMember(ctx context.Context, tx pgx.Tx, rhythmID, userID string, at time.Time) error {
-	if gone, err := userDeleted(ctx, tx, userID); err != nil || gone {
+	var tz string
+	var deleted bool
+	err := tx.QueryRow(ctx, "SELECT timezone, deleted FROM users WHERE id = $1", userID).Scan(&tz, &deleted)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("user %s has not arrived yet", userID)
+	}
+	if err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO members (rhythm_id, user_id, joined_at) VALUES ($1, $2, $3)
-		ON CONFLICT (rhythm_id, user_id) DO UPDATE SET joined_at = EXCLUDED.joined_at, left_at = NULL
-		WHERE members.left_at IS NOT NULL`, rhythmID, userID, at)
+	if deleted {
+		return nil
+	}
+	// The first day is fixed here, in the zone the user has now.
+	first := calc.DateOf(at, location(tz))
+	_, err = tx.Exec(ctx, `INSERT INTO members (rhythm_id, user_id, joined_at, first_day) VALUES ($1, $2, $3, $4)
+		ON CONFLICT (rhythm_id, user_id) DO UPDATE SET joined_at = EXCLUDED.joined_at,
+			first_day = EXCLUDED.first_day, left_at = NULL
+		WHERE members.left_at IS NOT NULL`, rhythmID, userID, at, sqlDate(first))
 	if err != nil {
 		return fmt.Errorf("add member: %w", err)
 	}
@@ -300,10 +323,11 @@ type stepState struct {
 
 // applyStep stores a step, unless it was removed or a newer state is already
 // stored (the step events are on separate consumers).
-func applyStep(ctx context.Context, tx pgx.Tx, st stepState) error {
+func (s *Service) applyStep(ctx context.Context, tx pgx.Tx, st stepState) error {
 	if gone, err := userDeleted(ctx, tx, st.userID); err != nil || gone {
 		return err
 	}
+	seq := int64(events.Seq(ctx))
 	if _, err := tx.Exec(ctx, `INSERT INTO steps (step_id, user_id, updated_at) VALUES ($1, $2, $3)
 		ON CONFLICT DO NOTHING`, st.id, st.userID, st.at); err != nil {
 		return fmt.Errorf("add step: %w", err)
@@ -313,7 +337,7 @@ func applyStep(ctx context.Context, tx pgx.Tx, st stepState) error {
 			return err
 		}
 	}
-	tag, err := tx.Exec(ctx, "UPDATE steps SET updated_at = $2 WHERE step_id = $1 AND NOT removed AND updated_at <= $2", st.id, st.at)
+	tag, err := tx.Exec(ctx, "UPDATE steps SET updated_at = $2, seq = $3 WHERE step_id = $1 AND NOT removed AND seq < $3", st.id, st.at, seq)
 	if err != nil {
 		return err
 	}
@@ -337,6 +361,9 @@ func applyStep(ctx context.Context, tx pgx.Tx, st stepState) error {
 			st.id, c.GetRhythmId(), st.userID, sqlDate(st.date), st.amount, int16(size)); err != nil {
 			return fmt.Errorf("add step count: %w", err)
 		}
+		if err := s.warnIfClosed(ctx, tx, st.userID, c.GetRhythmId(), st.date); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -344,7 +371,7 @@ func applyStep(ctx context.Context, tx pgx.Tx, st stepState) error {
 // HandleStepTaken stores a new step.
 func (s *Service) HandleStepTaken(ctx context.Context, e *stepv1.StepTaken) error {
 	return events.OnceTx(ctx, s.pool, e, func(tx pgx.Tx) error {
-		return applyStep(ctx, tx, stepState{
+		return s.applyStep(ctx, tx, stepState{
 			id: e.GetStepId(), userID: e.GetUserId(), rhythmID: e.GetRhythmId(), at: occurred(e.GetOccurredAt()), taken: true,
 			date: calc.FromProtoDate(e.GetLocalDate()), amount: e.Amount, chosen: e.GetChosenSize(), counts: e.GetCounts(),
 		})
@@ -354,7 +381,7 @@ func (s *Service) HandleStepTaken(ctx context.Context, e *stepv1.StepTaken) erro
 // HandleStepUpdated replaces a step's state.
 func (s *Service) HandleStepUpdated(ctx context.Context, e *stepv1.StepUpdated) error {
 	return events.OnceTx(ctx, s.pool, e, func(tx pgx.Tx) error {
-		return applyStep(ctx, tx, stepState{
+		return s.applyStep(ctx, tx, stepState{
 			id: e.GetStepId(), userID: e.GetUserId(), rhythmID: e.GetRhythmId(), at: occurred(e.GetOccurredAt()),
 			date: calc.FromProtoDate(e.GetLocalDate()), amount: e.Amount, chosen: e.GetChosenSize(), counts: e.GetCounts(),
 		})
@@ -371,34 +398,59 @@ func (s *Service) HandleStepRemoved(ctx context.Context, e *stepv1.StepRemoved) 
 			ON CONFLICT (step_id) DO UPDATE SET removed = true`, e.GetStepId(), e.GetUserId(), occurred(e.GetOccurredAt())); err != nil {
 			return fmt.Errorf("remove step: %w", err)
 		}
-		_, err := tx.Exec(ctx, "DELETE FROM step_counts WHERE step_id = $1", e.GetStepId())
-		return err
+		if _, err := tx.Exec(ctx, "DELETE FROM step_counts WHERE step_id = $1", e.GetStepId()); err != nil {
+			return err
+		}
+		for _, r := range e.GetRhythmIds() {
+			if err := s.warnIfClosed(ctx, tx, e.GetUserId(), r, calc.FromProtoDate(e.GetLocalDate())); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
-func setRest(ctx context.Context, tx pgx.Tx, userID, rhythmID string, date calc.Date, active bool, at time.Time) error {
+func (s *Service) setRest(ctx context.Context, tx pgx.Tx, userID, rhythmID string, date calc.Date, active bool, at time.Time) error {
 	if gone, err := userDeleted(ctx, tx, userID); err != nil || gone {
 		return err
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO rest_days (user_id, rhythm_id, local_date, active, updated_at) VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (user_id, rhythm_id, local_date) DO UPDATE SET active = EXCLUDED.active, updated_at = EXCLUDED.updated_at
-		WHERE rest_days.updated_at <= EXCLUDED.updated_at`, userID, rhythmID, sqlDate(date), active, at)
+	_, err := tx.Exec(ctx, `INSERT INTO rest_days (user_id, rhythm_id, local_date, active, updated_at, seq) VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (user_id, rhythm_id, local_date) DO UPDATE SET active = EXCLUDED.active,
+			updated_at = EXCLUDED.updated_at, seq = EXCLUDED.seq
+		WHERE rest_days.seq < EXCLUDED.seq`, userID, rhythmID, sqlDate(date), active, at, int64(events.Seq(ctx)))
 	if err != nil {
 		return fmt.Errorf("set rest day: %w", err)
 	}
+	return s.warnIfClosed(ctx, tx, userID, rhythmID, date)
+}
+
+// warnIfClosed logs a step or rest-day event for a day that has already
+// closed. The closed day does not change.
+func (s *Service) warnIfClosed(ctx context.Context, tx pgx.Tx, userID, rhythmID string, date calc.Date) error {
+	var one int
+	err := tx.QueryRow(ctx, `SELECT 1 FROM closed_days WHERE user_id = $1 AND rhythm_id = $2 AND local_date = $3`,
+		userID, rhythmID, sqlDate(date)).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	s.log.Warn("event for a day that is already closed; the closed day is unchanged",
+		"user_id", userID, "rhythm_id", rhythmID, "local_date", date.String())
 	return nil
 }
 
 // HandleRestDayTaken freezes a day.
 func (s *Service) HandleRestDayTaken(ctx context.Context, e *stepv1.RestDayTaken) error {
 	return events.OnceTx(ctx, s.pool, e, func(tx pgx.Tx) error {
-		return setRest(ctx, tx, e.GetUserId(), e.GetRhythmId(), calc.FromProtoDate(e.GetLocalDate()), true, occurred(e.GetOccurredAt()))
+		return s.setRest(ctx, tx, e.GetUserId(), e.GetRhythmId(), calc.FromProtoDate(e.GetLocalDate()), true, occurred(e.GetOccurredAt()))
 	})
 }
 
 // HandleRestDayCancelled unfreezes a day.
 func (s *Service) HandleRestDayCancelled(ctx context.Context, e *stepv1.RestDayCancelled) error {
 	return events.OnceTx(ctx, s.pool, e, func(tx pgx.Tx) error {
-		return setRest(ctx, tx, e.GetUserId(), e.GetRhythmId(), calc.FromProtoDate(e.GetLocalDate()), false, occurred(e.GetOccurredAt()))
+		return s.setRest(ctx, tx, e.GetUserId(), e.GetRhythmId(), calc.FromProtoDate(e.GetLocalDate()), false, occurred(e.GetOccurredAt()))
 	})
 }

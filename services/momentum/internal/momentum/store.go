@@ -59,7 +59,7 @@ func userLocation(ctx context.Context, q querier, userID, tokenTZ string) (*time
 
 // loadHistory is the tempo history of a rhythm.
 func loadHistory(ctx context.Context, q querier, rhythmID string) (calc.History, error) {
-	rows, err := q.Query(ctx, "SELECT from_at, tempo FROM tempo_versions WHERE rhythm_id = $1 ORDER BY from_at", rhythmID)
+	rows, err := q.Query(ctx, "SELECT from_at, tempo FROM tempo_versions WHERE rhythm_id = $1 ORDER BY from_at, seq", rhythmID)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +161,7 @@ func loadClosedSquares(ctx context.Context, q querier, userID, rhythmID string, 
 // membership is a person's place in a rhythm.
 type membership struct {
 	RhythmID string
-	JoinedAt time.Time
+	FirstDay calc.Date
 	EndedOn  *calc.Date
 }
 
@@ -170,17 +170,19 @@ type membership struct {
 // does not exist.
 func loadMembership(ctx context.Context, q querier, userID, rhythmID string) (membership, error) {
 	m := membership{RhythmID: rhythmID}
+	var fd time.Time
 	var ended *time.Time
-	err := q.QueryRow(ctx, `SELECT m.joined_at, r.ended_on
+	err := q.QueryRow(ctx, `SELECT m.first_day, r.ended_on
 		FROM members m JOIN rhythms r ON r.id = m.rhythm_id
 		WHERE m.rhythm_id = $1 AND m.user_id = $2 AND m.left_at IS NULL AND NOT r.removed`, rhythmID, userID).
-		Scan(&m.JoinedAt, &ended)
+		Scan(&fd, &ended)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return m, connect.NewError(connect.CodeNotFound, errors.New("rhythm not found"))
 	}
 	if err != nil {
 		return m, err
 	}
+	m.FirstDay = fromSQLDate(fd)
 	if ended != nil {
 		d := fromSQLDate(*ended)
 		m.EndedOn = &d
@@ -189,12 +191,11 @@ func loadMembership(ctx context.Context, q querier, userID, rhythmID string) (me
 }
 
 // loadScore builds the score of the caller in one rhythm at now.
-func loadScore(ctx context.Context, q querier, userID, rhythmID string, joinedAt time.Time, loc *time.Location, now time.Time) (score, error) {
+func loadScore(ctx context.Context, q querier, userID, rhythmID string, first calc.Date, loc *time.Location, now time.Time) (score, error) {
 	hist, err := loadHistory(ctx, q, rhythmID)
 	if err != nil {
 		return score{}, err
 	}
-	first := calc.DateOf(joinedAt, loc)
 	today := calc.DateOf(now, loc)
 
 	base, through, ok, err := lastClosed(ctx, q, userID, rhythmID)
