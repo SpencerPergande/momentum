@@ -122,6 +122,21 @@ func (c *Clock) SetTime(ctx context.Context, req *connect.Request[devv1.SetTimeR
 	return connect.NewResponse(&devv1.SetTimeResponse{Now: timestamppb.New(t)}), nil
 }
 
+// ResetTime implements ClockService. It deletes the key, so every service
+// falls back to the real clock.
+func (c *Clock) ResetTime(ctx context.Context, _ *connect.Request[devv1.ResetTimeRequest]) (*connect.Response[devv1.ResetTimeResponse], error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if err := c.KV.Delete(ctx, devmode.ClockKey); err != nil && !errors.Is(err, jetstream.ErrKeyNotFound) {
+		return nil, clockInternal(err)
+	}
+	t, err := c.current(ctx)
+	if err != nil {
+		return nil, clockInternal(err)
+	}
+	return connect.NewResponse(&devv1.ResetTimeResponse{Now: timestamppb.New(t)}), nil
+}
+
 // AdvanceTime implements ClockService.
 func (c *Clock) AdvanceTime(ctx context.Context, req *connect.Request[devv1.AdvanceTimeRequest]) (*connect.Response[devv1.AdvanceTimeResponse], error) {
 	by := req.Msg.GetBy().AsDuration()

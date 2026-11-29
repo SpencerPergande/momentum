@@ -34,6 +34,19 @@ service ClockService {
 
   // AdvanceTime moves the fake time forward.
   rpc AdvanceTime(AdvanceTimeRequest) returns (AdvanceTimeResponse);
+
+  // ResetTime deletes the fake time, so every service uses the real clock
+  // again. It is the only way to move time backwards. End-to-end tests call
+  // it after each test that moves the clock. Data written at a future fake
+  // time stays as it is.
+  rpc ResetTime(ResetTimeRequest) returns (ResetTimeResponse);
+}
+
+message ResetTimeRequest {}
+
+message ResetTimeResponse {
+  // The real time after the reset.
+  google.protobuf.Timestamp now = 1;
 }
 
 message GetTimeRequest {}

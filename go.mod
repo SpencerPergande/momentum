@@ -90,3 +90,9 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f // indirect
 	honnef.co/go/tools v0.8.2 // indirect
 )
+
+ignore (
+	./tests/e2e/node_modules
+	./tools/node_modules
+	./web/node_modules
+)

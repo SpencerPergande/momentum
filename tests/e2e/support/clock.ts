@@ -22,9 +22,9 @@ export async function advanceTime(request: APIRequestContext, seconds: number): 
   return new Date(r.now);
 }
 
-/** Puts the dev clock back on the real time. There is no "unset" RPC. */
+/** Puts the dev clock back on the real time. SetTime cannot move backwards, so this uses ResetTime. */
 export async function resetClock(request: APIRequestContext): Promise<void> {
-  await setTime(request, new Date());
+  await rpc<{ now: string }>(request, CLOCK, 'ResetTime');
 }
 
 export const MINUTE = 60;

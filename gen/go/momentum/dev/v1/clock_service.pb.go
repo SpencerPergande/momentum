@@ -24,6 +24,87 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ResetTimeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetTimeRequest) Reset() {
+	*x = ResetTimeRequest{}
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetTimeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetTimeRequest) ProtoMessage() {}
+
+func (x *ResetTimeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetTimeRequest.ProtoReflect.Descriptor instead.
+func (*ResetTimeRequest) Descriptor() ([]byte, []int) {
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{0}
+}
+
+type ResetTimeResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The real time after the reset.
+	Now           *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=now,proto3" json:"now,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetTimeResponse) Reset() {
+	*x = ResetTimeResponse{}
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetTimeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetTimeResponse) ProtoMessage() {}
+
+func (x *ResetTimeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetTimeResponse.ProtoReflect.Descriptor instead.
+func (*ResetTimeResponse) Descriptor() ([]byte, []int) {
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ResetTimeResponse) GetNow() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Now
+	}
+	return nil
+}
+
 type GetTimeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -32,7 +113,7 @@ type GetTimeRequest struct {
 
 func (x *GetTimeRequest) Reset() {
 	*x = GetTimeRequest{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[0]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +125,7 @@ func (x *GetTimeRequest) String() string {
 func (*GetTimeRequest) ProtoMessage() {}
 
 func (x *GetTimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[0]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +138,7 @@ func (x *GetTimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimeRequest.ProtoReflect.Descriptor instead.
 func (*GetTimeRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{0}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{2}
 }
 
 type GetTimeResponse struct {
@@ -70,7 +151,7 @@ type GetTimeResponse struct {
 
 func (x *GetTimeResponse) Reset() {
 	*x = GetTimeResponse{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[1]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82,7 +163,7 @@ func (x *GetTimeResponse) String() string {
 func (*GetTimeResponse) ProtoMessage() {}
 
 func (x *GetTimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[1]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -95,7 +176,7 @@ func (x *GetTimeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimeResponse.ProtoReflect.Descriptor instead.
 func (*GetTimeResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{1}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetTimeResponse) GetNow() *timestamppb.Timestamp {
@@ -115,7 +196,7 @@ type SetTimeRequest struct {
 
 func (x *SetTimeRequest) Reset() {
 	*x = SetTimeRequest{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[2]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -127,7 +208,7 @@ func (x *SetTimeRequest) String() string {
 func (*SetTimeRequest) ProtoMessage() {}
 
 func (x *SetTimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[2]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -140,7 +221,7 @@ func (x *SetTimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTimeRequest.ProtoReflect.Descriptor instead.
 func (*SetTimeRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{2}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SetTimeRequest) GetNow() *timestamppb.Timestamp {
@@ -160,7 +241,7 @@ type SetTimeResponse struct {
 
 func (x *SetTimeResponse) Reset() {
 	*x = SetTimeResponse{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[3]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -172,7 +253,7 @@ func (x *SetTimeResponse) String() string {
 func (*SetTimeResponse) ProtoMessage() {}
 
 func (x *SetTimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[3]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -185,7 +266,7 @@ func (x *SetTimeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTimeResponse.ProtoReflect.Descriptor instead.
 func (*SetTimeResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{3}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SetTimeResponse) GetNow() *timestamppb.Timestamp {
@@ -205,7 +286,7 @@ type AdvanceTimeRequest struct {
 
 func (x *AdvanceTimeRequest) Reset() {
 	*x = AdvanceTimeRequest{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[4]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -217,7 +298,7 @@ func (x *AdvanceTimeRequest) String() string {
 func (*AdvanceTimeRequest) ProtoMessage() {}
 
 func (x *AdvanceTimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[4]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -230,7 +311,7 @@ func (x *AdvanceTimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdvanceTimeRequest.ProtoReflect.Descriptor instead.
 func (*AdvanceTimeRequest) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{4}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AdvanceTimeRequest) GetBy() *durationpb.Duration {
@@ -250,7 +331,7 @@ type AdvanceTimeResponse struct {
 
 func (x *AdvanceTimeResponse) Reset() {
 	*x = AdvanceTimeResponse{}
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[5]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -262,7 +343,7 @@ func (x *AdvanceTimeResponse) String() string {
 func (*AdvanceTimeResponse) ProtoMessage() {}
 
 func (x *AdvanceTimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[5]
+	mi := &file_momentum_dev_v1_clock_service_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -275,7 +356,7 @@ func (x *AdvanceTimeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdvanceTimeResponse.ProtoReflect.Descriptor instead.
 func (*AdvanceTimeResponse) Descriptor() ([]byte, []int) {
-	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{5}
+	return file_momentum_dev_v1_clock_service_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AdvanceTimeResponse) GetNow() *timestamppb.Timestamp {
@@ -289,7 +370,10 @@ var File_momentum_dev_v1_clock_service_proto protoreflect.FileDescriptor
 
 const file_momentum_dev_v1_clock_service_proto_rawDesc = "" +
 	"\n" +
-	"#momentum/dev/v1/clock_service.proto\x12\x0fmomentum.dev.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x10\n" +
+	"#momentum/dev/v1/clock_service.proto\x12\x0fmomentum.dev.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x12\n" +
+	"\x10ResetTimeRequest\"A\n" +
+	"\x11ResetTimeResponse\x12,\n" +
+	"\x03now\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x03now\"\x10\n" +
 	"\x0eGetTimeRequest\"?\n" +
 	"\x0fGetTimeResponse\x12,\n" +
 	"\x03now\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x03now\"F\n" +
@@ -300,11 +384,12 @@ const file_momentum_dev_v1_clock_service_proto_rawDesc = "" +
 	"\x12AdvanceTimeRequest\x123\n" +
 	"\x02by\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00R\x02by\"C\n" +
 	"\x13AdvanceTimeResponse\x12,\n" +
-	"\x03now\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x03now2\x89\x02\n" +
+	"\x03now\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x03now2\xdd\x02\n" +
 	"\fClockService\x12Q\n" +
 	"\aGetTime\x12\x1f.momentum.dev.v1.GetTimeRequest\x1a .momentum.dev.v1.GetTimeResponse\"\x03\x90\x02\x01\x12L\n" +
 	"\aSetTime\x12\x1f.momentum.dev.v1.SetTimeRequest\x1a .momentum.dev.v1.SetTimeResponse\x12X\n" +
-	"\vAdvanceTime\x12#.momentum.dev.v1.AdvanceTimeRequest\x1a$.momentum.dev.v1.AdvanceTimeResponseB\xc8\x01\n" +
+	"\vAdvanceTime\x12#.momentum.dev.v1.AdvanceTimeRequest\x1a$.momentum.dev.v1.AdvanceTimeResponse\x12R\n" +
+	"\tResetTime\x12!.momentum.dev.v1.ResetTimeRequest\x1a\".momentum.dev.v1.ResetTimeResponseB\xc8\x01\n" +
 	"\x13com.momentum.dev.v1B\x11ClockServiceProtoP\x01Z@github.com/SpencerPergande/momentum/gen/go/momentum/dev/v1;devv1\xa2\x02\x03MDX\xaa\x02\x0fMomentum.Dev.V1\xca\x02\x0fMomentum\\Dev\\V1\xe2\x02\x1bMomentum\\Dev\\V1\\GPBMetadata\xea\x02\x11Momentum::Dev::V1b\x06proto3"
 
 var (
@@ -319,34 +404,39 @@ func file_momentum_dev_v1_clock_service_proto_rawDescGZIP() []byte {
 	return file_momentum_dev_v1_clock_service_proto_rawDescData
 }
 
-var file_momentum_dev_v1_clock_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_momentum_dev_v1_clock_service_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_momentum_dev_v1_clock_service_proto_goTypes = []any{
-	(*GetTimeRequest)(nil),        // 0: momentum.dev.v1.GetTimeRequest
-	(*GetTimeResponse)(nil),       // 1: momentum.dev.v1.GetTimeResponse
-	(*SetTimeRequest)(nil),        // 2: momentum.dev.v1.SetTimeRequest
-	(*SetTimeResponse)(nil),       // 3: momentum.dev.v1.SetTimeResponse
-	(*AdvanceTimeRequest)(nil),    // 4: momentum.dev.v1.AdvanceTimeRequest
-	(*AdvanceTimeResponse)(nil),   // 5: momentum.dev.v1.AdvanceTimeResponse
-	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),   // 7: google.protobuf.Duration
+	(*ResetTimeRequest)(nil),      // 0: momentum.dev.v1.ResetTimeRequest
+	(*ResetTimeResponse)(nil),     // 1: momentum.dev.v1.ResetTimeResponse
+	(*GetTimeRequest)(nil),        // 2: momentum.dev.v1.GetTimeRequest
+	(*GetTimeResponse)(nil),       // 3: momentum.dev.v1.GetTimeResponse
+	(*SetTimeRequest)(nil),        // 4: momentum.dev.v1.SetTimeRequest
+	(*SetTimeResponse)(nil),       // 5: momentum.dev.v1.SetTimeResponse
+	(*AdvanceTimeRequest)(nil),    // 6: momentum.dev.v1.AdvanceTimeRequest
+	(*AdvanceTimeResponse)(nil),   // 7: momentum.dev.v1.AdvanceTimeResponse
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),   // 9: google.protobuf.Duration
 }
 var file_momentum_dev_v1_clock_service_proto_depIdxs = []int32{
-	6, // 0: momentum.dev.v1.GetTimeResponse.now:type_name -> google.protobuf.Timestamp
-	6, // 1: momentum.dev.v1.SetTimeRequest.now:type_name -> google.protobuf.Timestamp
-	6, // 2: momentum.dev.v1.SetTimeResponse.now:type_name -> google.protobuf.Timestamp
-	7, // 3: momentum.dev.v1.AdvanceTimeRequest.by:type_name -> google.protobuf.Duration
-	6, // 4: momentum.dev.v1.AdvanceTimeResponse.now:type_name -> google.protobuf.Timestamp
-	0, // 5: momentum.dev.v1.ClockService.GetTime:input_type -> momentum.dev.v1.GetTimeRequest
-	2, // 6: momentum.dev.v1.ClockService.SetTime:input_type -> momentum.dev.v1.SetTimeRequest
-	4, // 7: momentum.dev.v1.ClockService.AdvanceTime:input_type -> momentum.dev.v1.AdvanceTimeRequest
-	1, // 8: momentum.dev.v1.ClockService.GetTime:output_type -> momentum.dev.v1.GetTimeResponse
-	3, // 9: momentum.dev.v1.ClockService.SetTime:output_type -> momentum.dev.v1.SetTimeResponse
-	5, // 10: momentum.dev.v1.ClockService.AdvanceTime:output_type -> momentum.dev.v1.AdvanceTimeResponse
-	8, // [8:11] is the sub-list for method output_type
-	5, // [5:8] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8,  // 0: momentum.dev.v1.ResetTimeResponse.now:type_name -> google.protobuf.Timestamp
+	8,  // 1: momentum.dev.v1.GetTimeResponse.now:type_name -> google.protobuf.Timestamp
+	8,  // 2: momentum.dev.v1.SetTimeRequest.now:type_name -> google.protobuf.Timestamp
+	8,  // 3: momentum.dev.v1.SetTimeResponse.now:type_name -> google.protobuf.Timestamp
+	9,  // 4: momentum.dev.v1.AdvanceTimeRequest.by:type_name -> google.protobuf.Duration
+	8,  // 5: momentum.dev.v1.AdvanceTimeResponse.now:type_name -> google.protobuf.Timestamp
+	2,  // 6: momentum.dev.v1.ClockService.GetTime:input_type -> momentum.dev.v1.GetTimeRequest
+	4,  // 7: momentum.dev.v1.ClockService.SetTime:input_type -> momentum.dev.v1.SetTimeRequest
+	6,  // 8: momentum.dev.v1.ClockService.AdvanceTime:input_type -> momentum.dev.v1.AdvanceTimeRequest
+	0,  // 9: momentum.dev.v1.ClockService.ResetTime:input_type -> momentum.dev.v1.ResetTimeRequest
+	3,  // 10: momentum.dev.v1.ClockService.GetTime:output_type -> momentum.dev.v1.GetTimeResponse
+	5,  // 11: momentum.dev.v1.ClockService.SetTime:output_type -> momentum.dev.v1.SetTimeResponse
+	7,  // 12: momentum.dev.v1.ClockService.AdvanceTime:output_type -> momentum.dev.v1.AdvanceTimeResponse
+	1,  // 13: momentum.dev.v1.ClockService.ResetTime:output_type -> momentum.dev.v1.ResetTimeResponse
+	10, // [10:14] is the sub-list for method output_type
+	6,  // [6:10] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_momentum_dev_v1_clock_service_proto_init() }
@@ -360,7 +450,7 @@ func file_momentum_dev_v1_clock_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_momentum_dev_v1_clock_service_proto_rawDesc), len(file_momentum_dev_v1_clock_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
