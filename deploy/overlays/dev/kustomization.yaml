@@ -4,35 +4,62 @@ kind: Kustomization
 namespace: momentum
 resources:
   - ../../base/web
+  - ../../base/identity
+  - ../../base/rhythm
+  - dev-ingress.yaml
 labels:
   - includeSelectors: false
     includeTemplates: true
     pairs:
       app.kubernetes.io/instance: momentum-dev
 patches:
-  # Dev hosts. Both reach Traefik's LoadBalancer Service, which OrbStack serves on
-  # *.k8s.orb.local and on localhost:80.
+  # Dev hosts, for every Ingress. Both reach Traefik's LoadBalancer Service, which
+  # OrbStack serves on *.k8s.orb.local and on localhost:80.
   #   momentum.k8s.orb.local  preferred; OrbStack DNS -> the cluster's LB address.
   #   momentum.localhost      fallback; browsers and curl resolve *.localhost to
   #                           127.0.0.1 without DNS, so it works even when the
   #                           host cannot route to OrbStack's bridge network.
+  # (copy duplicates rule 0 with all its paths, then each copy gets its host.)
   - target:
       kind: Ingress
-      name: web
     patch: |-
+      - op: copy
+        from: /spec/rules/0
+        path: /spec/rules/-
       - op: replace
         path: /spec/rules/0/host
         value: momentum.k8s.orb.local
+      - op: replace
+        path: /spec/rules/1/host
+        value: momentum.localhost
+  # Environment. Secrets (database URLs, JWT keys) come from hack/dev-secrets.sh.
+  - target: {kind: Deployment, name: web}
+    patch: |-
       - op: add
-        path: /spec/rules/-
-        value:
-          host: momentum.localhost
-          http:
-            paths:
-              - path: /
-                pathType: Prefix
-                backend:
-                  service:
-                    name: web
-                    port:
-                      name: http
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: dev}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_DEV_CLOCK, value: "1"}
+  - target: {kind: Deployment, name: rhythm}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: dev}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_DEV_CLOCK, value: "1"}
+  - target: {kind: Deployment, name: identity}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: dev}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_DEV_CLOCK, value: "1"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_DEV_AUTH, value: "1"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_COOKIE_SECURE, value: "false"}

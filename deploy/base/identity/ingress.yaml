@@ -1,0 +1,23 @@
+# Connect calls are HTTP POST to /<proto package>.<Service>/<Method>, for example
+# /momentum.identity.v1.IdentityService/GetCurrentUser. Ingress "Prefix" matches
+# whole path segments, so a bare /momentum.identity.v1. prefix would match nothing;
+# list each proto service of the package instead. Add a path when a new service
+# joins this package. The longest prefix beats web's catch-all "/".
+# The host is a placeholder; each overlay patches it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: identity
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: APP_HOST
+      http:
+        paths:
+          - path: /momentum.identity.v1.IdentityService
+            pathType: Prefix
+            backend:
+              service:
+                name: identity
+                port:
+                  name: http

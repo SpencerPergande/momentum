@@ -108,3 +108,6 @@ jobs:
 
       - name: Render every overlay and validate with kubeconform
         run: hack/render-manifests.sh --validate
+
+      - name: Prod overlay has no dev switches
+        run: hack/check-prod-overlay.sh

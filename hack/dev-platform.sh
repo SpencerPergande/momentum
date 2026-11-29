@@ -6,7 +6,7 @@
 #   hack/dev-platform.sh --down          # uninstall everything (destroys data!);
 #                                        # asks y/N on a TTY, else needs FORCE=1
 #
-# Components: namespaces traefik cnpg postgres nats seaweedfs
+# Components: namespaces traefik cnpg secrets postgres nats seaweedfs
 #
 # Idempotent: every step is `kubectl apply` or `helm upgrade --install` with a
 # pinned chart version, so running it again is a no-op apart from Helm
@@ -89,8 +89,15 @@ do_cnpg() {
   helm_install cnpg platform "$CNPG_REPO" cloudnative-pg "$CNPG_CHART_VERSION" "$PLATFORM/cloudnative-pg"
 }
 
+# Dev-only generated Secrets (role passwords, DATABASE_URLs, JWT keys); see hack/dev-secrets.sh.
+do_secrets() {
+  "$ROOT/hack/dev-secrets.sh"
+}
+
 do_postgres() {
   log "postgres Cluster momentum-pg"
+  # The DatabaseRole resources read their password Secrets, so create those first.
+  do_secrets
   # The operator's webhook must be serving before the Cluster can be admitted.
   kc -n platform rollout status deployment/cnpg-cloudnative-pg --timeout=5m
   kc apply -k "$PLATFORM/postgres/overlays/dev"
@@ -106,6 +113,24 @@ do_postgres() {
 
 do_nats() {
   helm_install nats data "$NATS_REPO" nats "$NATS_CHART_VERSION" "$PLATFORM/nats"
+  nats_bootstrap
+}
+
+# Dev JetStream objects, created through the nats-box pod. Idempotent: each is
+# only added when `info` says it does not exist yet.
+#   stream MOMENTUM_EVENTS  subjects momentum.> (docs/services.md "Events")
+#   KV bucket dev-clock     the fake clock (MOMENTUM_DEV_CLOCK=1)
+# (VOICE_JOBS, subjects voicejobs.>, is added in phase 4b with the voice service.)
+nats_bootstrap() {
+  log "NATS stream MOMENTUM_EVENTS and KV bucket dev-clock"
+  kc -n data rollout status deployment/nats-box --timeout=2m
+  local box=(kc -n data exec deploy/nats-box --)
+  "${box[@]}" nats stream info MOMENTUM_EVENTS >/dev/null 2>&1 ||
+    "${box[@]}" nats stream add MOMENTUM_EVENTS --subjects 'momentum.>' \
+      --storage file --retention limits --discard old --max-age 168h \
+      --replicas 1 --defaults >/dev/null
+  "${box[@]}" nats kv info dev-clock >/dev/null 2>&1 ||
+    "${box[@]}" nats kv add dev-clock --replicas 1 >/dev/null
 }
 
 do_seaweedfs() {
@@ -138,7 +163,7 @@ do_down() {
   kc delete -f "$PLATFORM/namespaces.yaml" --ignore-not-found --wait=true
 }
 
-ALL=(namespaces traefik cnpg postgres nats seaweedfs)
+ALL=(namespaces traefik cnpg secrets postgres nats seaweedfs)
 
 if [[ "${1:-}" == "--down" ]]; then
   do_down
@@ -152,7 +177,7 @@ fi
 
 for c in "${components[@]}"; do
   case "$c" in
-    namespaces|traefik|cnpg|postgres|nats|seaweedfs) "do_$c" ;;
+    namespaces|traefik|cnpg|secrets|postgres|nats|seaweedfs) "do_$c" ;;
     *) echo "unknown component: $c (want one of: ${ALL[*]})" >&2; exit 2 ;;
   esac
 done

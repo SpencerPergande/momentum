@@ -13,10 +13,14 @@ deploy/
                             (dev sets instances and the local-path StorageClass; prod adds its own overlay)
     nats/                   NATS + JetStream: values.yaml + values-dev.yaml
     seaweedfs/              S3 object store: values.yaml + values-dev.yaml + secret-dev.yaml
-  base/<svc>/               one directory per service: Deployment, Service, Ingress
-  overlays/dev/             OrbStack overlay (namespace, host, labels)
+  base/<svc>/               one directory per service (web, identity, rhythm): Deployment, Service, Ingress
+  overlays/dev/             OrbStack overlay (namespace, hosts, env, dev-only ingress)
+  overlays/prod/            prod skeleton (namespace, host placeholder, MOMENTUM_ENV=prod)
 hack/
-  dev-platform.sh           install/upgrade/uninstall the dev platform (pinned versions live here)
+  dev-platform.sh           install/upgrade/uninstall the dev platform (pinned versions live here);
+                            also creates the NATS stream and KV bucket
+  dev-secrets.sh            generate the dev-only Secrets (DB passwords, JWT keys)
+  check-prod-overlay.sh     CI check: the rendered prod overlay has no dev switches
   ko-build.sh               build a Go command into an image with ko, load it into Docker
   render-manifests.sh       render every kustomization, optionally validate with kubeconform
 Tiltfile                    the dev loop
@@ -31,7 +35,7 @@ any other context. `hack/dev-platform.sh` can be overridden on purpose with
 no override.
 
 ```sh
-make dev-up          # = tilt up: installs the platform, builds web with ko, deploys, watches
+make dev-up          # = tilt up: installs the platform, builds the services with ko, deploys, watches
 make dev-ci          # = tilt ci: same, exits 0 once everything is Ready (~1.5 min from empty)
 make dev-platform    # only (re)install the platform; idempotent, ~10 s when nothing changed
 ```
@@ -74,7 +78,7 @@ Chart versions are pinned in `hack/dev-platform.sh`; image tags are pinned in ea
 | Postgres cluster `momentum-pg` | `data` | (CNPG `Cluster`, `deploy/platform/postgres/base`) | n/a | `ghcr.io/cloudnative-pg/postgresql:17.12-202611160820-standard-trixie` |
 | NATS + JetStream | `data` | `nats` (nats-io.github.io/k8s/helm/charts) | 2.15.3 | `nats:2.15.3-alpine`, `natsio/nats-server-config-reloader:0.25.0`, `natsio/nats-box:0.20.2` |
 | SeaweedFS (S3) | `data` | `seaweedfs` (seaweedfs.github.io/seaweedfs/helm) | 4.54.0 | `chrislusf/seaweedfs:4.54` |
-| web | `momentum` | (Kustomize `deploy/base/web`) | n/a | built by ko on `cgr.dev/chainguard/static` pinned by digest in `hack/ko-build.sh` |
+| web, identity, rhythm | `momentum` | (Kustomize `deploy/base/<svc>`) | n/a | built by ko on `cgr.dev/chainguard/static` pinned by digest in `hack/ko-build.sh` |
 
 Dev sizing: Postgres 1 instance, 5Gi; NATS 1 server, 2Gi JetStream file store;
 SeaweedFS 5Gi. All volumes use OrbStack's `local-path` StorageClass.
@@ -124,27 +128,91 @@ Then swapping the backend later only changes `deploy/platform`.
 Verified in dev: unsigned requests get `AccessDenied`; signed requests with the dev
 keys can list both buckets and put/get/delete objects.
 
-## Per-service databases (phase 2)
+## Per-service databases and secrets
 
 One CNPG `Cluster` (`momentum-pg`) hosts one database per service, each owned by
-its own role, so a service can only touch its own data. CloudNativePG 1.30 manages
-both declaratively. For a service `identity`:
+its own login role, so a service can only touch its own data. The installed
+operator (1.30) has the `Database` and `DatabaseRole` CRDs, so both are declarative
+(no bootstrap SQL, no `managed.roles`). Per service, in
+`deploy/platform/postgres/base/databases/<svc>.yaml`: a `DatabaseRole` and a
+`Database` (owner = the role, `retain` reclaim policies, so deleting the manifest
+never drops data).
 
-1. A Secret with the role's password (`kubernetes.io/basic-auth`, keys `username`
-   and `password`), in `data`. Dev: a checked-in dev Secret like
-   `seaweedfs/secret-dev.yaml`; prod: SOPS-encrypted via Flux.
-2. A `DatabaseRole` (`postgresql.cnpg.io/v1`, `spec.cluster.name: momentum-pg`,
-   `spec.name: identity`, `login: true`, `passwordSecret.name: <that secret>`).
-   (On older operators the same thing is `Cluster.spec.managed.roles`.)
-3. A `Database` (`spec.cluster.name: momentum-pg`, `spec.name: identity`,
-   `spec.owner: identity`, `databaseReclaimPolicy: retain`).
-4. The service's Deployment (namespace `momentum`) gets `DATABASE_URL` /
-   `PG*` env from a copy of the credentials in `momentum` (Secrets cannot be read
-   across namespaces), pointing at `momentum-pg-rw.data.svc:5432/identity`.
+Secrets are not committed. `hack/dev-secrets.sh` (run by `hack/dev-platform.sh
+secrets`, and by the `postgres` component first) creates them once and reuses
+them on later runs:
 
-Put these under `deploy/platform/postgres/base/` (`databases/<svc>.yaml`) so they ship
-with the cluster. Backups to the `pg-backups` bucket (Barman Cloud plugin) are a
-later step.
+| Secret | Namespace | Keys | Used by |
+| --- | --- | --- | --- |
+| `identity-pg-role`, `rhythm-pg-role` | `data` | `username`, `password` (basic-auth) | the CNPG `DatabaseRole` |
+| `identity-db`, `rhythm-db` | `momentum` | `DATABASE_URL` | the service's `DATABASE_URL` env |
+| `momentum-jwt-private` | `momentum` | `MOMENTUM_JWT_PRIVATE_KEY` (Ed25519 PEM) | identity only |
+| `momentum-jwt-public` | `momentum` | `MOMENTUM_JWT_PUBLIC_KEY` (PEM) | identity and rhythm |
+
+`DATABASE_URL` is `postgres://<svc>:<password>@momentum-pg-rw.data.svc:5432/<svc>?sslmode=require`.
+The JWT private key is a separate Secret so that only identity's Deployment
+references it. Prod: SOPS-encrypted Secrets with the same names and keys.
+Deleting the `momentum-jwt-*` Secrets and re-running the script rotates the key
+(all sessions end).
+
+## Events and the dev clock (NATS)
+
+`hack/dev-platform.sh nats` creates, only when missing: the JetStream stream
+`MOMENTUM_EVENTS` (subjects `momentum.>`, file storage, 1 replica, 7-day age
+limit) and the KV bucket `dev-clock`. Check with
+`kubectl --context orbstack -n data exec deploy/nats-box -- nats stream ls` and
+`... nats kv ls`.
+
+## Environment per service
+
+| Variable | web | identity | rhythm | Where |
+| --- | --- | --- | --- | --- |
+| `MOMENTUM_ADDR` | `:8080` | `:8080` | `:8080` | base |
+| `NATS_URL` | | `nats://nats.data.svc:4222` | same | base |
+| `DATABASE_URL`, `MOMENTUM_JWT_PUBLIC_KEY` | | Secrets | Secrets | base |
+| `MOMENTUM_JWT_PRIVATE_KEY` | | Secret | | base |
+| `MOMENTUM_ENV` | dev / prod | dev / prod | dev / prod | overlays |
+| `MOMENTUM_DEV_CLOCK=1` | dev | dev | dev | dev overlay |
+| `MOMENTUM_DEV_AUTH=1` | | dev | | dev overlay |
+| `MOMENTUM_COOKIE_SECURE` | | `false` dev, `true` prod | | overlays |
+
+The prod overlay sets no `MOMENTUM_DEV_*` variable and has no `/momentum.dev.`
+route. `hack/check-prod-overlay.sh` (CI, and `make dev-render`) fails if that
+changes, or if a Deployment lacks `MOMENTUM_ENV=prod`.
+
+## Routing
+
+Connect calls are POSTs to `/momentum.<name>.v1.<Service>/<Method>`. Ingress
+`Prefix` paths match whole path segments, so a bare `/momentum.identity.v1.`
+prefix would match nothing; each Ingress lists the full proto service names
+instead: identity `IdentityService`, rhythm `RhythmService`, and (dev overlay
+only, `dev-ingress.yaml`) `momentum.dev.v1.DevAuthService` and
+`momentum.dev.v1.ClockService`, both to identity. When a package gains a
+service (for example rhythm's `StepService` is in `momentum.step.v1`, a
+separate package and service), add a path to that Ingress. `/` stays on web.
+
+## Trusted client IP (ResolveInvite rate limit)
+
+- **Dev:** nothing to configure. The Traefik entry point has no
+  `forwardedHeaders.trustedIPs`, so Traefik drops any client-sent
+  `X-Forwarded-For` and sets it to the real peer. On OrbStack that peer can be
+  the Docker/LB gateway address, so every dev request may share one IP; fine for
+  dev, but the rate limit then acts per machine. (Not verified against the
+  running cluster in this change.)
+- **Prod (Cloudflare Tunnel -> Traefik):** `cloudflared` is the peer Traefik
+  sees. Cloudflare puts the client address in `CF-Connecting-IP` and appends it
+  to `X-Forwarded-For`. Needed:
+  1. Add the `cloudflared` pod network to the entry point's
+     `forwardedHeaders.trustedIPs` (RKE2: a `HelmChartConfig` for the bundled
+     Traefik), so Traefik keeps the header cloudflared passes instead of
+     replacing it.
+  2. Nothing else may reach Traefik directly (NetworkPolicy or no public
+     LoadBalancer), or a client could set the header itself.
+  3. rhythm must read the same header: `CF-Connecting-IP` is the reliable one
+     (one address, set by Cloudflare, not by the client); `X-Forwarded-For` is a
+     list whose first entry is the client. Decide in `pkg/server` and keep this
+     doc in step. Alternative: a Traefik rate-limit middleware on
+     `/momentum.rhythm.v1.RhythmService/ResolveInvite`.
 
 ## Adding a service
 
@@ -154,20 +222,19 @@ Example: `identity`, a Connect RPC service.
    everywhere (names, `app.kubernetes.io/name` label and selector, container,
    image `momentum/identity`). Set `app.kubernetes.io/component: api`.
 2. In its `ingress.yaml`, replace the `/` path with one `Prefix` path per proto
-   service, for example `/momentum.identity.v1.IdentityService`. Ingress `Prefix`
-   matching works on whole path segments, so use the full service name; a bare
-   `/momentum.identity.v1.` prefix would not match. The longest prefix wins, so
-   these beat web's catch-all `/`.
+   service, for example `/momentum.identity.v1.IdentityService` (see "Routing").
+   The longest prefix wins, so these beat web's catch-all `/`.
 3. Keep the Service annotation
    `traefik.ingress.kubernetes.io/service.serversscheme: h2c` so Traefik talks
    HTTP/2 to the pod (Connect streaming and gRPC need it; `pkg/server` serves h2c).
-4. Add `- ../../base/identity` to `deploy/overlays/dev/kustomization.yaml`. The
-   host patch there targets the `web` Ingress by name; add the same host patch
-   for `identity` (or turn it into a patch that targets every Ingress once there
-   are several).
-5. In the `Tiltfile`: `go_service('identity', './services/identity/cmd/server', ['services/identity'])`
-   and a `k8s_resource('identity', objects=['identity:ingress'], labels=['app'], resource_deps=[...])`
-   (add `'postgres'`/`'nats'` to `resource_deps` if it needs them).
+4. Add `- ../../base/identity` to the `resources` of both overlays, plus a
+   `MOMENTUM_ENV` patch for its Deployment in each. The host patch targets every
+   Ingress, so it needs no change.
+5. In the `Tiltfile`: add the name to `OPTIONAL_SERVICES` and its Ingress objects
+   to `SERVICE_OBJECTS`. A service whose `services/<name>/cmd/server` directory
+   is missing is skipped with a log line, so `tilt up` works before its code
+   exists. A database service also needs `databases/<svc>.yaml` and a loop entry
+   in `hack/dev-secrets.sh`.
 6. `make dev-render` and `tilt ci` must pass.
 
 ## Design notes
@@ -206,7 +273,8 @@ Example: `identity`, a Connect RPC service.
 - **proto**: `buf lint` and `buf breaking --against '.git#branch=main'`, skipped
   until a root `buf.yaml` (v2, `modules: - path: proto`) exists (and `breaking`
   skipped until `origin/main` has that file).
-- **manifests**: `hack/render-manifests.sh --validate` renders every
+- **manifests**: `hack/check-prod-overlay.sh` (no `MOMENTUM_DEV_*`, no `/momentum.dev.`
+  route, `MOMENTUM_ENV=prod` on every Deployment), and `hack/render-manifests.sh --validate` renders every
   `deploy/overlays/*` and `deploy/platform/*` kustomization and validates them,
   plus the plain platform manifests, with kubeconform against Kubernetes 1.36
   (CRDs from the datree CRDs-catalog).
@@ -242,5 +310,10 @@ and a new push to a PR cancels its previous run.
   plugin).
 - Observability (metrics, dashboards) is not set up; the charts' Prometheus
   integrations are turned off.
-- The prod overlay and Flux HelmReleases do not exist yet; `values.yaml` files are
-  written so Flux can reuse them.
+- The prod overlay is a skeleton (placeholder host, no TLS, replicas, image digests
+  or Secrets); Flux HelmReleases do not exist yet; `values.yaml` files are written
+  so Flux can reuse them.
+- Still open from `docs/contracts.md` "Needs infra" (phase 4b, voice): the
+  `VOICE_JOBS` work-queue stream (`voicejobs.>`), and SeaweedFS presigned POST
+  uploads with a `content-length-range` policy on `voice-audio` plus CORS for the
+  app's origin.

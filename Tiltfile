@@ -31,7 +31,10 @@ def platform(name, component, deps, resource_deps=[]):
 platform('namespaces', 'namespaces', ['deploy/platform/namespaces.yaml'])
 platform('traefik', 'traefik', ['deploy/platform/traefik'], ['namespaces'])
 platform('cnpg-operator', 'cnpg', ['deploy/platform/cloudnative-pg'], ['namespaces'])
-platform('postgres', 'postgres', ['deploy/platform/postgres'], ['cnpg-operator'])
+# Generated dev Secrets (DB passwords, DATABASE_URLs, JWT keys), kept across runs.
+platform('secrets', 'secrets', [], ['namespaces'])
+platform('postgres', 'postgres', ['deploy/platform/postgres'], ['cnpg-operator', 'secrets'])
+# Also creates the MOMENTUM_EVENTS stream and the dev-clock KV bucket.
 platform('nats', 'nats', ['deploy/platform/nats'], ['namespaces'])
 platform('object-store', 'seaweedfs', ['deploy/platform/seaweedfs'], ['namespaces'])
 
@@ -54,7 +57,24 @@ def go_service(name, pkg, extra_deps=[]):
 
 go_service('web', './services/web/cmd/server', ['services/web'])
 
-k8s_yaml(kustomize('deploy/overlays/dev'))
+# identity and rhythm are optional until their code exists: with no
+# services/<name>/cmd/server the service is left out of the cluster (its
+# Deployment, Service and Ingress are filtered from the rendered manifests).
+OPTIONAL_SERVICES = ['identity', 'rhythm']
+present = []
+app_yaml = kustomize('deploy/overlays/dev')
+for svc in OPTIONAL_SERVICES:
+    if os.path.exists('services/%s/cmd/server' % svc):
+        go_service(svc, './services/%s/cmd/server' % svc, ['services/%s' % svc])
+        present.append(svc)
+    else:
+        print('Skipping %s: services/%s/cmd/server does not exist yet' % (svc, svc))
+        _, app_yaml = filter_yaml(app_yaml, labels={'app.kubernetes.io/name': svc})
+        if svc == 'identity':
+            # The dev-only Ingress for DevAuthService and ClockService.
+            _, app_yaml = filter_yaml(app_yaml, name='^identity-dev$', kind='Ingress')
+
+k8s_yaml(app_yaml)
 
 k8s_resource(
     'web',
@@ -66,3 +86,15 @@ k8s_resource(
         link('http://momentum.localhost/', 'Momentum (localhost fallback)'),
     ],
 )
+
+SERVICE_OBJECTS = {
+    'identity': ['identity:ingress', 'identity-dev:ingress'],
+    'rhythm': ['rhythm:ingress'],
+}
+for svc in present:
+    k8s_resource(
+        svc,
+        objects=SERVICE_OBJECTS[svc],
+        resource_deps=['namespaces', 'traefik', 'secrets', 'postgres', 'nats'],
+        labels=['app'],
+    )

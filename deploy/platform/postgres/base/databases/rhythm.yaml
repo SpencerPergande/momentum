@@ -1,0 +1,30 @@
+# Database and login role for the rhythm service. The role password lives in the
+# Secret rhythm-pg-role (type kubernetes.io/basic-auth, namespace data): created by
+# hack/dev-secrets.sh in dev, SOPS-encrypted in prod. It is not in this file.
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: rhythm
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: rhythm
+  ensure: present
+  login: true
+  passwordSecret:
+    name: rhythm-pg-role
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: rhythm
+  namespace: data
+spec:
+  cluster:
+    name: momentum-pg
+  name: rhythm
+  owner: rhythm
+  ensure: present
+  databaseReclaimPolicy: retain
