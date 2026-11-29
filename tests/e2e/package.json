@@ -1,0 +1,16 @@
+{
+  "name": "momentum-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Playwright end-to-end suites for Momentum, written from the V0 spec",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
