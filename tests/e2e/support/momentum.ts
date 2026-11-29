@@ -197,12 +197,26 @@ export interface TakeStepOpts {
   requestId?: string;
 }
 
+const tempoCache = new Map<string, ApiTempo>();
+
+/** The amount that stands for a size in a rhythm with a unit, or undefined without a unit. */
+async function amountForSize(request: Caller, rhythmId: string, size: SizeName): Promise<number | undefined> {
+  let t = tempoCache.get(rhythmId);
+  if (!t) {
+    t = await getTempo(request, rhythmId);
+    tempoCache.set(rhythmId, t);
+  }
+  if (!t.unit) return undefined;
+  return size === 'LIGHT' ? t.lightAmount : size === 'STRONG' ? t.strongAmount : t.steadyAmount;
+}
+
 export async function takeStepApi(request: Caller, rhythmId: string, o: TakeStepOpts): Promise<ApiStep> {
+  const amount = o.amount ?? (await amountForSize(request, rhythmId, o.size ?? 'STEADY'));
   const r = await rpc<{ step: ApiStep }>(request, STEP, 'TakeStep', {
     requestId: o.requestId ?? randomUUID(),
     rhythmId,
     localDate: protoDate(o.localDate),
-    ...(o.amount !== undefined ? { amount: o.amount } : { chosenSize: `STEP_SIZE_${o.size ?? 'STEADY'}` }),
+    ...(amount !== undefined ? { amount } : { chosenSize: `STEP_SIZE_${o.size ?? 'STEADY'}` }),
     ...(o.start ? { start: `START_DIFFICULTY_${o.start}` } : {}),
     ...(o.picks ? { picks: o.picks } : {}),
   });

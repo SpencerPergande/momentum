@@ -159,6 +159,6 @@ test.describe('Workflow 3: the Momentum Map', () => {
     await startUser(page, user, TZ);
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link', { name: 'Momentum' })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Me' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Me', exact: true })).toBeVisible();
   });
 });

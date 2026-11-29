@@ -44,13 +44,15 @@ func TestSubscribeIntegration(t *testing.T) {
 
 	var mu sync.Mutex
 	var seen []string
+	var seqs []uint64
 	var failures atomic.Int32
-	handler := func(_ context.Context, e *identityv1.UserCreated) error {
+	handler := func(ctx context.Context, e *identityv1.UserCreated) error {
 		if e.GetUserId() == "flaky" && failures.Add(1) <= 2 {
 			return errors.New("try again")
 		}
 		mu.Lock()
 		seen = append(seen, e.GetUserId())
+		seqs = append(seqs, events.Seq(ctx))
 		mu.Unlock()
 		return nil
 	}
@@ -71,6 +73,13 @@ func TestSubscribeIntegration(t *testing.T) {
 	mu.Lock()
 	if seen[0] != "early" || seen[1] != "flaky" {
 		t.Fatalf("seen = %v", seen)
+	}
+	// early is stream event 1, the UserDeleted is 2, flaky is 3.
+	if seqs[0] != 1 || seqs[1] != 3 {
+		t.Fatalf("stream sequences = %v, want [1 3]", seqs)
+	}
+	if events.Seq(context.Background()) != 0 || events.Seq(events.WithSeq(context.Background(), 7)) != 7 {
+		t.Fatal("Seq outside a handler")
 	}
 	mu.Unlock()
 	if failures.Load() != 3 {

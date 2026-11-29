@@ -123,16 +123,17 @@ func Subscribe[T proto.Message](ctx context.Context, js jetstream.JetStream, con
 }
 
 func handle[T proto.Message](ctx context.Context, log *slog.Logger, msg jetstream.Msg, event T, handler Handler[T], o SubscribeOptions) {
-	var attempt uint64 = 1
+	var attempt, seq uint64 = 1, 0
 	if md, err := msg.Metadata(); err == nil {
 		attempt = md.NumDelivered
+		seq = md.Sequence.Stream
 	}
 	if err := proto.Unmarshal(msg.Data(), event); err != nil {
 		log.Error("dropping event that cannot be decoded", "error", err, "msg_id", msg.Headers().Get(HeaderMsgID))
 		_ = msg.Term()
 		return
 	}
-	hctx, cancel := context.WithTimeout(ctx, o.AckWait)
+	hctx, cancel := context.WithTimeout(withSeq(ctx, seq), o.AckWait)
 	defer cancel()
 	if err := handler(hctx, event); err != nil {
 		delay := Backoff(attempt, o.MinBackoff, o.MaxBackoff)
@@ -144,3 +145,23 @@ func handle[T proto.Message](ctx context.Context, log *slog.Logger, msg jetstrea
 		log.Warn("ack failed; the event may be redelivered", "error", err)
 	}
 }
+
+type seqKey struct{}
+
+func withSeq(ctx context.Context, seq uint64) context.Context {
+	return context.WithValue(ctx, seqKey{}, seq)
+}
+
+// Seq returns the stream sequence of the event a handler is running for, or
+// 0 outside a Subscribe handler. The sequence grows with every event in
+// MOMENTUM_EVENTS, and a service's outbox publishes its events in the order
+// it wrote them. So, unlike occurred_at, it orders two events of one service
+// that carry the same time (for example under the frozen dev clock). Store it
+// with the state an event sets, and let a later sequence win.
+func Seq(ctx context.Context) uint64 {
+	s, _ := ctx.Value(seqKey{}).(uint64)
+	return s
+}
+
+// WithSeq returns ctx carrying seq, for tests that call a handler directly.
+func WithSeq(ctx context.Context, seq uint64) context.Context { return withSeq(ctx, seq) }
