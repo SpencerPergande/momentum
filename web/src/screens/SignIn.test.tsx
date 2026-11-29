@@ -99,7 +99,7 @@ describe("landing and sign-in", () => {
     await user.type(await screen.findByLabelText("Test user"), "priya");
     await user.click(screen.getByRole("button", { name: "Dev sign-in" }));
     expect(await screen.findByRole("heading", { name: "Running" })).toBeVisible();
-    expect(screen.getByRole("img", { name: /today/i })).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: /Today, no step yet/ })).toBeInTheDocument();
   });
 
   it("refuses a test user name the server would reject, without calling it", async () => {

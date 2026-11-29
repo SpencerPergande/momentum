@@ -4,3 +4,5 @@ resources:
   - cluster.yaml
   - databases/identity.yaml
   - databases/rhythm.yaml
+  - databases/step.yaml
+  - databases/momentum.yaml

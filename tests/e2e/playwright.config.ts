@@ -58,6 +58,9 @@ export default defineConfig({
       testMatch: clockSpecs,
       dependencies: ['phone-chromium', 'phone-webkit', 'desktop-chromium'],
       fullyParallel: false,
+      // One worker: parallel clock files would move the shared clock under
+      // each other.
+      workers: 1,
       use: { ...devices['Pixel 7'], viewport: phone },
     },
   ],

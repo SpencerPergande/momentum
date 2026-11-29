@@ -69,7 +69,13 @@ export async function rpc<T = any>(
   method: string,
   body: Record<string, unknown> = {},
 ): Promise<T> {
-  const r = await rpcRaw<T>(request, service, method, body);
+  let r = await rpcRaw<T>(request, service, method, body);
+  if (r.status === 401 && method !== 'RefreshSession') {
+    // The 15-minute access token expires when a test moves the dev clock.
+    // The app refreshes the session itself, so the helper does the same once.
+    const ref = await rpcRaw(request, 'momentum.identity.v1.IdentityService', 'RefreshSession', {});
+    if (ref.ok) r = await rpcRaw<T>(request, service, method, body);
+  }
   if (!r.ok) {
     const code = (r.body as { code?: string } | undefined)?.code ?? 'unknown';
     throw new RpcError(r.status, code, r.body);

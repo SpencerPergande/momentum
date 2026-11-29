@@ -59,7 +59,7 @@ except `VoiceNoteTranscribed`, which carries the text.
 refresh token cookie. A shared Go interceptor checks the JWT on every RPC
 not marked "anyone" in the authorization table.
 
-**The formula.** One Go package, `pkg/momentumcalc` (to be written in phase
+**The formula.** One Go package, `pkg/momentumcalc` (written in phase
 3), holds the momentum formula: gain, chain multiplier, volume factor,
 fade, chain halving and rest days. step uses it to compute today's gain in
 the TakeStep response, deriving the chain from its own steps and rest days.
@@ -524,6 +524,18 @@ Answers from the owner, 2026-11-28. The contracts follow them.
 4. **Ending Keep going rhythms.** The starter (current tempo holder) can
    end it with EndRhythm, which leads to RhythmEnded, the recap and Start
    the next one. It also ends when the last member leaves.
+
+Decided by the lead in phase 3 (2026-11-29). The owner can change these
+in the phase 3 review.
+
+5. **Momentum shown before today's first step.** RhythmScore.`momentum` is
+   0.9 × yesterday's closed momentum until the first step of the day, and
+   yesterday's value on a rest day. A step never lowers the number shown.
+6. **When a day closes.** momentum closes a day 2 minutes after the user's
+   local midnight, once all of its event consumers have caught up.
+7. **"About ten days sooner."** Daily Strong steps reach 100 on day 21.
+   Daily Steady steps only come closer and closer to 100, so the spec's
+   comparison is with the month that brings Steady to about 94.
 
 ## Open questions for the owner
 

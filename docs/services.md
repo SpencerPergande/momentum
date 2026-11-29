@@ -41,3 +41,17 @@ Every Go service in `services/` follows these rules, so that the services, the w
 - A service writes each event to its own `outbox` table in the same transaction as the change. `pkg/outbox` publishes the rows to the JetStream stream `MOMENTUM_EVENTS`, with the subject `momentum.<service>.v1.<Event>`.
 - Consumers use durable consumers named `<consumer-service>-<event>`. A handler must be idempotent (safe to run twice), keyed on the event ID.
 - `pkg/events` holds the publish and subscribe helpers.
+- Each event type has its own durable consumer, so events of different types can arrive in any order. If a handler needs data that has not arrived yet (for example a `StepTaken` before the `RhythmCreated` of its rhythm), it returns an error, and JetStream delivers the event again later.
+
+## Momentum days
+
+These rules apply to step and momentum. Both services use `pkg/momentumcalc` for every momentum number, so that the gain that TakeStep shows is the gain that the day closes with.
+
+- Each service keeps every user's current time zone from `UserCreated` and `UserUpdated`. The local day of a user is the date in that zone, read from the service clock (`pkg/clock`, which follows the dev clock in dev).
+- A person's first day in a rhythm is the local date of `RhythmCreated.occurred_at` (or `MemberJoined.occurred_at`) in their time zone. Days before it do not count.
+- Each service keeps the tempo history of each rhythm from `RhythmCreated` and `TempoChanged`, as a `momentumcalc.History`. A version starts at the event's `occurred_at`. The tempo just before a day closes decides that day's scheduled rest days (`History.On`).
+- A step's size and keep result use the tempo at the moment the step is taken (`History.At(taken_at)`). A tempo change never regrades a step.
+- The volume of a day uses the tempo of the day's latest step: the total amount and that tempo's small step with a unit, or the largest size without one.
+- To compute a state, a service fills a `momentumcalc.Record` and calls `Through` or `Today`. It does not write the formula again.
+- momentum closes the day D of a user in a rhythm when the service clock is at least 2 minutes past the end of D in the user's zone (`Date.End`). Before each close run, momentum makes sure that its step-event consumers have no pending messages, so that a late `StepTaken` is never left out. A closed day never changes.
+- momentum runs the close check every minute, and in dev also on each dev clock change.
