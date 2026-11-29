@@ -9,7 +9,8 @@ deploy/
     namespaces.yaml         momentum, data, platform (+ Pod Security labels)
     traefik/                values.yaml (shared) + values-dev.yaml
     cloudnative-pg/         CloudNativePG operator: values.yaml + values-dev.yaml
-    postgres/               the `momentum-pg` Cluster (Kustomize)
+    postgres/               the `momentum-pg` Cluster (Kustomize): base/ + overlays/dev/
+                            (dev sets instances and the local-path StorageClass; prod adds its own overlay)
     nats/                   NATS + JetStream: values.yaml + values-dev.yaml
     seaweedfs/              S3 object store: values.yaml + values-dev.yaml + secret-dev.yaml
   base/<svc>/               one directory per service: Deployment, Service, Ingress
@@ -66,7 +67,7 @@ Chart versions are pinned in `hack/dev-platform.sh`; image tags are pinned in ea
 | --- | --- | --- | --- | --- |
 | Traefik (ingress) | `platform` | `traefik` (traefik.github.io/charts) | 42.4.1 | `traefik:v3.7.19` |
 | CloudNativePG operator | `platform` | `cloudnative-pg` (cloudnative-pg.github.io/charts) | 0.29.2 | `ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2` |
-| Postgres cluster `momentum-pg` | `data` | (CNPG `Cluster`, `deploy/platform/postgres`) | n/a | `ghcr.io/cloudnative-pg/postgresql:17.12-202611160820-standard-trixie` |
+| Postgres cluster `momentum-pg` | `data` | (CNPG `Cluster`, `deploy/platform/postgres/base`) | n/a | `ghcr.io/cloudnative-pg/postgresql:17.12-202611160820-standard-trixie` |
 | NATS + JetStream | `data` | `nats` (nats-io.github.io/k8s/helm/charts) | 2.15.3 | `nats:2.15.3-alpine`, `natsio/nats-server-config-reloader:0.25.0`, `natsio/nats-box:0.20.2` |
 | SeaweedFS (S3) | `data` | `seaweedfs` (seaweedfs.github.io/seaweedfs/helm) | 4.54.0 | `chrislusf/seaweedfs:4.54` |
 | web | `momentum` | (Kustomize `deploy/base/web`) | n/a | built by ko on `cgr.dev/chainguard/static` pinned by digest in `hack/ko-build.sh` |
@@ -137,7 +138,7 @@ both declaratively. For a service `identity`:
    `PG*` env from a copy of the credentials in `momentum` (Secrets cannot be read
    across namespaces), pointing at `momentum-pg-rw.data.svc:5432/identity`.
 
-Put these under `deploy/platform/postgres/` (`databases/<svc>.yaml`) so they ship
+Put these under `deploy/platform/postgres/base/` (`databases/<svc>.yaml`) so they ship
 with the cluster. Backups to the `pg-backups` bucket (Barman Cloud plugin) are a
 later step.
 

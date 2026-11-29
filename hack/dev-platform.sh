@@ -92,7 +92,7 @@ do_postgres() {
   log "postgres Cluster momentum-pg"
   # The operator's webhook must be serving before the Cluster can be admitted.
   kc -n platform rollout status deployment/cnpg-cloudnative-pg --timeout=5m
-  kc apply -k "$PLATFORM/postgres"
+  kc apply -k "$PLATFORM/postgres/overlays/dev"
   # The Cluster has no status condition until the operator first reconciles it.
   for _ in $(seq 1 60); do
     if kc -n data get cluster momentum-pg -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null | grep -q .; then
@@ -115,7 +115,7 @@ do_seaweedfs() {
 
 do_down() {
   log "uninstalling dev platform from context $CONTEXT"
-  kc delete -k "$PLATFORM/postgres" --ignore-not-found --wait=true || true
+  kc delete -k "$PLATFORM/postgres/overlays/dev" --ignore-not-found --wait=true || true
   for r in seaweedfs:data nats:data cnpg:platform traefik:platform; do
     local release=${r%%:*} ns=${r##*:}
     if hc status "$release" -n "$ns" >/dev/null 2>&1; then
