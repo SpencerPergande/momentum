@@ -7,11 +7,11 @@ check: lint test ## Lint and run unit tests (what CI runs on every pull request)
 
 .PHONY: fmt
 fmt: ## Format Go code
-	gofmt -w $(shell git ls-files '*.go')
+	gofmt -w $(shell git ls-files -co --exclude-standard '*.go')
 
 .PHONY: lint
 lint: ## gofmt check, go vet and staticcheck
-	@unformatted="$$(gofmt -l $$(git ls-files '*.go'))"; \
+	@unformatted="$$(gofmt -l $$(git ls-files -co --exclude-standard '*.go'))"; \
 	if [ -n "$$unformatted" ]; then echo "gofmt needed:"; echo "$$unformatted"; exit 1; fi
 	go vet $(GO_PACKAGES)
 	go tool staticcheck $(GO_PACKAGES)
@@ -22,7 +22,11 @@ test: ## Unit and handler tests
 
 .PHONY: itest
 itest: ## Integration tests against real Postgres and NATS (needs Docker)
-	go test -race -count=1 -tags=integration $(GO_PACKAGES)
+	@if grep -rlE '^//go:build .*integration' --include='*.go' . >/dev/null 2>&1; then \
+		go test -race -count=1 -tags=integration $(GO_PACKAGES); \
+	else \
+		echo "itest: no integration tests yet (no file has the 'integration' build tag); nothing to run"; \
+	fi
 
 .PHONY: cover
 cover: ## Unit tests with a coverage report

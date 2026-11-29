@@ -199,11 +199,11 @@ Example: `identity`, a Connect RPC service.
 
 `.github/workflows/ci.yaml` runs on pull requests and pushes to `main`:
 
-- **go**: `make lint`, `make test`, `make itest` (Go version from `go.mod`, module
+- **go**: `make check` (lint and unit tests) and `make itest` (Go version from `go.mod`, module
   and build cache via `actions/setup-go`).
 - **proto**: `buf lint` and `buf breaking --against '.git#branch=main'`, skipped
-  until `proto/` exists (and `breaking` skipped until `main` has protos). Assumes
-  `buf.yaml` at the repository root.
+  until a root `buf.yaml` (v2, `modules: - path: proto`) exists (and `breaking`
+  skipped until `origin/main` has that file).
 - **manifests**: `hack/render-manifests.sh --validate` renders every
   `deploy/overlays/*` and `deploy/platform/*` kustomization and validates them,
   plus the plain platform manifests, with kubeconform against Kubernetes 1.36
