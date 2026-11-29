@@ -40,6 +40,8 @@ const (
 	// ClockServiceAdvanceTimeProcedure is the fully-qualified name of the ClockService's AdvanceTime
 	// RPC.
 	ClockServiceAdvanceTimeProcedure = "/momentum.dev.v1.ClockService/AdvanceTime"
+	// ClockServiceResetTimeProcedure is the fully-qualified name of the ClockService's ResetTime RPC.
+	ClockServiceResetTimeProcedure = "/momentum.dev.v1.ClockService/ResetTime"
 )
 
 // ClockServiceClient is a client for the momentum.dev.v1.ClockService service.
@@ -50,6 +52,11 @@ type ClockServiceClient interface {
 	SetTime(context.Context, *connect.Request[v1.SetTimeRequest]) (*connect.Response[v1.SetTimeResponse], error)
 	// AdvanceTime moves the fake time forward.
 	AdvanceTime(context.Context, *connect.Request[v1.AdvanceTimeRequest]) (*connect.Response[v1.AdvanceTimeResponse], error)
+	// ResetTime deletes the fake time, so every service uses the real clock
+	// again. It is the only way to move time backwards. End-to-end tests call
+	// it after each test that moves the clock. Data written at a future fake
+	// time stays as it is.
+	ResetTime(context.Context, *connect.Request[v1.ResetTimeRequest]) (*connect.Response[v1.ResetTimeResponse], error)
 }
 
 // NewClockServiceClient constructs a client for the momentum.dev.v1.ClockService service. By
@@ -82,6 +89,12 @@ func NewClockServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(clockServiceMethods.ByName("AdvanceTime")),
 			connect.WithClientOptions(opts...),
 		),
+		resetTime: connect.NewClient[v1.ResetTimeRequest, v1.ResetTimeResponse](
+			httpClient,
+			baseURL+ClockServiceResetTimeProcedure,
+			connect.WithSchema(clockServiceMethods.ByName("ResetTime")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -90,6 +103,7 @@ type clockServiceClient struct {
 	getTime     *connect.Client[v1.GetTimeRequest, v1.GetTimeResponse]
 	setTime     *connect.Client[v1.SetTimeRequest, v1.SetTimeResponse]
 	advanceTime *connect.Client[v1.AdvanceTimeRequest, v1.AdvanceTimeResponse]
+	resetTime   *connect.Client[v1.ResetTimeRequest, v1.ResetTimeResponse]
 }
 
 // GetTime calls momentum.dev.v1.ClockService.GetTime.
@@ -107,6 +121,11 @@ func (c *clockServiceClient) AdvanceTime(ctx context.Context, req *connect.Reque
 	return c.advanceTime.CallUnary(ctx, req)
 }
 
+// ResetTime calls momentum.dev.v1.ClockService.ResetTime.
+func (c *clockServiceClient) ResetTime(ctx context.Context, req *connect.Request[v1.ResetTimeRequest]) (*connect.Response[v1.ResetTimeResponse], error) {
+	return c.resetTime.CallUnary(ctx, req)
+}
+
 // ClockServiceHandler is an implementation of the momentum.dev.v1.ClockService service.
 type ClockServiceHandler interface {
 	// GetTime returns the current fake time.
@@ -115,6 +134,11 @@ type ClockServiceHandler interface {
 	SetTime(context.Context, *connect.Request[v1.SetTimeRequest]) (*connect.Response[v1.SetTimeResponse], error)
 	// AdvanceTime moves the fake time forward.
 	AdvanceTime(context.Context, *connect.Request[v1.AdvanceTimeRequest]) (*connect.Response[v1.AdvanceTimeResponse], error)
+	// ResetTime deletes the fake time, so every service uses the real clock
+	// again. It is the only way to move time backwards. End-to-end tests call
+	// it after each test that moves the clock. Data written at a future fake
+	// time stays as it is.
+	ResetTime(context.Context, *connect.Request[v1.ResetTimeRequest]) (*connect.Response[v1.ResetTimeResponse], error)
 }
 
 // NewClockServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -143,6 +167,12 @@ func NewClockServiceHandler(svc ClockServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(clockServiceMethods.ByName("AdvanceTime")),
 		connect.WithHandlerOptions(opts...),
 	)
+	clockServiceResetTimeHandler := connect.NewUnaryHandler(
+		ClockServiceResetTimeProcedure,
+		svc.ResetTime,
+		connect.WithSchema(clockServiceMethods.ByName("ResetTime")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/momentum.dev.v1.ClockService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ClockServiceGetTimeProcedure:
@@ -151,6 +181,8 @@ func NewClockServiceHandler(svc ClockServiceHandler, opts ...connect.HandlerOpti
 			clockServiceSetTimeHandler.ServeHTTP(w, r)
 		case ClockServiceAdvanceTimeProcedure:
 			clockServiceAdvanceTimeHandler.ServeHTTP(w, r)
+		case ClockServiceResetTimeProcedure:
+			clockServiceResetTimeHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -170,4 +202,8 @@ func (UnimplementedClockServiceHandler) SetTime(context.Context, *connect.Reques
 
 func (UnimplementedClockServiceHandler) AdvanceTime(context.Context, *connect.Request[v1.AdvanceTimeRequest]) (*connect.Response[v1.AdvanceTimeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.dev.v1.ClockService.AdvanceTime is not implemented"))
+}
+
+func (UnimplementedClockServiceHandler) ResetTime(context.Context, *connect.Request[v1.ResetTimeRequest]) (*connect.Response[v1.ResetTimeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("momentum.dev.v1.ClockService.ResetTime is not implemented"))
 }

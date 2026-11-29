@@ -1,0 +1,45 @@
+# Prod overlay (skeleton): the app only, no RKE2 or Flux specifics yet.
+# Rules, enforced by the "manifests" CI job (hack/check-prod-overlay.sh):
+#   - MOMENTUM_ENV=prod on every service
+#   - no MOMENTUM_DEV_* variable anywhere
+#   - no /momentum.dev. route
+# Still to add here: image digests, replicas, TLS, SOPS Secrets
+# (identity-db, rhythm-db, momentum-jwt-public, momentum-jwt-private).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: momentum
+resources:
+  - ../../base/web
+  - ../../base/identity
+  - ../../base/rhythm
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/instance: momentum-prod
+patches:
+  # Placeholder host for every Ingress; replace with the real one.
+  - target:
+      kind: Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: momentum.example.com
+  - target: {kind: Deployment, name: web}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: prod}
+  - target: {kind: Deployment, name: rhythm}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: prod}
+  - target: {kind: Deployment, name: identity}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_ENV, value: prod}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: MOMENTUM_COOKIE_SECURE, value: "true"}

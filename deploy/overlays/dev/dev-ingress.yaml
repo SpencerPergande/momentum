@@ -1,0 +1,29 @@
+# DEV ONLY: routes the dev-only Connect services to identity. The prod overlay
+# must never include this file (CI checks the rendered prod overlay).
+#   DevAuthService  sign in as a test user without Google (MOMENTUM_DEV_AUTH=1)
+#   ClockService    move the fake clock (MOMENTUM_DEV_CLOCK=1)
+# The host is a placeholder; kustomization.yaml patches it like the other Ingresses.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: identity-dev
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: APP_HOST
+      http:
+        paths:
+          - path: /momentum.dev.v1.DevAuthService
+            pathType: Prefix
+            backend:
+              service:
+                name: identity
+                port:
+                  name: http
+          - path: /momentum.dev.v1.ClockService
+            pathType: Prefix
+            backend:
+              service:
+                name: identity
+                port:
+                  name: http

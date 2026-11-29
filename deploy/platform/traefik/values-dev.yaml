@@ -10,3 +10,10 @@ resources:
     memory: 64Mi
   limits:
     memory: 256Mi
+
+# Client IP (ResolveInvite's rate limit reads X-Forwarded-For).
+# Dev needs no setting: the `web` entry point has no forwardedHeaders.trustedIPs,
+# so Traefik treats every peer as untrusted. It discards any X-Forwarded-For the
+# client sent and writes the real peer address instead, so the header cannot be
+# spoofed. Do NOT add trustedIPs here. Prod needs one; see deploy/README.md
+# "Trusted client IP".

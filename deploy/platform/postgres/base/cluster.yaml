@@ -1,7 +1,7 @@
 # The shared Postgres cluster, managed by the CloudNativePG operator.
 #
 # One Cluster for all services; each service gets its own database and role
-# (added in phase 2, see deploy/README.md "Per-service databases").
+# (databases/<svc>.yaml: a CNPG DatabaseRole and Database each).
 # Environment-specific settings (instances, storageClass) live in the overlays;
 # this base uses the cluster's default StorageClass and a single instance.
 apiVersion: postgresql.cnpg.io/v1

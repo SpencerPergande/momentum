@@ -1,0 +1,2 @@
+# Vite copies this file into the build output, so the embedded dist
+# directory (services/web/internal/static/dist) always has a committed file.

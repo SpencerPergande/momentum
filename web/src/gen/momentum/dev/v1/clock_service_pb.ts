@@ -13,7 +13,39 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file momentum/dev/v1/clock_service.proto.
  */
 export const file_momentum_dev_v1_clock_service: GenFile = /*@__PURE__*/
-  fileDesc("CiNtb21lbnR1bS9kZXYvdjEvY2xvY2tfc2VydmljZS5wcm90bxIPbW9tZW50dW0uZGV2LnYxIhAKDkdldFRpbWVSZXF1ZXN0IjoKD0dldFRpbWVSZXNwb25zZRInCgNub3cYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkEKDlNldFRpbWVSZXF1ZXN0Ei8KA25vdxgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBrpIA8gBASI6Cg9TZXRUaW1lUmVzcG9uc2USJwoDbm93GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJFChJBZHZhbmNlVGltZVJlcXVlc3QSLwoCYnkYASABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb25CCLpIBaoBAioAIj4KE0FkdmFuY2VUaW1lUmVzcG9uc2USJwoDbm93GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDKJAgoMQ2xvY2tTZXJ2aWNlElEKB0dldFRpbWUSHy5tb21lbnR1bS5kZXYudjEuR2V0VGltZVJlcXVlc3QaIC5tb21lbnR1bS5kZXYudjEuR2V0VGltZVJlc3BvbnNlIgOQAgESTAoHU2V0VGltZRIfLm1vbWVudHVtLmRldi52MS5TZXRUaW1lUmVxdWVzdBogLm1vbWVudHVtLmRldi52MS5TZXRUaW1lUmVzcG9uc2USWAoLQWR2YW5jZVRpbWUSIy5tb21lbnR1bS5kZXYudjEuQWR2YW5jZVRpbWVSZXF1ZXN0GiQubW9tZW50dW0uZGV2LnYxLkFkdmFuY2VUaW1lUmVzcG9uc2VCyAEKE2NvbS5tb21lbnR1bS5kZXYudjFCEUNsb2NrU2VydmljZVByb3RvUAFaQGdpdGh1Yi5jb20vU3BlbmNlclBlcmdhbmRlL21vbWVudHVtL2dlbi9nby9tb21lbnR1bS9kZXYvdjE7ZGV2djGiAgNNRFiqAg9Nb21lbnR1bS5EZXYuVjHKAg9Nb21lbnR1bVxEZXZcVjHiAhtNb21lbnR1bVxEZXZcVjFcR1BCTWV0YWRhdGHqAhFNb21lbnR1bTo6RGV2OjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_duration, file_google_protobuf_timestamp]);
+  fileDesc("CiNtb21lbnR1bS9kZXYvdjEvY2xvY2tfc2VydmljZS5wcm90bxIPbW9tZW50dW0uZGV2LnYxIhIKEFJlc2V0VGltZVJlcXVlc3QiPAoRUmVzZXRUaW1lUmVzcG9uc2USJwoDbm93GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIQCg5HZXRUaW1lUmVxdWVzdCI6Cg9HZXRUaW1lUmVzcG9uc2USJwoDbm93GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJBCg5TZXRUaW1lUmVxdWVzdBIvCgNub3cYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQga6SAPIAQEiOgoPU2V0VGltZVJlc3BvbnNlEicKA25vdxgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiRQoSQWR2YW5jZVRpbWVSZXF1ZXN0Ei8KAmJ5GAEgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uQgi6SAWqAQIqACI+ChNBZHZhbmNlVGltZVJlc3BvbnNlEicKA25vdxgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAy3QIKDENsb2NrU2VydmljZRJRCgdHZXRUaW1lEh8ubW9tZW50dW0uZGV2LnYxLkdldFRpbWVSZXF1ZXN0GiAubW9tZW50dW0uZGV2LnYxLkdldFRpbWVSZXNwb25zZSIDkAIBEkwKB1NldFRpbWUSHy5tb21lbnR1bS5kZXYudjEuU2V0VGltZVJlcXVlc3QaIC5tb21lbnR1bS5kZXYudjEuU2V0VGltZVJlc3BvbnNlElgKC0FkdmFuY2VUaW1lEiMubW9tZW50dW0uZGV2LnYxLkFkdmFuY2VUaW1lUmVxdWVzdBokLm1vbWVudHVtLmRldi52MS5BZHZhbmNlVGltZVJlc3BvbnNlElIKCVJlc2V0VGltZRIhLm1vbWVudHVtLmRldi52MS5SZXNldFRpbWVSZXF1ZXN0GiIubW9tZW50dW0uZGV2LnYxLlJlc2V0VGltZVJlc3BvbnNlQsgBChNjb20ubW9tZW50dW0uZGV2LnYxQhFDbG9ja1NlcnZpY2VQcm90b1ABWkBnaXRodWIuY29tL1NwZW5jZXJQZXJnYW5kZS9tb21lbnR1bS9nZW4vZ28vbW9tZW50dW0vZGV2L3YxO2RldnYxogIDTURYqgIPTW9tZW50dW0uRGV2LlYxygIPTW9tZW50dW1cRGV2XFYx4gIbTW9tZW50dW1cRGV2XFYxXEdQQk1ldGFkYXRh6gIRTW9tZW50dW06OkRldjo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_duration, file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message momentum.dev.v1.ResetTimeRequest
+ */
+export type ResetTimeRequest = Message<"momentum.dev.v1.ResetTimeRequest"> & {
+};
+
+/**
+ * Describes the message momentum.dev.v1.ResetTimeRequest.
+ * Use `create(ResetTimeRequestSchema)` to create a new message.
+ */
+export const ResetTimeRequestSchema: GenMessage<ResetTimeRequest> = /*@__PURE__*/
+  messageDesc(file_momentum_dev_v1_clock_service, 0);
+
+/**
+ * @generated from message momentum.dev.v1.ResetTimeResponse
+ */
+export type ResetTimeResponse = Message<"momentum.dev.v1.ResetTimeResponse"> & {
+  /**
+   * The real time after the reset.
+   *
+   * @generated from field: google.protobuf.Timestamp now = 1;
+   */
+  now?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message momentum.dev.v1.ResetTimeResponse.
+ * Use `create(ResetTimeResponseSchema)` to create a new message.
+ */
+export const ResetTimeResponseSchema: GenMessage<ResetTimeResponse> = /*@__PURE__*/
+  messageDesc(file_momentum_dev_v1_clock_service, 1);
 
 /**
  * @generated from message momentum.dev.v1.GetTimeRequest
@@ -26,7 +58,7 @@ export type GetTimeRequest = Message<"momentum.dev.v1.GetTimeRequest"> & {
  * Use `create(GetTimeRequestSchema)` to create a new message.
  */
 export const GetTimeRequestSchema: GenMessage<GetTimeRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 0);
+  messageDesc(file_momentum_dev_v1_clock_service, 2);
 
 /**
  * @generated from message momentum.dev.v1.GetTimeResponse
@@ -45,7 +77,7 @@ export type GetTimeResponse = Message<"momentum.dev.v1.GetTimeResponse"> & {
  * Use `create(GetTimeResponseSchema)` to create a new message.
  */
 export const GetTimeResponseSchema: GenMessage<GetTimeResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 1);
+  messageDesc(file_momentum_dev_v1_clock_service, 3);
 
 /**
  * @generated from message momentum.dev.v1.SetTimeRequest
@@ -64,7 +96,7 @@ export type SetTimeRequest = Message<"momentum.dev.v1.SetTimeRequest"> & {
  * Use `create(SetTimeRequestSchema)` to create a new message.
  */
 export const SetTimeRequestSchema: GenMessage<SetTimeRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 2);
+  messageDesc(file_momentum_dev_v1_clock_service, 4);
 
 /**
  * @generated from message momentum.dev.v1.SetTimeResponse
@@ -83,7 +115,7 @@ export type SetTimeResponse = Message<"momentum.dev.v1.SetTimeResponse"> & {
  * Use `create(SetTimeResponseSchema)` to create a new message.
  */
 export const SetTimeResponseSchema: GenMessage<SetTimeResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 3);
+  messageDesc(file_momentum_dev_v1_clock_service, 5);
 
 /**
  * @generated from message momentum.dev.v1.AdvanceTimeRequest
@@ -102,7 +134,7 @@ export type AdvanceTimeRequest = Message<"momentum.dev.v1.AdvanceTimeRequest"> &
  * Use `create(AdvanceTimeRequestSchema)` to create a new message.
  */
 export const AdvanceTimeRequestSchema: GenMessage<AdvanceTimeRequest> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 4);
+  messageDesc(file_momentum_dev_v1_clock_service, 6);
 
 /**
  * @generated from message momentum.dev.v1.AdvanceTimeResponse
@@ -121,7 +153,7 @@ export type AdvanceTimeResponse = Message<"momentum.dev.v1.AdvanceTimeResponse">
  * Use `create(AdvanceTimeResponseSchema)` to create a new message.
  */
 export const AdvanceTimeResponseSchema: GenMessage<AdvanceTimeResponse> = /*@__PURE__*/
-  messageDesc(file_momentum_dev_v1_clock_service, 5);
+  messageDesc(file_momentum_dev_v1_clock_service, 7);
 
 /**
  * ClockService moves "now" forward in dev, so end-to-end tests can trigger
@@ -174,6 +206,19 @@ export const ClockService: GenService<{
     methodKind: "unary";
     input: typeof AdvanceTimeRequestSchema;
     output: typeof AdvanceTimeResponseSchema;
+  },
+  /**
+   * ResetTime deletes the fake time, so every service uses the real clock
+   * again. It is the only way to move time backwards. End-to-end tests call
+   * it after each test that moves the clock. Data written at a future fake
+   * time stays as it is.
+   *
+   * @generated from rpc momentum.dev.v1.ClockService.ResetTime
+   */
+  resetTime: {
+    methodKind: "unary";
+    input: typeof ResetTimeRequestSchema;
+    output: typeof ResetTimeResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_momentum_dev_v1_clock_service, 0);

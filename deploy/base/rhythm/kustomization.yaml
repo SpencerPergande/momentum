@@ -1,0 +1,17 @@
+# The rhythm service (Connect RPC). Conventions: docs/services.md.
+# Secrets it reads (created by hack/dev-secrets.sh in dev, SOPS in prod):
+#   rhythm-db       key DATABASE_URL
+#   momentum-jwt-public    key MOMENTUM_JWT_PUBLIC_KEY
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/name: rhythm
+      app.kubernetes.io/component: api
+      app.kubernetes.io/part-of: momentum
