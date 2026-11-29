@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package momentum.voice.v1;
+
+// Messages between the voice service and the voice-worker (whisper.cpp).
+// They are internal to voice and travel on the VOICE_JOBS work-queue
+// stream, not on MOMENTUM_EVENTS, so their subjects stay outside momentum.>:
+//   voicejobs.transcribe  TranscribeJob     voice -> worker
+//   voicejobs.result      TranscribeResult  worker -> voice
+
+// TranscribeJob asks the worker to turn one note's audio into text. One job
+// per voice note; it is removed once acknowledged.
+message TranscribeJob {
+  // UUID of this job. Equal to the voice note's UUID, so a requeue is
+  // recognised.
+  string job_id = 1;
+  // UUID of the voice note.
+  string voice_note_id = 2;
+  // Object key of the audio in the voice-audio bucket.
+  string audio_object_key = 3;
+  // MIME type of the audio.
+  string content_type = 4;
+  // Keep the audio after transcription. When false, the worker deletes the
+  // object once the text is sent.
+  bool keep_audio = 5;
+}
+
+// TranscribeResult is the worker's answer to a TranscribeJob.
+message TranscribeResult {
+  // UUID of the job.
+  string job_id = 1;
+  // UUID of the voice note.
+  string voice_note_id = 2;
+  // The text. Empty when the job failed.
+  string transcript = 3;
+  // Why the job failed. Empty on success.
+  string error = 4;
+  // Whether the audio still exists.
+  bool audio_kept = 5;
+}

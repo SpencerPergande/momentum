@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package momentum.identity.v1;
+
+import "buf/validate/validate.proto";
+import "momentum/identity/v1/user.proto";
+
+// IdentityService signs people in with Google and owns their account,
+// sessions and time zone (spec workflow 1, privacy rules).
+//
+// Sessions travel in two cookies that this service sets: a 15-minute access
+// JWT signed with Ed25519, and a 30-day refresh token. Every other service
+// checks the access JWT with identity's public key; none calls identity on
+// each request.
+service IdentityService {
+  // SignInWithGoogle verifies a Google ID token, then finds the user by
+  // Google's subject or creates one, and sets the session cookies.
+  // Callable without a session.
+  rpc SignInWithGoogle(SignInWithGoogleRequest) returns (SignInWithGoogleResponse);
+
+  // DevSignIn signs in as a named test user without Google. The server
+  // registers it only when MOMENTUM_DEV_AUTH=1, which only the dev overlay
+  // sets; everywhere else it answers Unimplemented. Callable without a session.
+  rpc DevSignIn(DevSignInRequest) returns (DevSignInResponse);
+
+  // RefreshSession trades the refresh-token cookie for a new access JWT
+  // cookie (and rotates the refresh token). Callable without an access JWT.
+  rpc RefreshSession(RefreshSessionRequest) returns (RefreshSessionResponse);
+
+  // GetCurrentUser returns the signed-in user.
+  rpc GetCurrentUser(GetCurrentUserRequest) returns (GetCurrentUserResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // UpdateProfile changes the signed-in user's name or time zone. The web
+  // app sends the phone's time zone when it differs from the saved one.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+
+  // SignOut revokes the refresh token and clears both cookies.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+
+  // DeleteAccount deletes the signed-in user. Other services delete the
+  // person's steps, voice notes and memberships when they see UserDeleted;
+  // shared recaps then show "A former member".
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+}
+
+message SignInWithGoogleRequest {
+  // Client-made key that makes retries safe: a double tap creates one user.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // ID token from Google Identity Services' rendered button.
+  string id_token = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 4096
+  }];
+  // Invite code from the URL, when the visitor arrived through an invite
+  // link. It is not checked here; it is echoed back so the app can route.
+  string invite_code = 3 [(buf.validate.field).string.max_len = 64];
+  // The phone's IANA time zone. Saved only when the account is new.
+  string timezone = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message SignInWithGoogleResponse {
+  // The signed-in user.
+  User user = 1;
+  // True when this sign-in created the account. A new account without an
+  // invite code goes to Pick your first rhythm; with one, to the join screen.
+  bool is_new_user = 2;
+  // The request's invite code, unchanged, so it survives sign-in.
+  string invite_code = 3;
+}
+
+message DevSignInRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // Name of the test user, for example "priya". The same name always signs
+  // in as the same user.
+  string test_user = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+    pattern: "^[a-z0-9-]+$"
+  }];
+  // IANA time zone for a new test user.
+  string timezone = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+  // Invite code to echo back, as in SignInWithGoogleRequest.
+  string invite_code = 4 [(buf.validate.field).string.max_len = 64];
+}
+
+message DevSignInResponse {
+  // The signed-in test user.
+  User user = 1;
+  // True when this sign-in created the test user.
+  bool is_new_user = 2;
+  // The request's invite code, unchanged.
+  string invite_code = 3;
+}
+
+// The refresh token travels in its cookie, not in the message.
+message RefreshSessionRequest {}
+
+message RefreshSessionResponse {
+  // The signed-in user.
+  User user = 1;
+}
+
+message GetCurrentUserRequest {}
+
+message GetCurrentUserResponse {
+  // The signed-in user.
+  User user = 1;
+}
+
+message UpdateProfileRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // New display name. Unset keeps the current one.
+  optional string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 50
+  }];
+  // New IANA time zone. Unset keeps the current one. A change applies from
+  // the next local day; days already closed stay as they were.
+  optional string timezone = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message UpdateProfileResponse {
+  // The user after the change.
+  User user = 1;
+}
+
+message SignOutRequest {}
+
+message SignOutResponse {}
+
+message DeleteAccountRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteAccountResponse {}

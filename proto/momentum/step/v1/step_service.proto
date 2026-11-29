@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package momentum.step.v1;
+
+import "buf/validate/validate.proto";
+import "google/type/date.proto";
+import "momentum/step/v1/step.proto";
+
+// StepService records the steps a person takes and the rest days they plan,
+// and grades each step against every tempo it counts in (spec workflows 4,
+// 5 and 6, and linked steps in workflow 7).
+service StepService {
+  // TakeStep records one step and grades it in every rhythm it counts in.
+  // local_date must be today in the account's time zone. A step on a day
+  // with a rest day replaces the rest day ("take a step instead"). A
+  // rhythm that has ended refuses steps with FAILED_PRECONDITION.
+  rpc TakeStep(TakeStepRequest) returns (TakeStepResponse);
+
+  // UpdateStep changes a step's answers (Edit this step) and regrades it
+  // under the tempo that was in force when it was taken.
+  rpc UpdateStep(UpdateStepRequest) returns (UpdateStepResponse);
+
+  // RemoveStep deletes a step and its counts (Undo, Remove this step).
+  rpc RemoveStep(RemoveStepRequest) returns (RemoveStepResponse);
+
+  // ListSteps returns steps in one rhythm over a range of local days, for
+  // Today's steps and a member's steps on a shared rhythm's page. Another
+  // member's steps come filtered by their sharing choices, without start
+  // difficulty.
+  rpc ListSteps(ListStepsRequest) returns (ListStepsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // TakeRestDay plans today as a rest day in one rhythm. Refused with
+  // FAILED_PRECONDITION when the day already has a step, the tempo allows no
+  // rest days, or this week's allowance is used up. Weeks start on Monday.
+  rpc TakeRestDay(TakeRestDayRequest) returns (TakeRestDayResponse);
+
+  // CancelRestDay removes a rest day taken with a tap (Undo). Scheduled
+  // rest days have no record to cancel; taking a step overrides them.
+  rpc CancelRestDay(CancelRestDayRequest) returns (CancelRestDayResponse);
+}
+
+message TakeStepRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the rhythm the step is taken in.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // Today, in the account's time zone.
+  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+  // How far the step went. Exactly one is set, matching the tempo.
+  oneof size {
+    option (buf.validate.oneof).required = true;
+    // Amount in the tempo's unit, for rhythms that have one.
+    double amount = 4 [(buf.validate.field).double = {
+      gt: 0
+      lte: 100000
+    }];
+    // Chosen size, for rhythms without a unit.
+    StepSize chosen_size = 5 [(buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }];
+  }
+  // How hard it was to start. Optional: unspecified when skipped.
+  StartDifficulty start = 6 [(buf.validate.field).enum.defined_only = true];
+  // Picks tapped, from the tempo's picks.
+  repeated string picks = 7 [(buf.validate.field).repeated = {
+    max_items: 5
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 24
+      }
+    }
+  }];
+  // UUID of a voice note recorded on the sheet, or empty.
+  string voice_note_id = 8 [
+    (buf.validate.field).string.uuid = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+}
+
+message TakeStepResponse {
+  // The new step, with one count per rhythm it counts in.
+  Step step = 1;
+}
+
+message UpdateStepRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the caller's step.
+  string step_id = 2 [(buf.validate.field).string.uuid = true];
+  // How far the step went. Exactly one is set, matching the tempo.
+  oneof size {
+    option (buf.validate.oneof).required = true;
+    // Amount in the tempo's unit, for rhythms that have one.
+    double amount = 3 [(buf.validate.field).double = {
+      gt: 0
+      lte: 100000
+    }];
+    // Chosen size, for rhythms without a unit.
+    StepSize chosen_size = 4 [(buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    }];
+  }
+  // How hard it was to start, or unspecified.
+  StartDifficulty start = 5 [(buf.validate.field).enum.defined_only = true];
+  // Picks tapped. The whole new list.
+  repeated string picks = 6 [(buf.validate.field).repeated = {
+    max_items: 5
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 24
+      }
+    }
+  }];
+  // UUID of the step's voice note, or empty to remove it from the step.
+  string voice_note_id = 7 [
+    (buf.validate.field).string.uuid = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+}
+
+message UpdateStepResponse {
+  // The step after the change.
+  Step step = 1;
+}
+
+message RemoveStepRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the caller's step.
+  string step_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+// The app refreshes the map after a removal; momentum recalculates from
+// StepRemoved.
+message RemoveStepResponse {}
+
+message ListStepsRequest {
+  option (buf.validate.message).cel = {
+    id: "list_steps.date_order"
+    message: "start_date must not be after end_date"
+    expression: "this.start_date.year * 10000 + this.start_date.month * 100 + this.start_date.day <= this.end_date.year * 10000 + this.end_date.month * 100 + this.end_date.day"
+  };
+
+  // UUID of the rhythm.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the member whose steps to list. Empty means the caller.
+  string user_id = 2 [
+    (buf.validate.field).string.uuid = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+  // First local day, inclusive.
+  google.type.Date start_date = 3 [(buf.validate.field).required = true];
+  // Last local day, inclusive.
+  google.type.Date end_date = 4 [(buf.validate.field).required = true];
+  // Most steps to return. 0 means the server default (50).
+  int32 page_size = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+  // next_page_token from the previous page, or empty for the first page.
+  string page_token = 6 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListStepsResponse {
+  // Steps, newest first.
+  repeated Step steps = 1;
+  // Token for the next page, or empty on the last page.
+  string next_page_token = 2;
+}
+
+message TakeRestDayRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // Today, in the account's time zone.
+  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+}
+
+message TakeRestDayResponse {
+  // The rest day.
+  RestDay rest_day = 1;
+  // Rest days still allowed this week after this one.
+  int32 rest_days_left_this_week = 2;
+}
+
+message CancelRestDayRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // The rest day's local day.
+  google.type.Date local_date = 3 [(buf.validate.field).required = true];
+}
+
+message CancelRestDayResponse {}

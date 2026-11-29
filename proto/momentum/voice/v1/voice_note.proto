@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package momentum.voice.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// VoiceNote is spoken words about a step, turned into text on the machine
+// by whisper.cpp. The audio is deleted once it is turned into text, unless
+// its owner chose to keep it. Private to its owner; other members see only
+// the text, through the step service, and only if the owner shares voice
+// notes in that rhythm.
+message VoiceNote {
+  // UUID of the voice note.
+  string id = 1;
+  // UUID of the owner.
+  string user_id = 2;
+  // Where the note is in its life.
+  VoiceNoteStatus status = 3;
+  // The text. Empty until status is READY.
+  string transcript = 4;
+  // Length of the recording in seconds. At most 120.
+  double duration_s = 5;
+  // Whether the owner chose to keep the audio after transcription.
+  bool keep_audio = 6;
+  // Short-lived URL to play the audio. Set only for the owner while the
+  // audio exists.
+  string playback_url = 7;
+  // When the note was started.
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// VoiceNoteStatus is where a voice note is in its life.
+enum VoiceNoteStatus {
+  VOICE_NOTE_STATUS_UNSPECIFIED = 0;
+  // Started; the browser is recording or uploading.
+  VOICE_NOTE_STATUS_RECORDING = 1;
+  // Uploaded and queued for, or in, transcription.
+  VOICE_NOTE_STATUS_TRANSCRIBING = 2;
+  // The text is ready.
+  VOICE_NOTE_STATUS_READY = 3;
+  // Transcription failed. The person can record again.
+  VOICE_NOTE_STATUS_FAILED = 4;
+}

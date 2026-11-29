@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package momentum.momentum.v1;
+
+import "google/type/date.proto";
+import "momentum/step/v1/step.proto";
+
+// Recap is what one member sees after a shared rhythm ends (spec workflow
+// 10). Names, the unit and the tempo come from RhythmService.GetRhythm.
+message Recap {
+  // UUID of the shared rhythm.
+  string rhythm_id = 1;
+  // First local day.
+  google.type.Date start_date = 2;
+  // Last local day.
+  google.type.Date end_date = 3;
+  // Days in the rhythm, start to end ("62").
+  int32 total_days = 4;
+  // Days on which every member then in the rhythm kept it ("51").
+  int32 group_days_kept = 5;
+  // Everyone who was ever a member ("Five friends").
+  int32 member_count = 6;
+  // Total amount of all members, in the unit.
+  double group_amount = 7;
+  // The reader's total amount, in the unit.
+  double your_amount = 8;
+  // The reader's number of steps.
+  int32 your_steps = 9;
+  // The reader's largest single step amount, in the unit. 0 without a unit.
+  double your_largest_amount = 10;
+  // The reader's steps by size, for the split bar.
+  SizeSplit your_sizes = 11;
+  // "Starting got easier": set only if the reader answered How hard was it
+  // to start on 5 or more days.
+  StartTrend start_trend = 12;
+  // One quote from the reader's own voice notes. Empty when they have none.
+  // Only ever returned to its owner.
+  string your_quote = 13;
+  // The crew table, one row per member ever in the rhythm, by amount.
+  repeated CrewRow crew = 14;
+  // The reader's largest step size, for rhythms without a unit.
+  .momentum.step.v1.StepSize your_largest_size = 15;
+}
+
+// SizeSplit counts steps by size.
+message SizeSplit {
+  // Light steps.
+  int32 light = 1;
+  // Steady steps.
+  int32 steady = 2;
+  // Strong steps.
+  int32 strong = 3;
+}
+
+// StartTrend compares start-difficulty answers in the first and the last
+// week of the rhythm.
+message StartTrend {
+  // Answers in the first 7 days.
+  StartCounts first_week = 1;
+  // Answers in the last 7 days.
+  StartCounts last_week = 2;
+}
+
+// StartCounts counts start-difficulty answers.
+message StartCounts {
+  // Easy answers.
+  int32 easy = 1;
+  // Okay answers.
+  int32 okay = 2;
+  // Hard answers.
+  int32 hard = 3;
+}
+
+// CrewRow is one member's line in the recap's crew table.
+message CrewRow {
+  // UUID of the member. A deleted account shows "A former member".
+  string user_id = 1;
+  // Their total amount, in the unit.
+  double amount = 2;
+  // Days they kept the rhythm.
+  int32 days_kept = 3;
+}

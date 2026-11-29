@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package momentum.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Events published by the identity service on NATS JetStream, subject
+// momentum.identity.v1.<Event>. Every event carries a UUID event_id that
+// consumers use to ignore redeliveries.
+
+// UserCreated is published when a first sign-in creates an account.
+// Consumers: rhythm (member names and photos), step, momentum and cheer
+// (time zone for "today" and day close), notify (time zone for reminders,
+// names in push messages).
+message UserCreated {
+  // UUID of this event.
+  string event_id = 1;
+  // When the account was created.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the new user.
+  string user_id = 3;
+  // Display name.
+  string name = 4;
+  // Photo URL, or empty.
+  string avatar_url = 5;
+  // IANA time zone name.
+  string timezone = 6;
+}
+
+// UserUpdated is published when a user's name or time zone changes. It
+// carries the full current values, not only the changed ones.
+// Consumers: the same as UserCreated.
+message UserUpdated {
+  // UUID of this event.
+  string event_id = 1;
+  // When the change was saved.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the user.
+  string user_id = 3;
+  // Display name.
+  string name = 4;
+  // Photo URL, or empty.
+  string avatar_url = 5;
+  // IANA time zone name.
+  string timezone = 6;
+}
+
+// UserDeleted is published when a person deletes their account. Each
+// consumer deletes what it holds for that user.
+// Consumers: rhythm (memberships, links; recaps show "A former member"),
+// step (steps, rest days), momentum (day scores; recap rows anonymized),
+// cheer (hearts and nudges), voice (voice notes and audio), notify (push
+// devices, reminders).
+message UserDeleted {
+  // UUID of this event.
+  string event_id = 1;
+  // When the account was deleted.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the deleted user.
+  string user_id = 3;
+}

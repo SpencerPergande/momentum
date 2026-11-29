@@ -1,0 +1,13 @@
+# buf workspace for Momentum's API contracts. See docs/contracts.md.
+version: v2
+modules:
+  - path: proto
+deps:
+  - buf.build/bufbuild/protovalidate
+  - buf.build/googleapis/googleapis
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE
