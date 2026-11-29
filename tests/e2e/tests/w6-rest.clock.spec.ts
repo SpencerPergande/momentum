@@ -56,7 +56,7 @@ test.describe('Workflow 6 on fixed dates', () => {
     const sun = addDays(FRI, 2);
     await clockTo(request, sun, TZ);
     const heldAt = model([1, 1]).momentum;
-    await expectMomentum(page, ids[0], heldAt);
+    await expectMomentum(page, ids[0], heldAt, 'rest');
     await page.reload();
     let tile = tileOf(page, 'Running');
     await expect(tile).toContainText('Rest day · momentum held');
@@ -68,7 +68,7 @@ test.describe('Workflow 6 on fixed dates', () => {
     // Monday: momentum did not fade over the rest day, and the chain did not break.
     const mon = addDays(FRI, 3);
     await clockTo(request, mon, TZ);
-    await expectMomentum(page, ids[0], heldAt);
+    await expectMomentum(page, ids[0], heldAt, 'open');
     await takeStepApi(page, ids[0], { localDate: mon, size: 'STEADY' });
     const expected = model([1, 1, 'rest', 1]);
     expect(expected.chain).toBe(3);
@@ -107,10 +107,10 @@ test.describe('Workflow 6 on fixed dates', () => {
     // Thursday: nothing faded.
     const thu = addDays(MON1, 3);
     await clockTo(request, thu, TZ);
-    await expectMomentum(page, ids[0], held);
+    await expectMomentum(page, ids[0], held, 'open');
     await page.reload();
     const tile = tileOf(page, 'Running');
-    await expect(momentumOf(tile)).toHaveText(String(Math.round(held)));
+    await expect(momentumOf(tile)).toHaveText(String(Math.round(held * 0.9)));
 
     // The chain carries on at 3, and the bump says so.
     const next = await openStepSheet(page, 'Running');

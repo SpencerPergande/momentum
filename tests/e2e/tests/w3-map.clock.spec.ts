@@ -52,14 +52,14 @@ test.describe('Workflow 3 on fixed dates', () => {
     const today = addDays(TUE, 6);
     await clockTo(request, today, TZ);
     const expected = model([1, 1, 1, 'miss', 'miss', 'miss']);
-    await expectMomentum(page, ids[0], expected.momentum);
+    await expectMomentum(page, ids[0], expected.momentum, 'open');
 
     await page.reload();
     const tile = tileOf(page, 'Running');
     await expect(tile).toHaveAttribute('data-state', 'off');
     await expect(tile).toContainText('3 days off. Tiny step?');
     await expect(tile.getByRole('button', { name: 'Take a step in Running' })).toBeVisible();
-    await expect(momentumOf(tile)).toHaveText(String(Math.round(expected.momentum)));
+    await expect(momentumOf(tile)).toHaveText(String(Math.round(expected.momentum * 0.9)));
     expect((await getScore(page, ids[0])).daysOff).toBe(3);
 
     // The step sheet has the orange note.
@@ -81,7 +81,7 @@ test.describe('Workflow 3 on fixed dates', () => {
     const { ids } = await startUser(page, user, TZ);
     await takeStepApi(page, ids[0], { localDate: TUE, size: 'STEADY' });
     await clockTo(request, addDays(TUE, 2), TZ); // one day with no step in between
-    await expectMomentum(page, ids[0], model([1, 'miss']).momentum);
+    await expectMomentum(page, ids[0], model([1, 'miss']).momentum, 'open');
     await page.reload();
     const tile = tileOf(page, 'Running');
     await expect(tile).not.toHaveAttribute('data-state', 'off');

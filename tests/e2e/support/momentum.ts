@@ -299,8 +299,18 @@ export async function getPreview(request: Caller, rhythmId: string) {
   }>(request, MOMENTUM, 'GetRhythmDetail', { rhythmId });
 }
 
-/** Polls the map until the rhythm's stored momentum is near the model's value. Day close runs every minute. */
-export async function expectMomentum(request: Caller, rhythmId: string, expected: number, digits = 1) {
+/** What today's tile shows: 'step' = the value given already includes today's step; 'open' = no step yet, so 0.9 x the closed value; 'rest' = a rest day today, the closed value. */
+export type TodayKind = 'step' | 'open' | 'rest';
+
+export const shownMomentum = (closed: number, today: TodayKind) => (today === 'open' ? closed * 0.9 : closed);
+
+/**
+ * Polls the map until the momentum it shows is near the model's value. `closed`
+ * is the model over the closed days (plus today's step when today is 'step').
+ * The map shows today's provisional value, see RhythmScore. Day close runs every minute.
+ */
+export async function expectMomentum(request: Caller, rhythmId: string, closed: number, today: TodayKind = 'step', digits = 1) {
+  const expected = shownMomentum(closed, today);
   await expect
     .poll(async () => (await getScore(request, rhythmId)).momentum ?? 0, {
       message: `stored momentum, expected about ${expected.toFixed(2)}`,

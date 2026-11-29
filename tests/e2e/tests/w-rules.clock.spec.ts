@@ -84,10 +84,10 @@ test.describe('Momentum rules over days', () => {
     await expect(momentumOf(tile)).toHaveText('28');
     await expect(overallScore(page)).toHaveText('28');
 
-    // The stored value after the day closes is the same 28.3.
+    // The day closes at 28.3. The map on the next morning shows 0.9 x that, as no step is taken yet.
     const day8 = addDays(START, 7);
     await clockTo(request, day8, TZ);
-    await expectMomentum(page, ids[0], seven.momentum);
+    await expectMomentum(page, ids[0], seven.momentum, 'open'); // 0.9 x 28.26 on the morning of day 8
     expect((await getScore(page, ids[0])).chain).toBe(7);
 
     // Days 8, 9 and 10 pass with no step. Today is day 11.
@@ -96,7 +96,7 @@ test.describe('Momentum rules over days', () => {
     const faded = model([1, 1, 1, 1, 1, 1, 1, 'miss', 'miss', 'miss']);
     expect(faded.momentum).toBeCloseTo(seven.momentum * 0.729, 6);
     expect(faded.chain).toBe(0); // 7 -> 3 -> 1 -> 0
-    await expectMomentum(page, ids[0], faded.momentum);
+    await expectMomentum(page, ids[0], faded.momentum, 'open');
     const off = await getScore(page, ids[0]);
     expect(off.daysOff).toBe(3);
     expect(off.chain ?? 0).toBe(0);
@@ -104,8 +104,8 @@ test.describe('Momentum rules over days', () => {
     await page.reload();
     await expect(tile).toHaveAttribute('data-state', 'off');
     await expect(tile).toContainText('3 days off. Tiny step?');
-    await expect(momentumOf(tile)).toHaveText(String(Math.round(faded.momentum)));
-    await expect(overallScore(page)).toHaveText(String(Math.round(faded.momentum)));
+    await expect(momentumOf(tile)).toHaveText(String(Math.round(faded.momentum * 0.9)));
+    await expect(overallScore(page)).toHaveText(String(Math.round(faded.momentum * 0.9)));
 
     // Recovery: a step starts the chain again, and every day after it climbs.
     const back = await openStepSheet(page, 'Running');
