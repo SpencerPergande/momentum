@@ -55,6 +55,16 @@ def go_service(name, pkg, extra_deps=[]):
         ignore=GO_IGNORE,
     )
 
+# The React app is built into services/web/internal/static/dist, which the web
+# image embeds. A change under web/ rebuilds the app, and the new dist files
+# then trigger the web image build below.
+local_resource(
+    'web-app',
+    'make web-build',
+    deps=['web/src', 'web/index.html', 'web/package.json', 'web/package-lock.json', 'web/vite.config.ts'],
+    labels=['app'],
+)
+
 go_service('web', './services/web/cmd/server', ['services/web'])
 
 # identity and rhythm are optional until their code exists: with no
@@ -79,7 +89,7 @@ k8s_yaml(app_yaml)
 k8s_resource(
     'web',
     objects=['web:ingress'],
-    resource_deps=['namespaces', 'traefik'],
+    resource_deps=['namespaces', 'traefik', 'web-app'],
     labels=['app'],
     links=[
         link('http://momentum.k8s.orb.local/', 'Momentum (momentum.k8s.orb.local)'),
