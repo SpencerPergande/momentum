@@ -59,13 +59,17 @@ func (s *Service) RunCloser(ctx context.Context) {
 // because the step consumers still have messages to handle: the caller tries
 // again soon. A closed day never changes, so running it twice is safe.
 func (s *Service) CloseDue(ctx context.Context) (busy bool, err error) {
-	idle, err := s.stepConsumersIdle(ctx)
+	busyList, err := s.busyConsumers(ctx)
 	if err != nil {
 		return false, err
 	}
-	if !idle {
+	if len(busyList) > 0 {
+		s.noteBlocked(busyList)
 		return true, nil
 	}
+	s.blockMu.Lock()
+	s.blockedSince, s.blockedLogged = time.Time{}, false
+	s.blockMu.Unlock()
 	rows, err := s.pool.Query(ctx, `SELECT m.user_id::text, m.rhythm_id::text, u.timezone
 		FROM members m
 		JOIN rhythms r ON r.id = m.rhythm_id AND NOT r.removed AND r.kind <> 0
@@ -101,6 +105,26 @@ func (s *Service) CloseDue(ctx context.Context) (busy bool, err error) {
 	return false, firstErr
 }
 
+// BlockedAlertAfter is how long closes may stay blocked before momentum logs
+// an error naming the consumers that hold them up.
+const BlockedAlertAfter = 5 * time.Minute
+
+// noteBlocked records that the close is blocked, and logs one ERROR per
+// blocked period once it has lasted BlockedAlertAfter.
+func (s *Service) noteBlocked(busy []string) {
+	s.blockMu.Lock()
+	defer s.blockMu.Unlock()
+	now := s.clock.Now()
+	if s.blockedSince.IsZero() {
+		s.blockedSince = now
+	}
+	if !s.blockedLogged && now.Sub(s.blockedSince) > BlockedAlertAfter {
+		s.blockedLogged = true
+		s.log.Error("day close has been blocked for more than 5 minutes; a consumer is not catching up",
+			"blocked_since", s.blockedSince, "consumers", busy)
+	}
+}
+
 // closePair closes the due days of one person in one rhythm, in one
 // transaction, and writes a DayClosed event for each to the outbox.
 func (s *Service) closePair(ctx context.Context, userID, rhythmID string, loc *time.Location) error {
@@ -108,12 +132,12 @@ func (s *Service) closePair(ctx context.Context, userID, rhythmID string, loc *t
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		// The member row is the lock, so two replicas never close the same
 		// days twice.
-		var joined time.Time
+		var firstDay time.Time
 		var ended *time.Time
-		err := tx.QueryRow(ctx, `SELECT m.joined_at, r.ended_on FROM members m
+		err := tx.QueryRow(ctx, `SELECT m.first_day, r.ended_on FROM members m
 			JOIN rhythms r ON r.id = m.rhythm_id
 			WHERE m.rhythm_id = $1 AND m.user_id = $2 AND m.left_at IS NULL AND NOT r.removed
-			FOR UPDATE OF m`, rhythmID, userID).Scan(&joined, &ended)
+			FOR UPDATE OF m`, rhythmID, userID).Scan(&firstDay, &ended)
 		if err == pgx.ErrNoRows {
 			return nil
 		}
@@ -126,11 +150,11 @@ func (s *Service) closePair(ctx context.Context, userID, rhythmID string, loc *t
 				through = last
 			}
 		}
-		first := calc.DateOf(joined, loc)
 		base, last, ok, err := lastClosed(ctx, tx, userID, rhythmID)
 		if err != nil {
 			return err
 		}
+		first := fromSQLDate(firstDay)
 		next := first
 		if ok {
 			next = last.AddDays(1)
