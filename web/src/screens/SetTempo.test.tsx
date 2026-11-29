@@ -126,7 +126,7 @@ describe("Set the tempo", () => {
     expect(req.tempo?.restDays?.mode).toBe(RestDayMode.SCHEDULED);
     expect(req.tempo?.restDays?.weekdays).toEqual([DayOfWeek.SATURDAY, DayOfWeek.SUNDAY]);
     expect(req.tempo?.picks).toEqual(["Hills", "Track", "Treadmill", "Trail"]);
-    expect(screen.getByRole("img", { name: /today/i })).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: /Today, no step yet/ })).toBeInTheDocument();
   });
 
   it("sends Up to 2 a week and no amounts for a rhythm without a unit", async () => {

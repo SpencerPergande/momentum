@@ -10,6 +10,10 @@ const paths: Record<string, string> = {
   minus: "M5 12h14",
   back: "M15 6l-6 6 6 6",
   mark: "M4 17l5-5 4 3 7-8",
+  me: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
+  close: "M6 6l12 12M18 6L6 18",
 };
 
 export function Icon({ name, size = 22, strokeWidth = 1.8 }: { name: string; size?: number; strokeWidth?: number }) {
