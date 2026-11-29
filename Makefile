@@ -89,3 +89,13 @@ dev-platform-down: ## DESTRUCTIVE: removes the momentum namespace and ALL Postgr
 dev-render: ## Render every Kustomize overlay (what CI checks)
 	hack/render-manifests.sh
 	hack/check-prod-overlay.sh
+
+# --- End-to-end tests (Playwright, against the dev cluster). See tests/e2e. ---
+
+.PHONY: e2e-install
+e2e-install: ## Install the Playwright suite and its browsers (Chromium and WebKit)
+	cd tests/e2e && npm ci && npx playwright install chromium webkit
+
+.PHONY: e2e
+e2e: ## Run the end-to-end suite against $E2E_BASE_URL (default http://momentum.localhost)
+	cd tests/e2e && npx playwright test $(E2E_ARGS)
