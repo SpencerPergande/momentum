@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   go:
-    name: Go (lint, test, itest)
+    name: Go (check, itest)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -32,11 +32,10 @@ jobs:
           cache: true
           cache-dependency-path: go.sum
 
-      - name: Lint (gofmt, go vet, staticcheck)
-        run: make lint
-
-      - name: Unit tests
-        run: make test
+      # `make check` is the single definition of "what must pass"; anything
+      # added to it later runs in CI automatically.
+      - name: Check (lint and unit tests)
+        run: make check
 
       - name: Integration tests
         run: make itest
@@ -52,17 +51,20 @@ jobs:
           # buf breaking compares against main, so we need its history.
           fetch-depth: 0
 
-      - name: Check for proto/
+      # Convention: a buf v2 `buf.yaml` lives at the repository root and lists
+      # `modules: - path: proto`, so `buf lint` and `buf breaking` run from the
+      # root. The presence of that root buf.yaml switches the buf steps on.
+      - name: Check for buf.yaml
         id: detect
         run: |
-          if [ -d proto ]; then
+          if [ -f buf.yaml ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "No proto/ directory yet; skipping buf."
+            echo "No buf.yaml at the repository root yet; skipping buf."
           fi
-          # Breaking-change checks need a baseline: skip them until main has protos.
-          if git ls-tree -d --name-only origin/main -- proto | grep -q .; then
+          # Breaking-change checks need a baseline: skip them until main has buf.yaml.
+          if git cat-file -e origin/main:buf.yaml 2>/dev/null; then
             echo "main_has_proto=true" >> "$GITHUB_OUTPUT"
           else
             echo "main_has_proto=false" >> "$GITHUB_OUTPUT"

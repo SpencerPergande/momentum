@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package momentum.step.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+
+// Step is one time a person does some of a rhythm. A step is stored once and
+// graded separately for each rhythm it counts in: the rhythm it was taken in
+// and every rhythm linked to it.
+message Step {
+  // UUID of the step.
+  string id = 1;
+  // UUID of the person who took it.
+  string user_id = 2;
+  // UUID of the rhythm the reader sees the step in. For its owner: the
+  // rhythm it was taken in; if that personal rhythm was removed, the shared
+  // rhythm it still counts in (a step left with no rhythm is deleted with
+  // the rhythm). For any other reader: always the shared rhythm they are
+  // both in. A person's personal rhythm IDs are never shown to others.
+  string rhythm_id = 3;
+  // The person's local day it counts for.
+  google.type.Date local_date = 4;
+  // When it was taken.
+  google.protobuf.Timestamp taken_at = 5;
+  // Amount in the tempo's unit. Unset when the rhythm has no unit.
+  optional double amount = 6;
+  // The size the person chose, for a rhythm without a unit. Unspecified when
+  // the rhythm has a unit: then each count's size comes from the amount.
+  StepSize chosen_size = 7;
+  // How hard it was to start. Never shown to other members.
+  StartDifficulty start = 8;
+  // Picks the person tapped. Shown to other members only if their
+  // membership shares picks; otherwise left empty in what they receive.
+  repeated string picks = 9;
+  // The voice note on this step, if any. Other members get only its text,
+  // and only if the owner's membership shares voice notes.
+  StepVoiceNote voice_note = 10;
+  // How the step grades in each rhythm it counts in. A linked step has two
+  // or more. The owner sees all of them; any other reader sees only the
+  // count for the shared rhythm they are both in.
+  repeated StepCount counts = 11;
+}
+
+// StepVoiceNote is the part of a voice note that a step shows on its card.
+// The voice service owns the note; the step service keeps this copy from
+// VoiceNoteTranscribed. step attaches the text only when the event's
+// user_id equals the step's user_id, so a step can never show someone
+// else's note; a note ID that never matches stays without text.
+message StepVoiceNote {
+  // UUID of the voice note in the voice service.
+  string voice_note_id = 1;
+  // The note's text. Empty until it is transcribed.
+  string transcript = 2;
+  // Whether the audio was kept, so the card can offer play. Set only for
+  // the owner: play fetches a URL from VoiceService.GetVoiceNote, which is
+  // owner-only. Audio is never shared.
+  bool audio_kept = 3;
+}
+
+// StepCount is how one step grades in one rhythm.
+message StepCount {
+  // UUID of the rhythm.
+  string rhythm_id = 1;
+  // The step's size under that rhythm's tempo at the moment it was taken.
+  StepSize size = 2;
+  // Whether the step meets a shared rhythm's keep rule. Always true for a
+  // personal rhythm.
+  bool keeps_rhythm = 3;
+  // The day's gain so far in that rhythm, unrounded: 2 * m(c) * v(a), with
+  // a = day_amount. step computes it with the shared Go package
+  // pkg/momentumcalc (the one formula, also used by momentum's day close),
+  // deriving the chain c from its own steps and rest days, so it never
+  // waits for momentum's day close. The app shows it rounded and never
+  // below +1.
+  double momentum_gain = 4;
+  // The day's total amount in that rhythm after this step, in that rhythm's
+  // unit. 0 for a rhythm without a unit: there the day's largest size sets
+  // the volume factor instead (Light 0.85, Steady 1, Strong 1.2).
+  double day_amount = 5;
+}
+
+// StepSize is how far a step went, under a rhythm's tempo. With a unit:
+// Light is any amount above 0 and below tempo.steady_amount, Steady is from
+// steady_amount up to below strong_amount, Strong is from strong_amount up.
+// tempo.light_amount is only the typical Light amount, not a bound. Without
+// a unit the person picks the size.
+enum StepSize {
+  STEP_SIZE_UNSPECIFIED = 0;
+  // Light: below the small step.
+  STEP_SIZE_LIGHT = 1;
+  // Steady: at least the small step. Selected by default on the sheet.
+  STEP_SIZE_STEADY = 2;
+  // Strong: at least the tempo's strong amount.
+  STEP_SIZE_STRONG = 3;
+}
+
+// StartDifficulty is how hard a step was to begin.
+enum StartDifficulty {
+  START_DIFFICULTY_UNSPECIFIED = 0;
+  // Easy to start.
+  START_DIFFICULTY_EASY = 1;
+  // Okay to start.
+  START_DIFFICULTY_OKAY = 2;
+  // Hard to start.
+  START_DIFFICULTY_HARD = 3;
+}
+
+// RestDay is a planned day off in one rhythm. It holds momentum and the
+// chain steady for that day.
+message RestDay {
+  // UUID of the person.
+  string user_id = 1;
+  // UUID of the rhythm.
+  string rhythm_id = 2;
+  // The local day it covers.
+  google.type.Date local_date = 3;
+  // When it was taken.
+  google.protobuf.Timestamp taken_at = 4;
+}

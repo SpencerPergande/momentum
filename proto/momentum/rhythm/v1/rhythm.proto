@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package momentum.rhythm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+import "momentum/rhythm/v1/tempo.proto";
+
+// Rhythm is one thing a person wants to do a little of every day. A personal
+// rhythm has one member. A shared rhythm has many, under one tempo.
+message Rhythm {
+  // UUID of the rhythm.
+  string id = 1;
+  // Name, for example "Running" or "Miles to New Year".
+  string name = 2;
+  // Icon key the web app maps to a drawing, for example "running". The
+  // keys are the web app's; the server stores them as given.
+  string icon = 3;
+  // Personal or shared.
+  RhythmKind kind = 4;
+  // UUID of the user who built the rhythm.
+  string created_by = 5;
+  // When the rhythm was built.
+  google.protobuf.Timestamp created_at = 6;
+  // The rhythm's settings.
+  Tempo tempo = 7;
+  // Who owns the tempo of a shared rhythm. Unset for personal rhythms.
+  TempoOwner tempo_owner = 8;
+  // Whether the rhythm still takes steps.
+  RhythmState state = 9;
+  // Last local day of a rhythm that has ended. Unset while active. For an
+  // end date (or EndRhythm) this is tempo.ends_on; for the last member
+  // leaving it is that member's local day. Each member's steps count on
+  // their own local day, so this date is each member's own last day.
+  google.type.Date ended_on = 10;
+  // Members of a shared rhythm, current and former, starter first. A
+  // personal rhythm lists only its owner. Other members' links are never
+  // included: a person's personal rhythms are visible only to them.
+  repeated Member members = 11;
+  // The caller's own links. For a personal rhythm: the shared rhythms it is
+  // linked to. For a shared rhythm: the caller's personal rhythm linked to
+  // it, if any. One step taken in either counts in both.
+  repeated string linked_rhythm_ids = 12;
+}
+
+// RhythmKind says whether a rhythm is one person's or shared.
+enum RhythmKind {
+  RHYTHM_KIND_UNSPECIFIED = 0;
+  // One member, private to them.
+  RHYTHM_KIND_PERSONAL = 1;
+  // Several members under one tempo set by the starter.
+  RHYTHM_KIND_SHARED = 2;
+}
+
+// RhythmState says whether a rhythm still takes steps.
+enum RhythmState {
+  RHYTHM_STATE_UNSPECIFIED = 0;
+  // Takes steps.
+  RHYTHM_STATE_ACTIVE = 1;
+  // A shared rhythm past its end date, or whose last member left. It takes
+  // no steps, and its recap is available.
+  RHYTHM_STATE_ENDED = 2;
+}
+
+// Member is one person's membership in a rhythm.
+message Member {
+  // UUID of the user.
+  string user_id = 1;
+  // Display name, kept current from identity's events. Empty once the
+  // account is deleted: show "A former member".
+  string name = 2;
+  // Photo URL, or empty.
+  string avatar_url = 3;
+  // Starter or member.
+  MemberRole role = 4;
+  // When the person joined.
+  google.protobuf.Timestamp joined_at = 5;
+  // When the person left. Unset for current members.
+  google.protobuf.Timestamp left_at = 6;
+  // What this member shows the rest of the group.
+  Sharing sharing = 7;
+  // True once the person's account is deleted.
+  bool account_deleted = 8;
+}
+
+// MemberRole is a member's role in a shared rhythm.
+enum MemberRole {
+  MEMBER_ROLE_UNSPECIFIED = 0;
+  // Owns the tempo. A shared rhythm has at most one.
+  MEMBER_ROLE_STARTER = 1;
+  // Takes steps under the starter's tempo.
+  MEMBER_ROLE_MEMBER = 2;
+}
+
+// Sharing is one member's choices for what other members see. Squares, step
+// sizes, amounts, momentum and streak in the rhythm are always shared. Start
+// difficulty and the member's other rhythms are never shared.
+message Sharing {
+  // Share the picks on each step. On by default.
+  bool share_picks = 1;
+  // Share the text of voice notes. Off by default. Audio is never shared:
+  // only the owner can play it back (VoiceService.GetVoiceNote).
+  bool share_voice = 2;
+}
+
+// TempoOwner says who owns a shared rhythm's tempo, and what changed last,
+// so the tempo row can read "Tempo · set by Sam", "Tempo · open" (with
+// "Alex left the rhythm") or "Sam took over the tempo".
+message TempoOwner {
+  // UUID of the starter. Empty while the tempo is open.
+  string starter_user_id = 1;
+  // Whether the tempo is set by the original starter, open, or taken over.
+  TempoOwnerState state = 2;
+  // UUID of the starter before the last change: the one who left (open) or
+  // the one whose tempo was taken over. Empty in TEMPO_OWNER_STATE_SET.
+  string previous_starter_user_id = 3;
+  // When the owner last changed.
+  google.protobuf.Timestamp changed_at = 4;
+}
+
+// TempoOwnerState is the state of a shared rhythm's tempo ownership.
+enum TempoOwnerState {
+  TEMPO_OWNER_STATE_UNSPECIFIED = 0;
+  // Owned by the member who started the rhythm.
+  TEMPO_OWNER_STATE_SET = 1;
+  // The starter left. Nobody can change the tempo until a member takes it over.
+  TEMPO_OWNER_STATE_OPEN = 2;
+  // A member took the tempo over after the starter left.
+  TEMPO_OWNER_STATE_TAKEN_OVER = 3;
+}

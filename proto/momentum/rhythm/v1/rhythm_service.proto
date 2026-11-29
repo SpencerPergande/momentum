@@ -1,0 +1,302 @@
+syntax = "proto3";
+
+package momentum.rhythm.v1;
+
+import "buf/validate/validate.proto";
+import "momentum/rhythm/v1/invite.proto";
+import "momentum/rhythm/v1/rhythm.proto";
+import "momentum/rhythm/v1/tempo.proto";
+
+// RhythmService owns rhythms, tempos, memberships, links, invites and tempo
+// ownership (spec workflows 2, 7, 8, 9 and 10).
+service RhythmService {
+  // CreateRhythm builds a personal or shared rhythm with its tempo. A shared
+  // rhythm makes the caller its starter, and publishes MemberJoined for the
+  // starter right after RhythmCreated. A caller already in 50 active
+  // rhythms gets RESOURCE_EXHAUSTED.
+  rpc CreateRhythm(CreateRhythmRequest) returns (CreateRhythmResponse);
+
+  // GetRhythm returns one rhythm the caller is or was a member of. A former
+  // member of a shared rhythm can read it (for the recap), but gets no
+  // invite and no sharing choices of others.
+  rpc GetRhythm(GetRhythmRequest) returns (GetRhythmResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // ListRhythms returns the caller's rhythms, personal and shared, active and
+  // ended, for the Momentum Map and the join screen's link switch.
+  rpc ListRhythms(ListRhythmsRequest) returns (ListRhythmsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // UpdateTempo changes a rhythm's name, icon and tempo. Anyone may change
+  // their personal rhythm; only the starter may change a shared one, and
+  // nobody while its tempo is open (FAILED_PRECONDITION). A shared tempo
+  // needs a keep rule (checked here on the server). New steps use the new
+  // tempo from this moment; past steps keep their sizes.
+  rpc UpdateTempo(UpdateTempoRequest) returns (UpdateTempoResponse);
+
+  // RemoveRhythm deletes one of the caller's personal rhythms, with its
+  // links. To leave a shared rhythm, use LeaveRhythm.
+  rpc RemoveRhythm(RemoveRhythmRequest) returns (RemoveRhythmResponse);
+
+  // CreateInvite makes the invite link for a shared rhythm. Only the
+  // starter can call it. A rhythm has one active invite: a new one turns the
+  // old one off.
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+
+  // ResolveInvite returns what an invite link leads to. Callable without a
+  // session, so a logged-out visitor sees the invite before signing in. It
+  // returns only the public InvitePreview. It is rate limited per client IP
+  // (10 a minute, 100 a day), and unknown codes take as long as known ones,
+  // so codes cannot be found by guessing.
+  rpc ResolveInvite(ResolveInviteRequest) returns (ResolveInviteResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // DisableInvite turns an invite off. Only the starter can call it.
+  rpc DisableInvite(DisableInviteRequest) returns (DisableInviteResponse);
+
+  // JoinRhythm adds the caller to a shared rhythm through an active invite,
+  // optionally linking one of their personal rhythms with the same unit.
+  // Joining a rhythm the caller is already in returns it unchanged. A
+  // rhythm with 5 current members, or a caller already in 50 active
+  // rhythms, returns RESOURCE_EXHAUSTED (proposed limits, see open
+  // questions in docs/contracts.md).
+  rpc JoinRhythm(JoinRhythmRequest) returns (JoinRhythmResponse);
+
+  // LeaveRhythm removes the caller from a shared rhythm. If the caller is
+  // the starter, the tempo opens. If the caller is the last member, the
+  // rhythm ends and its recap is saved. A linked personal rhythm keeps going.
+  rpc LeaveRhythm(LeaveRhythmRequest) returns (LeaveRhythmResponse);
+
+  // TakeOverTempo makes the caller the starter of a shared rhythm whose
+  // tempo is open. When two members tap at once, exactly one wins; the other
+  // gets FAILED_PRECONDITION.
+  rpc TakeOverTempo(TakeOverTempoRequest) returns (TakeOverTempoResponse);
+
+  // EndRhythm ends a Keep going shared rhythm (no ends_on). Only the
+  // current starter (the tempo holder) can call it, so nobody can while the
+  // tempo is open. It sets tempo.ends_on to the group's current day
+  // (publishing TempoChanged), so the rhythm ends the normal way when that
+  // day closes at the last member's local midnight: RhythmEnded (reason
+  // ENDED_BY_STARTER), then the recap and Start the next one. A dated
+  // rhythm ends on its date and returns FAILED_PRECONDITION here.
+  rpc EndRhythm(EndRhythmRequest) returns (EndRhythmResponse);
+}
+
+message CreateRhythmRequest {
+  option (buf.validate.message).cel = {
+    id: "create_rhythm.shared_only_fields"
+    message: "link_personal_rhythm_id and sharing are only for shared rhythms"
+    expression: "this.kind == 2 || (this.link_personal_rhythm_id == '' && !has(this.sharing))"
+  };
+  option (buf.validate.message).cel = {
+    id: "create_rhythm.shared_keep_rule"
+    message: "a shared rhythm needs a keep rule"
+    expression: "this.kind != 2 || this.tempo.keep_rule != 0"
+  };
+
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // Name, for example "Running".
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+  }];
+  // Icon key from the web app.
+  string icon = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 32
+  }];
+  // Personal or shared.
+  RhythmKind kind = 4 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The tempo, usually the suggested one as the person accepted it.
+  Tempo tempo = 5 [(buf.validate.field).required = true];
+  // For a shared rhythm started from a personal rhythm's page (Share): the
+  // personal rhythm to link, so the starter's steps count in both.
+  string link_personal_rhythm_id = 6 [
+    (buf.validate.field).string.uuid = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+  // For a shared rhythm: what the starter shares. Unset means the defaults
+  // (picks per tempo.share_picks_default, voice off).
+  Sharing sharing = 7;
+}
+
+message CreateRhythmResponse {
+  // The new rhythm.
+  Rhythm rhythm = 1;
+}
+
+message GetRhythmRequest {
+  // UUID of the rhythm.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetRhythmResponse {
+  // The rhythm.
+  Rhythm rhythm = 1;
+  // The active invite of a shared rhythm, for current members. Unset when
+  // there is none or the rhythm is personal.
+  Invite invite = 2;
+}
+
+message ListRhythmsRequest {
+  // Most rhythms to return. 0 means the server default (50).
+  int32 page_size = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // next_page_token from the previous page, or empty for the first page.
+  string page_token = 2 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListRhythmsResponse {
+  // The caller's rhythms: shared first, then personal, each oldest first.
+  repeated Rhythm rhythms = 1;
+  // Token for the next page, or empty on the last page.
+  string next_page_token = 2;
+}
+
+message UpdateTempoRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // New name.
+  string name = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 40
+  }];
+  // New icon key.
+  string icon = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 32
+  }];
+  // The whole new tempo.
+  Tempo tempo = 5 [(buf.validate.field).required = true];
+}
+
+message UpdateTempoResponse {
+  // The rhythm after the change.
+  Rhythm rhythm = 1;
+}
+
+message RemoveRhythmRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the personal rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message RemoveRhythmResponse {}
+
+message CreateInviteRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message CreateInviteResponse {
+  // The new active invite.
+  Invite invite = 1;
+}
+
+message ResolveInviteRequest {
+  // Code from the invite URL.
+  string code = 1 [(buf.validate.field).string = {
+    min_len: 6
+    max_len: 64
+    pattern: "^[A-Za-z0-9_-]+$"
+  }];
+}
+
+message ResolveInviteResponse {
+  // What the invite leads to, also for a turned-off or ended invite. An
+  // unknown code returns NOT_FOUND.
+  InvitePreview preview = 1;
+  // True when the caller is signed in and already a current member: the app
+  // goes straight to the rhythm's page. False when logged out.
+  bool already_member = 2;
+  // UUID of the rhythm, set only when already_member is true.
+  string member_rhythm_id = 3;
+}
+
+message DisableInviteRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // Code of the invite to turn off.
+  string code = 2 [(buf.validate.field).string = {
+    min_len: 6
+    max_len: 64
+    pattern: "^[A-Za-z0-9_-]+$"
+  }];
+}
+
+message DisableInviteResponse {
+  // The invite, now turned off.
+  Invite invite = 1;
+}
+
+message JoinRhythmRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // Code of an active invite.
+  string invite_code = 2 [(buf.validate.field).string = {
+    min_len: 6
+    max_len: 64
+    pattern: "^[A-Za-z0-9_-]+$"
+  }];
+  // One of the caller's personal rhythms with the same unit, to link
+  // ("Link to your Running rhythm"). Empty to join without linking.
+  string link_personal_rhythm_id = 3 [
+    (buf.validate.field).string.uuid = true,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE
+  ];
+  // What the caller shares with the group.
+  Sharing sharing = 4 [(buf.validate.field).required = true];
+}
+
+message JoinRhythmResponse {
+  // The shared rhythm the caller is now in.
+  Rhythm rhythm = 1;
+}
+
+message LeaveRhythmRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message LeaveRhythmResponse {}
+
+message TakeOverTempoRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm whose tempo is open.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message TakeOverTempoResponse {
+  // The rhythm with the caller as starter.
+  Rhythm rhythm = 1;
+}
+
+message EndRhythmRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the Keep going shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message EndRhythmResponse {
+  // The rhythm, with ends_on set to the group's current day. Its state
+  // turns ENDED, and RhythmEnded is published, once that day closes.
+  Rhythm rhythm = 1;
+}

@@ -1,9 +1,11 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -38,6 +40,26 @@ func TestReadyz(t *testing.T) {
 				t.Fatalf("status = %d, want %d", rec.Code, tt.want)
 			}
 		})
+	}
+}
+
+func TestReadyzHidesErrorFromClientAndLogsIt(t *testing.T) {
+	var buf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&buf, nil))
+	rec := httptest.NewRecorder()
+	h := Handler(Options{
+		Logger: logger,
+		Ready:  func(context.Context) error { return errors.New("dial tcp 10.0.0.5:5432: refused") },
+	})
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/readyz", nil))
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503", rec.Code)
+	}
+	if body := rec.Body.String(); body != "not ready\n" {
+		t.Errorf("body = %q, want generic %q", body, "not ready\n")
+	}
+	if !strings.Contains(buf.String(), "10.0.0.5:5432") {
+		t.Errorf("error not logged: %q", buf.String())
 	}
 }
 

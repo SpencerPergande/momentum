@@ -13,6 +13,8 @@ func testFS() fstest.MapFS {
 		"index.html":           {Data: []byte("<html>app</html>")},
 		"assets/app-abc123.js": {Data: []byte("console.log('hi')")},
 		"manifest.webmanifest": {Data: []byte("{}")},
+		"assets/icons/a.svg":   {Data: []byte("<svg/>")},
+		"docs/guide.html":      {Data: []byte("guide")},
 	}
 }
 
@@ -78,5 +80,25 @@ func TestEmbeddedPlaceholderExists(t *testing.T) {
 	rec := get(t, Handler(Dist()), http.MethodGet, "/")
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Momentum") {
 		t.Fatalf("embedded index = %d %q", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDirectoriesAreNeverListed(t *testing.T) {
+	h := Handler(testFS())
+	for _, target := range []string{"/assets/", "/assets", "/assets/icons", "/assets/icons/"} {
+		rec := get(t, h, http.MethodGet, target)
+		if rec.Code != http.StatusNotFound {
+			t.Errorf("GET %s = %d, want 404", target, rec.Code)
+		}
+		if strings.Contains(rec.Body.String(), "app-abc123.js") {
+			t.Errorf("GET %s lists directory contents: %q", target, rec.Body.String())
+		}
+	}
+	// Directories outside assets/ behave like unknown app routes.
+	for _, target := range []string{"/docs", "/docs/"} {
+		rec := get(t, h, http.MethodGet, target)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "app") || strings.Contains(rec.Body.String(), "guide.html") {
+			t.Errorf("GET %s = %d %q, want index.html", target, rec.Code, rec.Body.String())
+		}
 	}
 }

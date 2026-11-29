@@ -9,7 +9,8 @@ deploy/
     namespaces.yaml         momentum, data, platform (+ Pod Security labels)
     traefik/                values.yaml (shared) + values-dev.yaml
     cloudnative-pg/         CloudNativePG operator: values.yaml + values-dev.yaml
-    postgres/               the `momentum-pg` Cluster (Kustomize)
+    postgres/               the `momentum-pg` Cluster (Kustomize): base/ + overlays/dev/
+                            (dev sets instances and the local-path StorageClass; prod adds its own overlay)
     nats/                   NATS + JetStream: values.yaml + values-dev.yaml
     seaweedfs/              S3 object store: values.yaml + values-dev.yaml + secret-dev.yaml
   base/<svc>/               one directory per service: Deployment, Service, Ingress
@@ -25,7 +26,9 @@ Tiltfile                    the dev loop
 
 Needs OrbStack with Kubernetes enabled (kube context `orbstack`), plus `kubectl`,
 `helm`, `tilt`, `ko` and Go. Every script and the Tiltfile refuse to run against
-any other context.
+any other context. `hack/dev-platform.sh` can be overridden on purpose with
+`MOMENTUM_ALLOW_OTHER_CONTEXT=1 MOMENTUM_KUBE_CONTEXT=<context>`; the Tiltfile has
+no override.
 
 ```sh
 make dev-up          # = tilt up: installs the platform, builds web with ko, deploys, watches
@@ -50,8 +53,10 @@ that component's Helm upgrade. The Tilt UI groups resources under `platform` and
 
 ```sh
 make dev-down            # = tilt down: removes the app; the platform keeps running
-make dev-platform-down   # uninstalls every chart and deletes the namespaces,
-                         # INCLUDING all Postgres, NATS and object-store data
+make dev-platform-down   # uninstalls every chart and removes the namespaces
+                         # (momentum, data, platform), INCLUDING all Postgres,
+                         # NATS and object-store data. Asks y/N on a terminal;
+                         # otherwise needs FORCE=1 (FORCE=1 also skips the prompt).
 ```
 
 The CloudNativePG CRDs stay installed after `dev-platform-down` (the chart keeps
@@ -66,7 +71,7 @@ Chart versions are pinned in `hack/dev-platform.sh`; image tags are pinned in ea
 | --- | --- | --- | --- | --- |
 | Traefik (ingress) | `platform` | `traefik` (traefik.github.io/charts) | 42.4.1 | `traefik:v3.7.19` |
 | CloudNativePG operator | `platform` | `cloudnative-pg` (cloudnative-pg.github.io/charts) | 0.29.2 | `ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2` |
-| Postgres cluster `momentum-pg` | `data` | (CNPG `Cluster`, `deploy/platform/postgres`) | n/a | `ghcr.io/cloudnative-pg/postgresql:17.12-202611160820-standard-trixie` |
+| Postgres cluster `momentum-pg` | `data` | (CNPG `Cluster`, `deploy/platform/postgres/base`) | n/a | `ghcr.io/cloudnative-pg/postgresql:17.12-202611160820-standard-trixie` |
 | NATS + JetStream | `data` | `nats` (nats-io.github.io/k8s/helm/charts) | 2.15.3 | `nats:2.15.3-alpine`, `natsio/nats-server-config-reloader:0.25.0`, `natsio/nats-box:0.20.2` |
 | SeaweedFS (S3) | `data` | `seaweedfs` (seaweedfs.github.io/seaweedfs/helm) | 4.54.0 | `chrislusf/seaweedfs:4.54` |
 | web | `momentum` | (Kustomize `deploy/base/web`) | n/a | built by ko on `cgr.dev/chainguard/static` pinned by digest in `hack/ko-build.sh` |
@@ -137,7 +142,7 @@ both declaratively. For a service `identity`:
    `PG*` env from a copy of the credentials in `momentum` (Secrets cannot be read
    across namespaces), pointing at `momentum-pg-rw.data.svc:5432/identity`.
 
-Put these under `deploy/platform/postgres/` (`databases/<svc>.yaml`) so they ship
+Put these under `deploy/platform/postgres/base/` (`databases/<svc>.yaml`) so they ship
 with the cluster. Backups to the `pg-backups` bucket (Barman Cloud plugin) are a
 later step.
 
@@ -196,11 +201,11 @@ Example: `identity`, a Connect RPC service.
 
 `.github/workflows/ci.yaml` runs on pull requests and pushes to `main`:
 
-- **go**: `make lint`, `make test`, `make itest` (Go version from `go.mod`, module
+- **go**: `make check` (lint and unit tests) and `make itest` (Go version from `go.mod`, module
   and build cache via `actions/setup-go`).
 - **proto**: `buf lint` and `buf breaking --against '.git#branch=main'`, skipped
-  until `proto/` exists (and `breaking` skipped until `main` has protos). Assumes
-  `buf.yaml` at the repository root.
+  until a root `buf.yaml` (v2, `modules: - path: proto`) exists (and `breaking`
+  skipped until `origin/main` has that file).
 - **manifests**: `hack/render-manifests.sh --validate` renders every
   `deploy/overlays/*` and `deploy/platform/*` kustomization and validates them,
   plus the plain platform manifests, with kubeconform against Kubernetes 1.36
@@ -208,6 +213,14 @@ Example: `identity`, a Connect RPC service.
 
 Third-party actions are pinned to full commit SHAs, permissions are `contents: read`,
 and a new push to a PR cancels its previous run.
+
+## Prod hardening TODO
+
+- `data` and `platform` namespaces enforce only the `baseline` Pod Security level
+  (`momentum` enforces `restricted`).
+- No NetworkPolicies yet; every pod can reach every other pod.
+- The committed SeaweedFS dev secret (`seaweedfs/secret-dev.yaml`) must never be
+  reused for prod; prod credentials come from SOPS-encrypted Secrets.
 
 ## Known gaps
 
@@ -221,7 +234,8 @@ and a new push to a PR cancels its previous run.
   the Ingress rule is correct. If the `.orb.local` URL does not load in your
   browser, use `http://momentum.localhost/`.
 - Health endpoints are public through the ingress. That is useful in dev; in prod
-  we may want to block `/healthz` and `/readyz` at the edge.
+  we may want to block `/healthz` and `/readyz` at the edge. Prod should not route
+  `/healthz` and `/readyz` publicly (probes use the pod port directly).
 - No TLS in dev (Traefik's `websecure` port is open but has no certificate).
   Prod TLS comes with RKE2/cert-manager.
 - No Postgres backups yet (the `pg-backups` bucket is ready for the Barman Cloud

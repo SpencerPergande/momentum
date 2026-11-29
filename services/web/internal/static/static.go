@@ -42,7 +42,20 @@ func Handler(root fs.FS) http.Handler {
 			name = "index.html"
 		}
 
-		if _, err := fs.Stat(root, name); err != nil {
+		info, err := fs.Stat(root, name)
+		if err == nil && info.IsDir() {
+			// Never list a directory (http.FileServer would). A directory is
+			// treated like an unknown path: 404 under assets/ (and assets
+			// itself), where only files are meaningful, and index.html for
+			// every other directory, as for any app route.
+			if name == "assets" || strings.HasPrefix(name, "assets/") {
+				http.NotFound(w, r)
+				return
+			}
+			serveIndex(w, r, root)
+			return
+		}
+		if err != nil {
 			if path.Ext(name) != "" {
 				http.NotFound(w, r)
 				return

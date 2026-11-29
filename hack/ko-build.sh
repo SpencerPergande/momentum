@@ -16,6 +16,9 @@ fi
 pkg=$1
 ref=$2
 
+# To bump the base image: run `crane digest cgr.dev/chainguard/static:latest`
+# (or `docker buildx imagetools inspect cgr.dev/chainguard/static:latest`), put
+# the printed multi-arch index digest after `@sha256:` below, then rebuild.
 # Pinned base image (distroless, runs as uid 65532). Multi-arch index digest.
 export KO_DEFAULTBASEIMAGE="${KO_DEFAULTBASEIMAGE:-cgr.dev/chainguard/static:latest@sha256:8658e9eaeb2294fa0e49b0667f7d66b4e21fa7690b8d2a4c30cd1d013ceb9eb7}"
 # ko.local = load into the local Docker daemon instead of pushing.

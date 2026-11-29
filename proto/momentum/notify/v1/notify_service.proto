@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package momentum.notify.v1;
+
+import "buf/validate/validate.proto";
+import "google/type/timeofday.proto";
+import "momentum/notify/v1/reminder.proto";
+
+// NotifyService owns web push subscriptions, daily reminders, and the
+// delivery of nudges and other pushes (spec workflows 2, 4 and 7). It sends
+// pushes from events; it publishes none. On iPhone, web push works only once
+// the app is added to the home screen.
+service NotifyService {
+  // GetPushConfig returns the VAPID public key the browser needs to
+  // subscribe to push.
+  rpc GetPushConfig(GetPushConfigRequest) returns (GetPushConfigResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // RegisterPushDevice saves this browser's push subscription for the
+  // caller. Registering the same endpoint again updates it.
+  rpc RegisterPushDevice(RegisterPushDeviceRequest) returns (RegisterPushDeviceResponse);
+
+  // UnregisterPushDevice removes a push subscription, for example on sign-out.
+  rpc UnregisterPushDevice(UnregisterPushDeviceRequest) returns (UnregisterPushDeviceResponse);
+
+  // SetReminder sets or clears the caller's daily nudge time for one rhythm
+  // ("Nudge me tomorrow at 7:00 PM", the nudge time in Set the tempo).
+  rpc SetReminder(SetReminderRequest) returns (SetReminderResponse);
+
+  // ListReminders returns the caller's reminders, so switches show their
+  // current state.
+  rpc ListReminders(ListRemindersRequest) returns (ListRemindersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetPushConfigRequest {}
+
+message GetPushConfigResponse {
+  // VAPID public key, URL-safe base64, for PushManager.subscribe's
+  // applicationServerKey.
+  string vapid_public_key = 1;
+}
+
+message RegisterPushDeviceRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // The subscription's endpoint URL.
+  string endpoint = 2 [(buf.validate.field).string = {
+    uri: true
+    max_len: 2048
+  }];
+  // The subscription's p256dh key, URL-safe base64.
+  string p256dh = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  // The subscription's auth secret, URL-safe base64.
+  string auth = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+}
+
+message RegisterPushDeviceResponse {
+  // UUID of the saved device.
+  string device_id = 1;
+}
+
+message UnregisterPushDeviceRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // The subscription's endpoint URL.
+  string endpoint = 2 [(buf.validate.field).string = {
+    uri: true
+    max_len: 2048
+  }];
+}
+
+message UnregisterPushDeviceResponse {}
+
+message SetReminderRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of a rhythm the caller is in.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // Local time of day for the nudge. Unset turns the reminder off.
+  google.type.TimeOfDay time = 3;
+}
+
+message SetReminderResponse {
+  // The reminder now in force. Unset when it was turned off.
+  Reminder reminder = 1;
+}
+
+message ListRemindersRequest {
+  // Most reminders to return. 0 means the server default (50).
+  int32 page_size = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  // next_page_token from the previous page, or empty for the first page.
+  string page_token = 2 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListRemindersResponse {
+  // The caller's reminders, one per rhythm that has one.
+  repeated Reminder reminders = 1;
+  // Token for the next page, or empty on the last page.
+  string next_page_token = 2;
+}

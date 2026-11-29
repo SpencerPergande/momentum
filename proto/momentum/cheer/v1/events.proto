@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package momentum.cheer.v1;
+
+import "google/protobuf/timestamp.proto";
+import "momentum/cheer/v1/cheer.proto";
+
+// Events published by the cheer service on NATS JetStream, subject
+// momentum.cheer.v1.<Event>. Every event carries a UUID event_id that
+// consumers use to ignore redeliveries.
+
+// HeartSent is published when a member sends a heart. Taking a heart back
+// publishes nothing: a push already sent cannot be recalled.
+// Consumers: notify (push to the receiver).
+message HeartSent {
+  // UUID of this event.
+  string event_id = 1;
+  // When the heart was sent.
+  google.protobuf.Timestamp occurred_at = 2;
+  // The heart.
+  Cheer heart = 3;
+}
+
+// NudgeSent is published when a member sends a nudge.
+// Consumers: notify (one push to the receiver, at once).
+message NudgeSent {
+  // UUID of this event.
+  string event_id = 1;
+  // When the nudge was sent.
+  google.protobuf.Timestamp occurred_at = 2;
+  // The nudge.
+  Cheer nudge = 3;
+}

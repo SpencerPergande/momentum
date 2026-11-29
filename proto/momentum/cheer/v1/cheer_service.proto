@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package momentum.cheer.v1;
+
+import "buf/validate/validate.proto";
+import "google/type/date.proto";
+import "momentum/cheer/v1/cheer.proto";
+
+// CheerService owns hearts and nudges between members of a shared rhythm
+// (spec workflow 7). Sender and receiver must both be current members, and
+// a person cannot cheer themselves.
+service CheerService {
+  // SendHeart sends a heart to a member. A second heart the same day returns
+  // the first one unchanged.
+  rpc SendHeart(SendHeartRequest) returns (SendHeartResponse);
+
+  // RemoveHeart takes back the caller's heart to a member today.
+  rpc RemoveHeart(RemoveHeartRequest) returns (RemoveHeartResponse);
+
+  // SendNudge sends a nudge to a member. A second nudge to the same person
+  // the same day returns ALREADY_EXISTS.
+  rpc SendNudge(SendNudgeRequest) returns (SendNudgeResponse);
+
+  // ListCheers returns the hearts and nudges in a shared rhythm on one
+  // local day that the caller sent or received, so the page can show
+  // which hearts are on and who is already "Nudged".
+  rpc ListCheers(ListCheersRequest) returns (ListCheersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message SendHeartRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // UUID of the member who gets the heart.
+  string to_user_id = 3 [(buf.validate.field).string.uuid = true];
+  // Today, in the caller's time zone.
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
+}
+
+message SendHeartResponse {
+  // The heart.
+  Cheer heart = 1;
+}
+
+message RemoveHeartRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // UUID of the member who got the heart.
+  string to_user_id = 3 [(buf.validate.field).string.uuid = true];
+  // The local day the heart was sent on.
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
+}
+
+message RemoveHeartResponse {}
+
+message SendNudgeRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the shared rhythm.
+  string rhythm_id = 2 [(buf.validate.field).string.uuid = true];
+  // UUID of the member who gets the nudge.
+  string to_user_id = 3 [(buf.validate.field).string.uuid = true];
+  // Today, in the caller's time zone.
+  google.type.Date local_date = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
+}
+
+message SendNudgeResponse {
+  // The nudge.
+  Cheer nudge = 1;
+}
+
+message ListCheersRequest {
+  // UUID of the shared rhythm.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+  // The local day, usually today.
+  google.type.Date local_date = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "date.valid"
+      message: "must be a real calendar date from year 2000 to 9999"
+      expression: "this.year >= 2000 && this.year <= 9999 && this.month >= 1 && this.month <= 12 && this.day >= 1 && this.day <= [31, ((this.year % 4 == 0 && this.year % 100 != 0) || this.year % 400 == 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][this.month - 1]"
+    }
+  ];
+  // Most cheers to return. 0 means the server default (100).
+  int32 page_size = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+  // next_page_token from the previous page, or empty for the first page.
+  string page_token = 4 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListCheersResponse {
+  // Cheers the caller sent or received that day, newest first.
+  repeated Cheer cheers = 1;
+  // Token for the next page, or empty on the last page.
+  string next_page_token = 2;
+}

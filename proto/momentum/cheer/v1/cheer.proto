@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package momentum.cheer.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+
+// Cheer is a heart or a nudge from one member of a shared rhythm to another.
+message Cheer {
+  // UUID of the cheer.
+  string id = 1;
+  // Heart or nudge.
+  CheerKind kind = 2;
+  // UUID of the sender.
+  string from_user_id = 3;
+  // UUID of the receiver.
+  string to_user_id = 4;
+  // UUID of the shared rhythm both are in.
+  string rhythm_id = 5;
+  // The sender's local day it was sent on. Limits are counted per this day.
+  google.type.Date local_date = 6;
+  // When it was sent.
+  google.protobuf.Timestamp sent_at = 7;
+}
+
+// CheerKind is the kind of cheer.
+enum CheerKind {
+  CHEER_KIND_UNSPECIFIED = 0;
+  // A heart for someone who stepped today. Once per sender, receiver and
+  // day; can be taken back.
+  CHEER_KIND_HEART = 1;
+  // A nudge for someone who has not stepped today. It sends one push and
+  // then shows "Nudged". Once per sender, receiver and day.
+  CHEER_KIND_NUDGE = 2;
+}

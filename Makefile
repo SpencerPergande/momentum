@@ -7,11 +7,11 @@ check: lint test ## Lint and run unit tests (what CI runs on every pull request)
 
 .PHONY: fmt
 fmt: ## Format Go code
-	gofmt -w $(shell git ls-files '*.go')
+	gofmt -w $(shell git ls-files -co --exclude-standard '*.go')
 
 .PHONY: lint
 lint: ## gofmt check, go vet and staticcheck
-	@unformatted="$$(gofmt -l $$(git ls-files '*.go'))"; \
+	@unformatted="$$(gofmt -l $$(git ls-files -co --exclude-standard '*.go'))"; \
 	if [ -n "$$unformatted" ]; then echo "gofmt needed:"; echo "$$unformatted"; exit 1; fi
 	go vet $(GO_PACKAGES)
 	go tool staticcheck $(GO_PACKAGES)
@@ -22,7 +22,11 @@ test: ## Unit and handler tests
 
 .PHONY: itest
 itest: ## Integration tests against real Postgres and NATS (needs Docker)
-	go test -race -count=1 -tags=integration $(GO_PACKAGES)
+	@if grep -rlE '^//go:build .*integration' --include='*.go' . >/dev/null 2>&1; then \
+		go test -race -count=1 -tags=integration $(GO_PACKAGES); \
+	else \
+		echo "itest: no integration tests yet (no file has the 'integration' build tag); nothing to run"; \
+	fi
 
 .PHONY: cover
 cover: ## Unit tests with a coverage report
@@ -32,6 +36,30 @@ cover: ## Unit tests with a coverage report
 .PHONY: help
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%-10s %s\n", $$1, $$2}'
+
+# --- Contracts (protobuf). See docs/contracts.md. ---------------------------
+# buf is not installed in CI's Go job, so these targets stay out of make lint.
+
+PROTOC_GEN_ES := tools/node_modules/.bin/protoc-gen-es
+GEN_DIRS := gen/go web/src/gen
+
+$(PROTOC_GEN_ES): tools/package.json tools/package-lock.json
+	npm ci --prefix tools --no-audit --no-fund
+	@touch $@
+
+.PHONY: gen
+gen: $(PROTOC_GEN_ES) ## Regenerate Go and TypeScript code from proto/ (needs buf, Go, Node)
+	buf generate
+
+.PHONY: gen-check
+gen-check: gen ## Regenerate and fail if the committed generated code differs
+	@changes="$$(git status --porcelain -- $(GEN_DIRS))"; \
+	if [ -n "$$changes" ]; then echo "generated code is stale; run make gen and commit:"; echo "$$changes"; exit 1; fi
+
+.PHONY: proto-lint
+proto-lint: ## buf lint and buf format check (needs buf)
+	buf lint
+	buf format -d --exit-code
 
 # --- Dev cluster (OrbStack). See deploy/README.md. ---------------------------
 
@@ -54,8 +82,8 @@ dev-down: ## Remove the app from the dev cluster (the platform keeps running)
 	tilt down --context $(DEV_CONTEXT)
 
 .PHONY: dev-platform-down
-dev-platform-down: ## Uninstall the dev platform and DELETE its data (Postgres, NATS, object store)
-	hack/dev-platform.sh --down
+dev-platform-down: ## DESTRUCTIVE: removes the momentum namespace and ALL Postgres/NATS/S3 data (y/N prompt, or FORCE=1)
+	FORCE=$(FORCE) hack/dev-platform.sh --down
 
 .PHONY: dev-render
 dev-render: ## Render every Kustomize overlay (what CI checks)
