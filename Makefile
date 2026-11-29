@@ -33,6 +33,30 @@ cover: ## Unit tests with a coverage report
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%-10s %s\n", $$1, $$2}'
 
+# --- Contracts (protobuf). See docs/contracts.md. ---------------------------
+# buf is not installed in CI's Go job, so these targets stay out of make lint.
+
+PROTOC_GEN_ES := tools/node_modules/.bin/protoc-gen-es
+GEN_DIRS := gen/go web/src/gen
+
+$(PROTOC_GEN_ES): tools/package.json tools/package-lock.json
+	npm ci --prefix tools --no-audit --no-fund
+	@touch $@
+
+.PHONY: gen
+gen: $(PROTOC_GEN_ES) ## Regenerate Go and TypeScript code from proto/ (needs buf, Go, Node)
+	buf generate
+
+.PHONY: gen-check
+gen-check: gen ## Regenerate and fail if the committed generated code differs
+	@changes="$$(git status --porcelain -- $(GEN_DIRS))"; \
+	if [ -n "$$changes" ]; then echo "generated code is stale; run make gen and commit:"; echo "$$changes"; exit 1; fi
+
+.PHONY: proto-lint
+proto-lint: ## buf lint and buf format check (needs buf)
+	buf lint
+	buf format -d --exit-code
+
 # --- Dev cluster (OrbStack). See deploy/README.md. ---------------------------
 
 DEV_CONTEXT := orbstack

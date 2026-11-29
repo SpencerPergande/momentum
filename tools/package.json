@@ -1,0 +1,8 @@
+{
+  "name": "momentum-codegen-tools",
+  "private": true,
+  "description": "Pinned code generators for make gen. The web app pins @bufbuild/protobuf at the same version.",
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.17.0"
+  }
+}
