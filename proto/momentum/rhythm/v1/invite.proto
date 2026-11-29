@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package momentum.rhythm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "momentum/rhythm/v1/rhythm.proto";
+
+// Invite is a link that lets people join a shared rhythm. Its code lives in
+// the invite URL. The starter can turn it off.
+message Invite {
+  // Short random code in the URL, for example "k7Qm2xPa".
+  string code = 1;
+  // UUID of the shared rhythm it joins.
+  string rhythm_id = 2;
+  // UUID of the user who made the invite.
+  string created_by = 3;
+  // When it was made.
+  google.protobuf.Timestamp created_at = 4;
+  // Whether it can still be used.
+  InviteStatus status = 5;
+  // UUIDs of people invited by name who have not joined yet. Filled by
+  // Start the next one, which suggests the previous crew; empty for a link
+  // that was only shared.
+  repeated string pending_user_ids = 6;
+}
+
+// InviteStatus says whether an invite can still be used.
+enum InviteStatus {
+  INVITE_STATUS_UNSPECIFIED = 0;
+  // Can be used to join.
+  INVITE_STATUS_ACTIVE = 1;
+  // Turned off by the starter: "This invite is turned off. Ask <starter>
+  // for a new link."
+  INVITE_STATUS_TURNED_OFF = 2;
+  // The rhythm has ended.
+  INVITE_STATUS_RHYTHM_ENDED = 3;
+}
+
+// InvitePreview is what a visitor sees before joining, logged in or not: who
+// invited them, the rhythm's name, its rule, its step sizes, who is in, the
+// days left, and what they will share.
+message InvitePreview {
+  // The invite.
+  Invite invite = 1;
+  // The member who made the invite, for "Sam invited you" and the
+  // turned-off message.
+  Member inviter = 2;
+  // The shared rhythm, with its tempo and current members. Members' sharing
+  // choices are left out.
+  Rhythm rhythm = 3;
+}

@@ -1,0 +1,34 @@
+# Code generation for the contracts in proto/. Run with `make gen`.
+#
+# All plugins are local and pinned, so builds are reproducible and need no
+# network once tools are installed:
+#   protoc-gen-go, protoc-gen-connect-go: Go tool directives in go.mod
+#     (the same versions as the runtime libraries), run with `go tool`.
+#   protoc-gen-es: tools/package.json (exact version), installed by make gen.
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/SpencerPergande/momentum/gen/go
+  disable:
+    # Dependencies keep their own Go packages:
+    # buf.build/gen/go/bufbuild/protovalidate/... and google.golang.org/genproto/...
+    - module: buf.build/bufbuild/protovalidate
+    - module: buf.build/googleapis/googleapis
+plugins:
+  - local: ["go", "tool", "protoc-gen-go"]
+    out: gen/go
+    opt: paths=source_relative
+  - local: ["go", "tool", "protoc-gen-connect-go"]
+    out: gen/go
+    opt: paths=source_relative
+  - local: tools/node_modules/.bin/protoc-gen-es
+    out: web/src/gen
+    # Also generate google/type and buf/validate, which the web app cannot get
+    # from @bufbuild/protobuf (that package ships only google/protobuf).
+    include_imports: true
+    opt: target=ts
+inputs:
+  - directory: proto

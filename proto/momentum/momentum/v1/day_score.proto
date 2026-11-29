@@ -1,0 +1,134 @@
+syntax = "proto3";
+
+package momentum.momentum.v1;
+
+import "google/type/date.proto";
+import "momentum/step/v1/step.proto";
+
+// RhythmScore is one person's standing in one rhythm today: what a tile on
+// the Momentum Map and the step sheet's header show. Today's values are
+// provisional until the day closes.
+//
+// The formula, applied once at the end of each local day:
+//   M = min(100, 0.9 * M_prev + 2 * m(c) * v(a))
+//   m(c) = min(5, 1 + 0.5 * (c - 1)), c = chain counting today
+//   v(a) = clamp(1 + 0.15 * log2(a / s), 0.85, 1.3), a = day's amount,
+//          s = small step (tempo.steady_amount); without a unit, v is
+//          Light 0.85, Steady 1, Strong 1.2 for the day's largest size
+// A missed day adds nothing and halves the chain (rounded down). A rest day
+// freezes everything: no fade, no gain, no chain change.
+message RhythmScore {
+  // UUID of the rhythm.
+  string rhythm_id = 1;
+  // Momentum, 0 to 100, including today's gain so far.
+  double momentum = 2;
+  // Today's gain so far, unrounded. 0 with no step today.
+  double today_gain = 3;
+  // The chain: days in a row with a step, counting today if stepped. Halved
+  // by each missed day.
+  int32 chain = 4;
+  // The streak shown on tiles: days in a row with a step, rest days
+  // skipped. Today counts once it has a step.
+  int32 streak = 5;
+  // Days in a row before today with no step and no rest day. 2 or more
+  // shows "3 days off. Tiny step?"; with a step today it shows "Back on
+  // track · day 1".
+  int32 days_off = 6;
+  // Number of steps today.
+  int32 steps_today = 7;
+  // The largest size among today's steps, or unspecified.
+  .momentum.step.v1.StepSize largest_size_today = 8;
+  // True when today is a rest day, tapped or scheduled.
+  bool rest_day_today = 9;
+  // Rest days still allowed this week (weeks start on Monday). 0 hides
+  // "Take a planned rest day instead".
+  int32 rest_days_left_this_week = 10;
+  // The last 35 local days, oldest first, ending today. The week view shows
+  // the last 7.
+  repeated Square squares = 11;
+}
+
+// Square is one local day on the map.
+message Square {
+  // The local day.
+  google.type.Date local_date = 1;
+  // What the square shows.
+  SquareKind kind = 2;
+}
+
+// SquareKind is what a day's square shows. A day with several steps shows
+// the largest size.
+enum SquareKind {
+  SQUARE_KIND_UNSPECIFIED = 0;
+  // No step that day (grey). Today with no step yet is drawn outlined.
+  SQUARE_KIND_EMPTY = 1;
+  // Largest step was Light.
+  SQUARE_KIND_LIGHT = 2;
+  // Largest step was Steady.
+  SQUARE_KIND_STEADY = 3;
+  // Largest step was Strong.
+  SQUARE_KIND_STRONG = 4;
+  // Rest day (dashed outline).
+  SQUARE_KIND_REST = 5;
+}
+
+// StepPreview gives the step sheet what it needs to show "+8 momentum" on
+// each size before the step is taken.
+message StepPreview {
+  // Momentum today starts from: 0.9 * yesterday's closed momentum.
+  double momentum_base = 1;
+  // c for a step today: the chain including today.
+  int32 chain_with_today = 2;
+  // Today's total amount so far, in the unit (0 without a unit or with no
+  // step yet).
+  double day_amount_so_far = 3;
+  // Today's gain if a Light step at the tempo's light amount were added.
+  double light_gain = 4;
+  // Today's gain if a Steady step at the small step were added.
+  double steady_gain = 5;
+  // Today's gain if a Strong step at the tempo's strong amount were added.
+  double strong_gain = 6;
+}
+
+// GroupToday is a shared rhythm's state today: the group cards and the
+// Today list on its page, and the full-width tile on the map.
+message GroupToday {
+  // UUID of the shared rhythm.
+  string rhythm_id = 1;
+  // Average momentum of current members.
+  double group_momentum = 2;
+  // Days in a row on which every current member kept the rhythm ("Everyone
+  // kept it 23 days in a row").
+  int32 group_streak = 3;
+  // Current members who kept the rhythm today ("3 of 5 kept the rhythm today").
+  int32 kept_today_count = 4;
+  // Current members.
+  int32 member_count = 5;
+  // One row per current member, starter first.
+  repeated MemberToday members = 6;
+}
+
+// MemberToday is one member's row in a shared rhythm. Squares, sizes,
+// amounts, momentum and streak in the rhythm are always shared.
+message MemberToday {
+  // UUID of the member.
+  string user_id = 1;
+  // Their momentum in this rhythm.
+  double momentum = 2;
+  // Their streak in this rhythm.
+  int32 streak = 3;
+  // Number of their steps today. 0 shows "Not yet today".
+  int32 steps_today = 4;
+  // Their largest size today, under the shared tempo, or unspecified.
+  .momentum.step.v1.StepSize largest_size_today = 5;
+  // Their total amount today, in the shared tempo's unit.
+  double amount_today = 6;
+  // Whether a step today met the keep rule. A step below it still counts
+  // for them ("counts for Priya").
+  bool kept_today = 7;
+  // True when today is a rest day for them. It holds their own momentum but
+  // does not keep the group rhythm.
+  bool rest_day_today = 8;
+  // Their last 14 local days, oldest first, ending today.
+  repeated Square squares = 9;
+}

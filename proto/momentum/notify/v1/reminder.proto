@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package momentum.notify.v1;
+
+import "google/type/timeofday.proto";
+
+// Reminder is one person's daily nudge for one rhythm: a web push at a local
+// time, sent only when that rhythm has no step and no rest day yet that day.
+message Reminder {
+  // UUID of the rhythm.
+  string rhythm_id = 1;
+  // Local time of day in the account's time zone. Hours and minutes only.
+  google.type.TimeOfDay time = 2;
+}

@@ -1,0 +1,179 @@
+syntax = "proto3";
+
+package momentum.rhythm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+import "momentum/rhythm/v1/rhythm.proto";
+import "momentum/rhythm/v1/tempo.proto";
+
+// Events published by the rhythm service on NATS JetStream, subject
+// momentum.rhythm.v1.<Event>, through its outbox. Every event carries a UUID
+// event_id that consumers use to ignore redeliveries.
+
+// RhythmCreated is published when a rhythm is built.
+// Consumers: step (tempo for grading, membership, links), momentum (tiles,
+// tempo for rest days and the formula), notify (rhythm name for push text).
+message RhythmCreated {
+  // UUID of this event.
+  string event_id = 1;
+  // When the rhythm was built.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the rhythm.
+  string rhythm_id = 3;
+  // Name.
+  string name = 4;
+  // Icon key.
+  string icon = 5;
+  // Personal or shared.
+  RhythmKind kind = 6;
+  // UUID of the builder: the owner of a personal rhythm, the starter of a
+  // shared one.
+  string created_by = 7;
+  // The tempo.
+  Tempo tempo = 8;
+  // The builder's sharing choices, for a shared rhythm.
+  Sharing sharing = 9;
+  // For a shared rhythm started from a personal one: that personal
+  // rhythm's UUID, now linked. Otherwise empty.
+  string linked_personal_rhythm_id = 10;
+}
+
+// TempoChanged is published when a rhythm's name, icon or tempo changes.
+// Steps taken from occurred_at on use the new tempo.
+// Consumers: step (grading), momentum (rest days, end date, the formula's
+// small step), notify (rhythm name).
+message TempoChanged {
+  // UUID of this event.
+  string event_id = 1;
+  // When the change was saved. It takes effect from this instant.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the rhythm.
+  string rhythm_id = 3;
+  // UUID of the user who changed it.
+  string changed_by = 4;
+  // Name after the change.
+  string name = 5;
+  // Icon key after the change.
+  string icon = 6;
+  // The whole tempo after the change.
+  Tempo tempo = 7;
+}
+
+// RhythmRemoved is published when a person deletes a personal rhythm.
+// Consumers: step (stop taking steps, drop links), momentum (drop its tile),
+// notify (drop its reminder).
+message RhythmRemoved {
+  // UUID of this event.
+  string event_id = 1;
+  // When it was removed.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the personal rhythm.
+  string rhythm_id = 3;
+  // UUID of its owner.
+  string user_id = 4;
+  // Shared rhythms it was linked to. Their steps stay in the shared rhythms.
+  repeated string unlinked_rhythm_ids = 5;
+}
+
+// MemberJoined is published when a person joins a shared rhythm.
+// Consumers: step (membership, link, sharing filter), momentum (member rows,
+// group momentum), cheer (who may cheer whom), notify (tells the other
+// members).
+message MemberJoined {
+  // UUID of this event.
+  string event_id = 1;
+  // When the person joined.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the shared rhythm.
+  string rhythm_id = 3;
+  // UUID of the new member.
+  string user_id = 4;
+  // Their role. Always MEMBER_ROLE_MEMBER for a join.
+  MemberRole role = 5;
+  // What they share with the group.
+  Sharing sharing = 6;
+  // Their personal rhythm now linked to this one, or empty.
+  string linked_personal_rhythm_id = 7;
+}
+
+// MemberLeft is published when a member leaves a shared rhythm. If the
+// member was the starter, TempoOpened follows; if they were the last
+// member, RhythmEnded follows.
+// Consumers: step (stop taking their steps there, drop the link), momentum
+// (current members, group momentum), cheer (stop cheers), notify (drop their
+// reminder for it).
+message MemberLeft {
+  // UUID of this event.
+  string event_id = 1;
+  // When the member left.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the shared rhythm.
+  string rhythm_id = 3;
+  // UUID of the member who left.
+  string user_id = 4;
+  // True when the member was the starter.
+  bool was_starter = 5;
+  // Their personal rhythm that was linked, or empty. It keeps going, and
+  // keeps every step it had.
+  string unlinked_personal_rhythm_id = 6;
+}
+
+// TempoOpened is published when the starter leaves a shared rhythm that
+// still has members. Nobody owns the tempo until someone takes it over.
+// Consumers: notify (tells the remaining members "Alex left the rhythm.
+// Anyone in it can take over the tempo").
+message TempoOpened {
+  // UUID of this event.
+  string event_id = 1;
+  // When the starter left.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the shared rhythm.
+  string rhythm_id = 3;
+  // UUID of the starter who left.
+  string previous_starter_user_id = 4;
+}
+
+// TempoTakenOver is published when a member takes over an open tempo.
+// Consumers: notify (tells the members "<Name> took over the tempo").
+message TempoTakenOver {
+  // UUID of this event.
+  string event_id = 1;
+  // When the member took over.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the shared rhythm.
+  string rhythm_id = 3;
+  // UUID of the new starter.
+  string starter_user_id = 4;
+  // UUID of the starter who had left.
+  string previous_starter_user_id = 5;
+}
+
+// RhythmEnded is published when a shared rhythm closes: on the morning
+// after its end date, or when its last member leaves. It takes no more
+// steps.
+// Consumers: step (refuse new steps), momentum (build the recap), notify
+// (tells each member their recap is ready).
+message RhythmEnded {
+  // UUID of this event.
+  string event_id = 1;
+  // When the rhythm closed.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the shared rhythm.
+  string rhythm_id = 3;
+  // Its last local day.
+  google.type.Date ended_on = 4;
+  // Why it ended.
+  RhythmEndReason reason = 5;
+  // Everyone who was ever a member, for the recap.
+  repeated string member_user_ids = 6;
+}
+
+// RhythmEndReason says why a shared rhythm ended.
+enum RhythmEndReason {
+  RHYTHM_END_REASON_UNSPECIFIED = 0;
+  // Its end date passed.
+  RHYTHM_END_REASON_END_DATE = 1;
+  // Its last member left.
+  RHYTHM_END_REASON_LAST_MEMBER_LEFT = 2;
+}

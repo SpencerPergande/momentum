@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package momentum.rhythm.v1;
+
+import "buf/validate/validate.proto";
+import "google/type/date.proto";
+import "google/type/dayofweek.proto";
+
+// Tempo is a rhythm's settings: its step sizes, rest days, keep rule, end
+// date and picks. Every rhythm has exactly one. In a shared rhythm only the
+// starter can change it. A change never regrades past steps.
+message Tempo {
+  option (buf.validate.message).cel = {
+    id: "tempo.sizes_increase"
+    message: "with a unit, light, steady and strong must be above 0 and each larger than the one before"
+    expression: "this.unit == '' || (this.light_amount > 0.0 && this.light_amount < this.steady_amount && this.steady_amount < this.strong_amount)"
+  };
+  option (buf.validate.message).cel = {
+    id: "tempo.no_amounts_without_unit"
+    message: "a rhythm without a unit has no amounts"
+    expression: "this.unit != '' || (this.light_amount == 0.0 && this.steady_amount == 0.0 && this.strong_amount == 0.0)"
+  };
+
+  // Unit the amounts are counted in, plural, for example "miles", "minutes"
+  // or "surfaces". Empty when the rhythm has no unit: then Light, Steady and
+  // Strong are words only and the person picks one.
+  string unit = 1 [(buf.validate.field).string.max_len = 20];
+  // The small step in words: the least amount that keeps the rhythm going,
+  // for example "Clear one surface".
+  string small_step_text = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 80
+  }];
+  // Lowest amount that grades as Light, in the unit. 0 without a unit.
+  double light_amount = 3;
+  // Amount that grades as Steady, in the unit. It equals the small step and
+  // is the "s" of the momentum formula. 0 without a unit.
+  double steady_amount = 4;
+  // Amount from which a step grades as Strong ("3+"), in the unit. 0
+  // without a unit.
+  double strong_amount = 5;
+  // Rest days the rhythm allows.
+  RestDays rest_days = 6 [(buf.validate.field).required = true];
+  // What a step must reach to keep a shared rhythm for the group. Ignored
+  // for personal rhythms.
+  KeepRule keep_rule = 7 [(buf.validate.field).enum.defined_only = true];
+  // Last local day of a shared rhythm. Unset means Keep going. Personal
+  // rhythms do not end in V0, so it is always unset for them.
+  google.type.Date ends_on = 8;
+  // The five quick picks offered on the step sheet, in order.
+  repeated string picks = 9 [(buf.validate.field).repeated = {
+    max_items: 5
+    unique: true
+    items: {
+      string: {
+        min_len: 1
+        max_len: 24
+      }
+    }
+  }];
+  // Whether members of a shared rhythm share their picks unless they turn it
+  // off when joining. Squares and step sizes are always shared; voice notes
+  // are off unless each member turns them on. Ignored for personal rhythms.
+  bool share_picks_default = 10;
+}
+
+// RestDays is the rest-day rule of a tempo: none, up to N a week taken when
+// needed, or scheduled weekdays that happen with no tap.
+message RestDays {
+  option (buf.validate.message).cel = {
+    id: "rest_days.per_week_only_when_up_to"
+    message: "per_week is 1 or 2 when mode is UP_TO_PER_WEEK, and 0 otherwise"
+    expression: "this.mode == 2 ? (this.per_week >= 1 && this.per_week <= 2) : this.per_week == 0"
+  };
+  option (buf.validate.message).cel = {
+    id: "rest_days.weekdays_only_when_scheduled"
+    message: "weekdays are set only when mode is SCHEDULED, and then at least one"
+    expression: "this.mode == 3 ? size(this.weekdays) >= 1 : size(this.weekdays) == 0"
+  };
+
+  // Which kind of rule applies.
+  RestDayMode mode = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Rest days allowed per week, for REST_DAY_MODE_UP_TO_PER_WEEK.
+  int32 per_week = 2;
+  // Weekdays that are rest days, for REST_DAY_MODE_SCHEDULED.
+  repeated google.type.DayOfWeek weekdays = 3 [(buf.validate.field).repeated = {
+    max_items: 6
+    unique: true
+    items: {
+      enum: {
+        defined_only: true
+        not_in: [0]
+      }
+    }
+  }];
+}
+
+// RestDayMode is the kind of rest-day rule.
+enum RestDayMode {
+  REST_DAY_MODE_UNSPECIFIED = 0;
+  // No rest days.
+  REST_DAY_MODE_NONE = 1;
+  // Up to per_week rest days a week, each taken with a tap. The default for
+  // a new rhythm, with per_week = 1.
+  REST_DAY_MODE_UP_TO_PER_WEEK = 2;
+  // Fixed weekdays, for example every Sunday. They need no tap.
+  REST_DAY_MODE_SCHEDULED = 3;
+}
+
+// KeepRule says which steps keep a shared rhythm for the group. A step below
+// the rule still feeds the member's own momentum and chain.
+enum KeepRule {
+  KEEP_RULE_UNSPECIFIED = 0;
+  // Any step keeps the rhythm.
+  KEEP_RULE_ANY_STEP = 1;
+  // Only a Steady step or more keeps the rhythm.
+  KEEP_RULE_STEADY_OR_MORE = 2;
+}

@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package momentum.voice.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "momentum/voice/v1/voice_note.proto";
+
+// VoiceService owns voice notes, their text and audio retention (spec
+// workflow 4, privacy rules). The browser records, uploads the audio
+// straight to object storage, and polls until the text is ready.
+service VoiceService {
+  // StartVoiceNote creates a note and returns a 5-minute upload URL for
+  // its audio.
+  rpc StartVoiceNote(StartVoiceNoteRequest) returns (StartVoiceNoteResponse);
+
+  // CompleteVoiceNote marks the upload finished and queues transcription.
+  rpc CompleteVoiceNote(CompleteVoiceNoteRequest) returns (CompleteVoiceNoteResponse);
+
+  // GetVoiceNote returns one of the caller's notes. The sheet polls it until
+  // status is READY, usually 2 to 4 seconds for a 15-second note.
+  rpc GetVoiceNote(GetVoiceNoteRequest) returns (GetVoiceNoteResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // DeleteVoiceNote deletes one of the caller's notes, its text and audio
+  // (delete, or record again).
+  rpc DeleteVoiceNote(DeleteVoiceNoteRequest) returns (DeleteVoiceNoteResponse);
+}
+
+message StartVoiceNoteRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // MIME type of the recording: Opus in WebM, or MP4 on Safari.
+  string content_type = 2 [(buf.validate.field).string = {
+    in: [
+      "audio/webm",
+      "audio/mp4"
+    ]
+  }];
+}
+
+message StartVoiceNoteResponse {
+  // The new note, in status RECORDING.
+  VoiceNote voice_note = 1;
+  // URL to PUT the audio to, with the request's content type.
+  string upload_url = 2;
+  // When upload_url stops working.
+  google.protobuf.Timestamp upload_expires_at = 3;
+}
+
+message CompleteVoiceNoteRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the note.
+  string voice_note_id = 2 [(buf.validate.field).string.uuid = true];
+  // Length of the recording in seconds. Up to 2 minutes.
+  double duration_s = 3 [(buf.validate.field).double = {
+    gt: 0
+    lte: 120
+  }];
+  // Keep the audio after it is turned into text. Off by default.
+  bool keep_audio = 4;
+}
+
+message CompleteVoiceNoteResponse {
+  // The note, in status TRANSCRIBING.
+  VoiceNote voice_note = 1;
+}
+
+message GetVoiceNoteRequest {
+  // UUID of the note.
+  string voice_note_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetVoiceNoteResponse {
+  // The note.
+  VoiceNote voice_note = 1;
+}
+
+message DeleteVoiceNoteRequest {
+  // Client-made key that makes retries safe.
+  string request_id = 1 [(buf.validate.field).string.uuid = true];
+  // UUID of the note.
+  string voice_note_id = 2 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteVoiceNoteResponse {}

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package momentum.voice.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Events published by the voice service on NATS JetStream, subject
+// momentum.voice.v1.<Event>. Every event carries a UUID event_id that
+// consumers use to ignore redeliveries.
+
+// VoiceNoteTranscribed is published when a note's text is ready.
+// Consumers: step (the text on the step's card and for members it is shared
+// with), momentum (a quote for the owner's recap).
+message VoiceNoteTranscribed {
+  // UUID of this event.
+  string event_id = 1;
+  // When the text was saved.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the note.
+  string voice_note_id = 3;
+  // UUID of the owner.
+  string user_id = 4;
+  // The text.
+  string transcript = 5;
+  // Whether the audio was kept.
+  bool audio_kept = 6;
+}
+
+// VoiceNoteDeleted is published when a note is deleted by its owner or with
+// their account.
+// Consumers: step (drop the text from the step), momentum (never quote it).
+message VoiceNoteDeleted {
+  // UUID of this event.
+  string event_id = 1;
+  // When it was deleted.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the note.
+  string voice_note_id = 3;
+  // UUID of the owner.
+  string user_id = 4;
+}

@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package momentum.momentum.v1;
+
+import "buf/validate/validate.proto";
+import "momentum/momentum/v1/day_score.proto";
+import "momentum/momentum/v1/recap.proto";
+
+// MomentumService owns day scores, chains, streaks, group momentum and
+// recaps (spec workflows 3 and 10, and the momentum and streak rules). It
+// builds everything from step and rhythm events and closes each rhythm-day
+// after its local midnight. All of its RPCs are reads.
+service MomentumService {
+  // GetMomentumMap returns the home screen's scores: the overall score and
+  // one tile per rhythm the caller is in. Names, icons and order come from
+  // RhythmService.ListRhythms.
+  rpc GetMomentumMap(GetMomentumMapRequest) returns (GetMomentumMapResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // GetRhythmDetail returns the caller's score in one rhythm and the step
+  // sheet's preview gains.
+  rpc GetRhythmDetail(GetRhythmDetailRequest) returns (GetRhythmDetailResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // GetGroupToday returns a shared rhythm's group cards and Today list.
+  rpc GetGroupToday(GetGroupTodayRequest) returns (GetGroupTodayResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // GetRecap returns the caller's recap of an ended shared rhythm. A rhythm
+  // that has not ended returns FAILED_PRECONDITION.
+  rpc GetRecap(GetRecapRequest) returns (GetRecapResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+message GetMomentumMapRequest {}
+
+message GetMomentumMapResponse {
+  // The average momentum of all the caller's active rhythms, shown in the
+  // header.
+  double overall_momentum = 1;
+  // One tile per rhythm the caller is in, in no set order.
+  repeated MapTile tiles = 2;
+}
+
+// MapTile is one rhythm on the Momentum Map.
+message MapTile {
+  // The caller's own score in the rhythm.
+  RhythmScore score = 1;
+  // For a shared rhythm: the members' rows and today's count. Unset for a
+  // personal rhythm.
+  GroupToday group = 2;
+}
+
+message GetRhythmDetailRequest {
+  // UUID of a rhythm the caller is in.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetRhythmDetailResponse {
+  // The caller's score in the rhythm.
+  RhythmScore score = 1;
+  // Gains the step sheet shows before the step is taken.
+  StepPreview preview = 2;
+}
+
+message GetGroupTodayRequest {
+  // UUID of a shared rhythm the caller is in.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetGroupTodayResponse {
+  // The group's state today.
+  GroupToday group = 1;
+}
+
+message GetRecapRequest {
+  // UUID of an ended shared rhythm the caller was in.
+  string rhythm_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetRecapResponse {
+  // The caller's recap.
+  Recap recap = 1;
+}

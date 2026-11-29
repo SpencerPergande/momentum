@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package momentum.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// User is a person with a Momentum account. It is created on the first
+// Google sign-in. Momentum keeps only the Google account's id, name, email
+// and photo.
+message User {
+  // UUID of the user.
+  string id = 1;
+  // Email address from the Google account.
+  string email = 2;
+  // Display name. Starts as the Google account's name.
+  string name = 3;
+  // Photo URL from the Google account. Empty when the account has none.
+  string avatar_url = 4;
+  // IANA time zone name, for example "America/Chicago". It decides what
+  // "today" means for every step, rest day and day close.
+  string timezone = 5;
+  // When the account was created.
+  google.protobuf.Timestamp created_at = 6;
+}

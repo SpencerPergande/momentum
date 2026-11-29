@@ -16,13 +16,21 @@ steps, alone or with friends.
 ## Layout
 
 ```text
-proto/       API contracts (buf), from phase 1
-gen/go/      generated Go code, from phase 1
-pkg/         shared Go packages: clock, config, server
+buf.yaml     buf workspace (lint STANDARD, breaking FILE), deps in buf.lock
+buf.gen.yaml code generation (make gen)
+proto/       API contracts: momentum/<service>/v1, see docs/contracts.md
+gen/go/      generated Go code (committed)
+tools/       pinned protoc-gen-es for make gen
+pkg/         shared Go packages: clock, config, server, contracts (validation tests)
 services/    one folder per service (web for now)
-web/         React app, from phase 2
+web/         React app, from phase 2 (web/src/gen: generated TypeScript, committed)
 deploy/      Kustomize base and overlays (dev on OrbStack, prod on RKE2)
+docs/        contracts.md: services, RPCs, events, workflow traceability
 ```
+
+Contracts: `make gen` regenerates code (needs buf, Go and Node),
+`make gen-check` fails on stale generated code, `make proto-lint` runs
+`buf lint` and `buf format`.
 
 ## Working on it
 

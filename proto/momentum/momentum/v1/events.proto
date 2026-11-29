@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package momentum.momentum.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+
+// Events published by the momentum service on NATS JetStream, subject
+// momentum.momentum.v1.<Event>. Every event carries a UUID event_id that
+// consumers use to ignore redeliveries.
+
+// DayClosed is published once per user, rhythm and local day, after that
+// day's local midnight, with the final values. Closing is idempotent: a
+// rerun publishes the same values. If a closed day is ever recalculated, a
+// new DayClosed follows; consumers keep the latest per user, rhythm and day.
+// Consumers: step (yesterday's chain, the c that grades today's gain in
+// TakeStep).
+message DayClosed {
+  // UUID of this event.
+  string event_id = 1;
+  // When the day was closed.
+  google.protobuf.Timestamp occurred_at = 2;
+  // UUID of the person.
+  string user_id = 3;
+  // UUID of the rhythm.
+  string rhythm_id = 4;
+  // The local day that closed.
+  google.type.Date local_date = 5;
+  // What the day was.
+  DayOutcome outcome = 6;
+  // Momentum at the end of the day, 0 to 100.
+  double momentum = 7;
+  // The day's gain. 0 on a missed or rest day.
+  double gain = 8;
+  // The chain at the end of the day, after any halving.
+  int32 chain = 9;
+  // The streak at the end of the day.
+  int32 streak = 10;
+  // The day's total amount, in the unit.
+  double day_amount = 11;
+}
+
+// DayOutcome is how a closed day counted.
+enum DayOutcome {
+  DAY_OUTCOME_UNSPECIFIED = 0;
+  // At least one step.
+  DAY_OUTCOME_STEPPED = 1;
+  // No step and no rest day: momentum faded and the chain halved.
+  DAY_OUTCOME_MISSED = 2;
+  // A rest day, tapped or scheduled: everything held.
+  DAY_OUTCOME_REST = 3;
+}

@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package momentum.dev.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// ClockService moves "now" forward in dev, so end-to-end tests can trigger
+// day close, streaks, missed days and a rhythm's end date. It is test-only:
+// it is registered only when MOMENTUM_DEV_CLOCK=1, which only the dev
+// overlay sets, and it backs the fake clock in pkg/clock. It has no
+// workflow in the spec.
+service ClockService {
+  // GetTime returns the current fake time.
+  rpc GetTime(GetTimeRequest) returns (GetTimeResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  // SetTime sets the fake time. It must not move backwards.
+  rpc SetTime(SetTimeRequest) returns (SetTimeResponse);
+
+  // AdvanceTime moves the fake time forward.
+  rpc AdvanceTime(AdvanceTimeRequest) returns (AdvanceTimeResponse);
+}
+
+message GetTimeRequest {}
+
+message GetTimeResponse {
+  // The current fake time.
+  google.protobuf.Timestamp now = 1;
+}
+
+message SetTimeRequest {
+  // The new fake time.
+  google.protobuf.Timestamp now = 1 [(buf.validate.field).required = true];
+}
+
+message SetTimeResponse {
+  // The fake time after the change.
+  google.protobuf.Timestamp now = 1;
+}
+
+message AdvanceTimeRequest {
+  // How far to move forward.
+  google.protobuf.Duration by = 1 [(buf.validate.field).duration.gt = {}];
+}
+
+message AdvanceTimeResponse {
+  // The fake time after the change.
+  google.protobuf.Timestamp now = 1;
+}
