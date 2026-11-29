@@ -225,6 +225,19 @@ describe("the message and Undo", () => {
   });
 });
 
+describe("the Strong counter", () => {
+  it("starts at the steady amount and jumps to the strong amount when Strong is picked", async () => {
+    const { dialog, user } = await openSheet();
+    const amount = within(dialog).getByRole("spinbutton", { name: "Amount in minutes" });
+    expect(amount).toHaveValue(2);
+    await user.click(within(dialog).getByRole("radio", { name: /^Strong/ }));
+    expect(amount).toHaveValue(5);
+    await user.click(within(dialog).getByRole("button", { name: "More" }));
+    expect(amount).toHaveValue(6);
+    expect(within(dialog).getByRole("radio", { name: /^Strong/ })).toBeChecked();
+  });
+});
+
 describe("lag and edge cases", () => {
   it("decides the headline from the day before the step, not the refetched score", async () => {
     const { dialog, user } = await openSheet({}, { scoreFollowsStep: true });
