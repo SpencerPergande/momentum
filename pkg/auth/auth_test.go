@@ -74,7 +74,7 @@ func TestVerifyRejects(t *testing.T) {
 		"empty":     {pub, ""},
 		"garbage":   {pub, "not.a.jwt"},
 		"wrong key": {otherPub, tok},
-		"tampered":  {pub, tok[:len(tok)-2] + "AA"},
+		"tampered":  {pub, tamper(tok)},
 		"alg none":  {pub, "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1MSJ9."},
 	}
 	for name, c := range cases {
@@ -274,4 +274,18 @@ func TestInterceptor(t *testing.T) {
 	if !icpt.isAnyone("/momentum.dev.v1.ClockService/SetTime") || icpt.isAnyone("/momentum.dev.v1.DevAuthService/DevSignIn") {
 		t.Fatal("prefix matching is wrong")
 	}
+}
+
+// tamper changes one character in the middle of the signature. Changing the
+// last characters is not enough: the final base64 character carries unused
+// bits, so a swap there can decode to the same signature.
+func tamper(tok string) string {
+	i := strings.LastIndex(tok, ".") + 10
+	b := []byte(tok)
+	if b[i] == 'A' {
+		b[i] = 'B'
+	} else {
+		b[i] = 'A'
+	}
+	return string(b)
 }
