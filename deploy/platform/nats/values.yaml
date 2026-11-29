@@ -1,0 +1,57 @@
+# NATS with JetStream: shared base values.
+# Chart: nats/nats (https://nats-io.github.io/k8s/helm/charts), version pinned in hack/dev-platform.sh.
+config:
+  cluster:
+    enabled: false
+  jetstream:
+    enabled: true
+    fileStore:
+      enabled: true
+      dir: /data
+      pvc:
+        enabled: true
+        size: 2Gi
+    memoryStore:
+      enabled: false
+
+container:
+  image:
+    repository: nats
+    tag: 2.15.3-alpine
+  merge:
+    securityContext: &containerSecurity
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+
+reloader:
+  enabled: true
+  image:
+    repository: natsio/nats-server-config-reloader
+    tag: 0.25.0
+  merge:
+    securityContext: *containerSecurity
+
+podTemplate:
+  merge:
+    spec:
+      securityContext: &podSecurity
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+promExporter:
+  enabled: false
+
+# nats-box: a debug pod with the `nats` CLI (kubectl -n data exec deploy/nats-box -- nats ...).
+# Left at chart defaults: its entrypoint needs to run as root (cd /root), so it
+# triggers "restricted" PodSecurity warnings (the namespace enforces "baseline").
+natsBox:
+  enabled: true
+  container:
+    image:
+      repository: natsio/nats-box
+      tag: 0.20.2

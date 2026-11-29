@@ -1,0 +1,11 @@
+# SeaweedFS: dev (OrbStack) overrides.
+allInOne:
+  data:
+    size: 5Gi
+    storageClass: local-path
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

@@ -1,0 +1,16 @@
+# CloudNativePG operator: shared base values.
+# Chart: cnpg/cloudnative-pg (https://cloudnative-pg.github.io/charts), version pinned in hack/dev-platform.sh.
+image:
+  tag: 1.30.2
+
+crds:
+  create: true
+
+# Watch Cluster/Database resources in every namespace (we put them in `data`).
+config:
+  clusterWide: true
+
+monitoring:
+  podMonitorEnabled: false
+  grafanaDashboard:
+    create: false

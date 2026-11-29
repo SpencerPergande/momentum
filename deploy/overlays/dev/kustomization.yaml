@@ -1,0 +1,38 @@
+# Dev overlay: OrbStack's Kubernetes, applied by Tilt (`tilt up`).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: momentum
+resources:
+  - ../../base/web
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      app.kubernetes.io/instance: momentum-dev
+patches:
+  # Dev hosts. Both reach Traefik's LoadBalancer Service, which OrbStack serves on
+  # *.k8s.orb.local and on localhost:80.
+  #   momentum.k8s.orb.local  preferred; OrbStack DNS -> the cluster's LB address.
+  #   momentum.localhost      fallback; browsers and curl resolve *.localhost to
+  #                           127.0.0.1 without DNS, so it works even when the
+  #                           host cannot route to OrbStack's bridge network.
+  - target:
+      kind: Ingress
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: momentum.k8s.orb.local
+      - op: add
+        path: /spec/rules/-
+        value:
+          host: momentum.localhost
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: web
+                    port:
+                      name: http
